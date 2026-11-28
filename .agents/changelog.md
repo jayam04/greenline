@@ -32,6 +32,56 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-11-28 19:24:56 UTC] fix(ui): refine cashflow and investment page designs
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-28T19:24:56Z",
+  "type": "fix",
+  "scope": "ui",
+  "summary": "refine cashflow and investment page designs",
+  "affected_files": [
+    "frontend/src/__tests__/AccountsPageRedesign.test.tsx",
+    "frontend/src/__tests__/HoldingsTable.test.tsx",
+    "frontend/src/__tests__/NoScrollDashboards.test.tsx",
+    "frontend/src/__tests__/TransactionsLedger.test.tsx",
+    "frontend/src/app/accounts/page.tsx",
+    "frontend/src/app/cashflow/page.tsx",
+    "frontend/src/app/cashflow/transactions/page.tsx",
+    "frontend/src/app/categories/page.tsx",
+    "frontend/src/app/investments/holdings/page.tsx",
+    "frontend/src/app/investments/page.tsx",
+    "frontend/src/app/investments/transactions/page.tsx",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/SankeyChart.tsx",
+    "frontend/src/components/TransactionLedger.tsx",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Address the requested category summary contrast, duplicate account action, cashflow layout and classification issues, transaction ledger scrolling and dark-mode readability, and investment page dark-mode and transaction direction issues.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/AccountsPageRedesign.test.tsx src/__tests__/NoScrollDashboards.test.tsx src/__tests__/HoldingsTable.test.tsx src/__tests__/TransactionsLedger.test.tsx && npx tsc --noEmit",
+    "result": "PASSED: 4 test files, 18 tests; TypeScript check passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ui)`
+- **Summary**: Refine the cashflow and investment page designs.
+- **Rationale**: Improve requested layout and theme issues while retaining existing data and calculations.
+- **Key Changes**:
+  - `frontend/src/app/accounts/page.tsx`: Removed the duplicate Add account action from the page header.
+  - `frontend/src/app/cashflow/page.tsx`, `frontend/src/components/SankeyChart.tsx`: Put classification in Total Spends and made the diagram fit its container with theme-aware styling.
+  - `frontend/src/app/cashflow/transactions/page.tsx`, `frontend/src/components/ClientLayout.tsx`, `frontend/src/components/TransactionLedger.tsx`: Added desktop-contained pane scrolling, responsive page height, clearer selected rows, and dark-theme detail styling.
+  - `frontend/src/app/categories/page.tsx`: Improved contrast and theme-token styling in the summary row and view toggles.
+  - `frontend/src/app/investments/holdings/page.tsx`: Refined holdings theme styling and removed redundant currency and annualized badges.
+  - `frontend/src/app/investments/page.tsx`: Applied theme-aware card surfaces to the portfolio chart and allocation panels.
+  - `frontend/src/app/investments/transactions/page.tsx`: Corrected buy/sell cash-direction arrows and colors.
+  - `frontend/src/__tests__/*.test.tsx`: Added regression assertions for duplicate actions, classification placement, ledger layout, and holdings badges.
+- **Verification**:
+  - Command: `cd frontend && npx vitest run src/__tests__/AccountsPageRedesign.test.tsx src/__tests__/NoScrollDashboards.test.tsx src/__tests__/HoldingsTable.test.tsx src/__tests__/TransactionsLedger.test.tsx && npx tsc --noEmit`
+  - Output: 4 test files and 18 tests passed; TypeScript check passed.
+
 ### [2026-11-24 08:27:11 UTC] docs(architecture): add source-backed Greenline system diagram
 
 <!-- changelog-entry-json

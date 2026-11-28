@@ -282,7 +282,7 @@ export default function InvestmentsDashboardPage() {
       {/* Side-by-side Executive Cockpit: Performance Chart + Donut Allocation */}
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Left Column: Valuation Curve */}
-        <Card>
+        <Card className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
           <CardHeader>
             <CardTitle>Portfolio value</CardTitle>
             <CardDescription>Performance timeline across connected brokers</CardDescription>
@@ -293,7 +293,7 @@ export default function InvestmentsDashboardPage() {
         </Card>
 
         {/* Right Column: Allocation Donut */}
-        <Card className="flex flex-col justify-between">
+        <Card className="flex flex-col justify-between overflow-hidden rounded-card border border-border bg-surface shadow-card">
           <div>
             <CardHeader>
               <CardTitle>Allocation</CardTitle>

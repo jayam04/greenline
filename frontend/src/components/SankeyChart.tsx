@@ -198,10 +198,10 @@ export function SankeyChart({ data, loading = false, currency = "EUR" }: SankeyC
 
   if (loading) {
     return (
-      <div className="w-full h-80 flex items-center justify-center bg-slate-50 rounded-2xl border border-slate-100">
+      <div className="w-full h-80 flex items-center justify-center rounded-card border border-border bg-surface-2">
         <div className="text-center space-y-2">
-          <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-bold text-slate-400">Computing Cashflow Sankey Ribbons...</p>
+          <div className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-bold text-muted">Calculating cashflow diagram…</p>
         </div>
       </div>
     );
@@ -209,12 +209,12 @@ export function SankeyChart({ data, loading = false, currency = "EUR" }: SankeyC
 
   if (!layout || !layout.links.length) {
     return (
-      <div className="w-full h-80 flex flex-col items-center justify-center bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 p-6 text-center">
-        <div className="w-10 h-10 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mb-2">
+      <div className="w-full min-h-72 flex flex-col items-center justify-center bg-surface-2/50 rounded-card border border-dashed border-border-strong p-6 text-center">
+        <div className="size-10 bg-surface text-muted rounded-full flex items-center justify-center mb-2">
           🌿
         </div>
-        <h4 className="text-xs font-bold text-slate-700">No Cashflow Data Recorded</h4>
-        <p className="text-[11px] text-slate-400 max-w-sm mt-1">
+        <h4 className="text-body font-semibold text-foreground">No cashflow data recorded</h4>
+        <p className="text-label text-muted max-w-sm mt-1">
           Add your first salary, freelance invoice, or Amazon purchase to visualize your money flow.
         </p>
       </div>
@@ -222,14 +222,14 @@ export function SankeyChart({ data, loading = false, currency = "EUR" }: SankeyC
   }
 
   return (
-    <div className="relative w-full overflow-x-auto select-none custom-scrollbar pb-2">
+    <div data-testid="cashflow-sankey" className="relative w-full min-w-0 overflow-hidden select-none pb-2">
       {/* Tooltip Overlay */}
       {hoveredLink && (
-        <div className="absolute top-3 right-4 z-20 bg-[#0F172A] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-lg flex items-center gap-2 border border-slate-700 pointer-events-none">
+        <div className="absolute top-3 right-4 z-20 bg-surface text-foreground text-[11px] font-bold px-3 py-1.5 rounded-control shadow-card flex items-center gap-2 border border-border pointer-events-none">
           <span className="text-emerald-400">{hoveredLink.source}</span>
-          <span className="text-slate-400">➔</span>
+          <span className="text-muted">➔</span>
           <span className="text-rose-300">{hoveredLink.target}</span>
-          <span className="text-white bg-slate-800 px-1.5 py-0.5 rounded ml-1 font-bold">
+          <span className="text-foreground bg-surface-2 px-1.5 py-0.5 rounded ml-1 font-bold">
             {formatCurrency(hoveredLink.value, currency)}
           </span>
         </div>
@@ -237,8 +237,8 @@ export function SankeyChart({ data, loading = false, currency = "EUR" }: SankeyC
 
       <svg
         viewBox={`0 0 ${layout.width} ${layout.height}`}
-        style={{ minWidth: `${Math.min(layout.width, 1400)}px` }}
-        className="w-full h-auto max-h-[520px]"
+        style={{ width: "100%" }}
+        className="block w-full min-w-0 h-auto max-h-[520px]"
         preserveAspectRatio="xMidYMid meet"
       >
         {/* Gradients */}
@@ -316,7 +316,7 @@ export function SankeyChart({ data, loading = false, currency = "EUR" }: SankeyC
                   height={nh}
                   rx={4}
                   fill={nodeColor}
-                  stroke={isHovered ? "#0F172A" : "transparent"}
+                  stroke={isHovered ? (isDark ? "#F8FAFC" : "#0F172A") : "transparent"}
                   strokeWidth={2}
                   className="transition-all duration-150"
                 />

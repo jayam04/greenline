@@ -244,14 +244,11 @@ export default function HoldingsPage() {
       />
 
       {/* 7 Summary KPI Cards (Converted to Master Currency, Dynamic for 1D / All-Time) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
+      <div data-testid="holdings-kpi-grid" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
         {/* Card 1: Total Positions Value */}
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>Positions Value</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           <div className="text-xl font-extrabold text-foreground tabular-nums mt-1 truncate">
             {formatCleanMoney(totalValueEUR, masterCurrency)}
@@ -262,9 +259,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>{viewMode === "1d" ? "1D Value Change" : "Invested Cost"}</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           {viewMode === "1d" ? (
             <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalValueChange1dMaster >= 0 ? "text-gain" : "text-loss"}`}>
@@ -282,9 +276,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>{viewMode === "1d" ? "1D Return %" : "Unrealized P&L"}</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           {viewMode === "1d" ? (
             <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalChange1dPct >= 0 ? "text-gain" : "text-loss"}`}>
@@ -303,9 +294,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>Realized P&L</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalRealizedEUR >= 0 ? "text-gain" : "text-loss"}`}>
             {totalRealizedEUR >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
@@ -317,9 +305,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>Fees & Taxes</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           <div className="text-xl font-extrabold text-muted tabular-nums mt-1 truncate">
             {formatCleanMoney(totalFeesAndTaxesMaster, masterCurrency)}
@@ -330,9 +315,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>Total Net P&L</span>
-            <span className="text-[9px] font-extrabold uppercase bg-surface-2 text-foreground px-1 py-0.2 rounded">
-              {masterCurrency}
-            </span>
           </div>
           <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalNetPnLEUR >= 0 ? "text-gain" : "text-loss"}`}>
             {totalNetPnLEUR >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
@@ -344,9 +326,6 @@ export default function HoldingsPage() {
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card" data-testid="kpi-portfolio-xirr">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
             <span>Net Portfolio XIRR</span>
-            <span className="text-[9px] font-extrabold uppercase bg-accent/20 text-accent px-1 py-0.2 rounded">
-              Annualized
-            </span>
           </div>
           {summary?.portfolio_xirr !== null && summary?.portfolio_xirr !== undefined && !isNaN(summary.portfolio_xirr) && isFinite(summary.portfolio_xirr) ? (
             <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${summary.portfolio_xirr >= 0 ? "text-gain" : "text-loss"}`}>
@@ -363,7 +342,7 @@ export default function HoldingsPage() {
 
       {/* Active Holdings Table Card */}
       <div className="getquin-card rounded-card border border-border bg-surface p-5 shadow-card">
-        <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
           <div className="flex items-center gap-3">
             <h3 className="text-body font-semibold text-foreground">Active Holdings</h3>
             <div className="flex items-center gap-1 bg-surface-2 p-0.5 rounded-control text-xs font-semibold">
@@ -373,7 +352,7 @@ export default function HoldingsPage() {
                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                   viewMode === "all_time"
                     ? "bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
+                    : "text-muted hover:text-foreground dark:text-muted"
                 }`}
               >
                 All-Time P&L
@@ -384,26 +363,26 @@ export default function HoldingsPage() {
                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
                   viewMode === "1d"
                     ? "bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
+                    : "text-muted hover:text-foreground dark:text-muted"
                 }`}
               >
                 1-Day Return (1D)
               </button>
             </div>
           </div>
-          <span className="text-[10px] font-bold text-slate-400">{sortedHoldings.length} Positions</span>
+          <span className="text-[10px] font-bold text-muted">{sortedHoldings.length} Positions</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="text-[11px] font-bold text-slate-400 border-b border-slate-100 dark:border-slate-800">
+              <tr className="text-[11px] font-bold text-muted border-b border-border dark:border-slate-800">
                 <th className="py-2.5 px-2 w-8"></th>
 
                 {/* Asset Column */}
                 <th
                   onClick={() => handleSort("symbol")}
-                  className="py-2.5 px-3 cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center gap-1">
                     <span>Asset</span>
@@ -414,7 +393,7 @@ export default function HoldingsPage() {
                 {/* Quantity Column */}
                 <th
                   onClick={() => handleSort("quantity_held")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Quantity</span>
@@ -425,7 +404,7 @@ export default function HoldingsPage() {
                 {/* Total Cost Column (Merged with Avg Cost) */}
                 <th
                   onClick={() => handleSort("total_cost")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Total Cost</span>
@@ -436,7 +415,7 @@ export default function HoldingsPage() {
                 {/* Current Value Column (Merged with Current Price) */}
                 <th
                   onClick={() => handleSort("current_value")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Current Value</span>
@@ -447,7 +426,7 @@ export default function HoldingsPage() {
                 {/* Unrealized P&L OR 1D Change Column */}
                 <th
                   onClick={() => handleSort(viewMode === "1d" ? "value_change_1d" : "unrealized_pnl")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>{viewMode === "1d" ? "1D Change" : "Unrealized P&L"}</span>
@@ -458,7 +437,7 @@ export default function HoldingsPage() {
                 {/* Realized P&L Column */}
                 <th
                   onClick={() => handleSort("realized_pnl")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Realized P&L</span>
@@ -469,7 +448,7 @@ export default function HoldingsPage() {
                 {/* Net P&L Column (NEW) */}
                 <th
                   onClick={() => handleSort("net_pnl")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>Net P&L</span>
@@ -480,7 +459,7 @@ export default function HoldingsPage() {
                 {/* XIRR Column */}
                 <th
                   onClick={() => handleSort("xirr")}
-                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-slate-900 transition-colors group"
+                  className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
                     <span>XIRR</span>
@@ -489,7 +468,7 @@ export default function HoldingsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+            <tbody className="divide-y divide-border tabular-nums">
               {sortedHoldings.length > 0 ? (
                 sortedHoldings.map((h) => {
                   const isExpanded = expandedRow === h.asset_id;
@@ -507,9 +486,9 @@ export default function HoldingsPage() {
                     <React.Fragment key={h.asset_id}>
                       <tr
                         onClick={() => toggleRow(h.asset_id)}
-                        className="hover:bg-slate-50/80 cursor-pointer transition-colors"
+                        className="hover:bg-surface-2/80 cursor-pointer transition-colors"
                       >
-                        <td className="py-3 px-2 text-slate-400">
+                        <td className="py-3 px-2 text-muted">
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4 text-blue-600" />
                           ) : (
@@ -518,12 +497,12 @@ export default function HoldingsPage() {
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-extrabold text-[10px] flex items-center justify-center border border-slate-200/80 shrink-0">
+                            <div className="w-7 h-7 rounded-lg bg-surface-2 text-foreground font-extrabold text-[10px] flex items-center justify-center border border-border/80 shrink-0">
                               {initials}
                             </div>
                             <div>
                               <div className="font-bold text-[#0F172A] text-xs">{h.name || h.symbol}</div>
-                              <div className="text-[11px] font-semibold text-slate-400">{h.symbol}</div>
+                              <div className="text-[11px] font-semibold text-muted">{h.symbol}</div>
                             </div>
                           </div>
                         </td>
@@ -531,14 +510,14 @@ export default function HoldingsPage() {
 
                         {/* Merged Total Cost Column (Main: Total Cost, Sub: Avg Cost) */}
                         <td className="py-3 px-3 text-right">
-                          <div className="font-semibold text-slate-800">{formatCleanMoney(h.total_cost, h.currency)}</div>
-                          <div className="text-[11px] font-medium text-slate-400 mt-0.5">{formatCleanMoney(h.avg_cost_price, h.currency)}/u</div>
+                          <div className="font-semibold text-foreground">{formatCleanMoney(h.total_cost, h.currency)}</div>
+                          <div className="text-[11px] font-medium text-muted mt-0.5">{formatCleanMoney(h.avg_cost_price, h.currency)}/u</div>
                         </td>
 
                         {/* Merged Current Value Column (Main: Current Value, Sub: Current Price) */}
                         <td className="py-3 px-3 text-right">
                           <div className="font-extrabold text-[#0F172A]">{formatCleanMoney(h.current_value, h.currency)}</div>
-                          <div className="text-[11px] font-medium text-slate-400 mt-0.5">{formatCleanMoney(h.latest_price, h.currency)}</div>
+                          <div className="text-[11px] font-medium text-muted mt-0.5">{formatCleanMoney(h.latest_price, h.currency)}</div>
                         </td>
 
                         {/* 2-Line Unrealized P&L OR 1D Change */}
@@ -584,7 +563,7 @@ export default function HoldingsPage() {
                               <span>{formatNum(Math.abs(h.realized_pnl_pct || 0), 2)}%</span>
                             </div>
                           ) : (
-                            <div className="text-[11px] font-medium text-slate-400 mt-0.5">-</div>
+                            <div className="text-[11px] font-medium text-muted mt-0.5">-</div>
                           )}
                         </td>
 
@@ -614,38 +593,38 @@ export default function HoldingsPage() {
                               </span>
                             )
                           ) : (
-                            <span className="text-slate-400 font-medium">-</span>
+                            <span className="text-muted font-medium">-</span>
                           )}
                         </td>
                       </tr>
 
                       {isExpanded && (
-                        <tr className="bg-slate-50/70 dark:bg-slate-800/40">
+                        <tr className="bg-surface-2/70 dark:bg-slate-800/40">
                           <td colSpan={10} className="p-3">
-                            <div className="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
+                            <div className="bg-white dark:bg-[#121824] rounded-xl border border-border dark:border-slate-800 p-4 shadow-xs space-y-4">
                               {/* Income & PnL Breakdown Bar */}
-                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
+                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 p-3 bg-surface-2 dark:bg-slate-800/50 rounded-xl border border-border dark:border-slate-800 text-xs">
                                 <div>
-                                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Realized Capital Gains</span>
-                                  <span className="font-extrabold text-slate-800 dark:text-slate-200">
+                                  <span className="text-[10px] uppercase font-bold text-muted block">Realized Capital Gains</span>
+                                  <span className="font-extrabold text-foreground dark:text-slate-200">
                                     {formatCleanMoney(h.capital_gains_realized || 0, h.currency)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Net Dividends</span>
+                                  <span className="text-[10px] uppercase font-bold text-muted block">Net Dividends</span>
                                   <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
                                     +{formatCleanMoney(h.dividend_income || 0, h.currency)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Realized P&L</span>
+                                  <span className="text-[10px] uppercase font-bold text-muted block">Total Realized P&L</span>
                                   <span className={`font-extrabold ${(h.realized_pnl || 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                                     {formatCleanMoney(h.realized_pnl || 0, h.currency)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Fees & Withheld Taxes</span>
-                                  <span className="font-semibold text-slate-500 dark:text-slate-400">
+                                  <span className="text-[10px] uppercase font-bold text-muted block">Fees & Withheld Taxes</span>
+                                  <span className="font-semibold text-muted dark:text-muted">
                                     {formatCleanMoney((h.total_fees || 0) + (h.total_taxes || 0), h.currency)}
                                   </span>
                                 </div>
@@ -659,7 +638,7 @@ export default function HoldingsPage() {
                                 {h.open_lots && h.open_lots.length > 0 ? (
                                   <table className="w-full text-left text-xs tabular-nums">
                                     <thead>
-                                      <tr className="text-slate-400 text-[11px] font-semibold border-b border-slate-100 dark:border-slate-800">
+                                      <tr className="text-muted text-[11px] font-semibold border-b border-border dark:border-slate-800">
                                         <th className="py-1.5 px-2">Lot ID</th>
                                         <th className="py-1.5 px-2">Buy Date</th>
                                         <th className="py-1.5 px-2 text-right">Original Qty</th>
@@ -667,11 +646,11 @@ export default function HoldingsPage() {
                                         <th className="py-1.5 px-2 text-right">Unit Cost Basis</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <tbody className="divide-y divide-border dark:divide-slate-800">
                                       {h.open_lots.map((lot) => (
-                                        <tr key={lot.lot_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                                          <td className="py-1.5 px-2 font-bold text-slate-700 dark:text-slate-300">#{lot.lot_id}</td>
-                                          <td className="py-1.5 px-2 text-slate-600 dark:text-slate-400">{lot.buy_date}</td>
+                                        <tr key={lot.lot_id} className="hover:bg-surface-2 dark:hover:bg-slate-800/50">
+                                          <td className="py-1.5 px-2 font-bold text-foreground dark:text-slate-300">#{lot.lot_id}</td>
+                                          <td className="py-1.5 px-2 text-muted dark:text-muted">{lot.buy_date}</td>
                                           <td className="py-1.5 px-2 text-right">{formatQty(lot.quantity_original)}</td>
                                           <td className="py-1.5 px-2 text-right font-bold text-[#16A34A] dark:text-emerald-400">{formatQty(lot.quantity_remaining)}</td>
                                           <td className="py-1.5 px-2 text-right font-bold">{formatCleanMoney(lot.cost_per_unit, h.currency)}</td>
@@ -680,7 +659,7 @@ export default function HoldingsPage() {
                                     </tbody>
                                   </table>
                                 ) : (
-                                  <div className="text-xs text-slate-400 italic">No open lots remaining.</div>
+                                  <div className="text-xs text-muted italic">No open lots remaining.</div>
                                 )}
                               </div>
                             </div>
@@ -692,7 +671,7 @@ export default function HoldingsPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400 font-medium">
+                  <td colSpan={10} className="py-12 text-center text-muted font-medium">
                     {loading ? "Loading positions..." : "No active holdings logged."}
                   </td>
                 </tr>
@@ -704,13 +683,13 @@ export default function HoldingsPage() {
 
       {/* Dedicated Closed Positions Table (Conditional: Only visible if closed positions exist) */}
       {closedHoldings.length > 0 && (
-        <div className="getquin-card p-5">
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#F1F5F9]">
+        <div className="getquin-card rounded-card border border-border bg-surface p-5 shadow-card">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-slate-500" />
-              <h3 className="text-sm font-bold text-[#0F172A]">Closed Positions</h3>
+              <CheckCircle2 className="w-4 h-4 text-muted" />
+              <h3 className="text-sm font-bold text-foreground">Closed Positions</h3>
             </div>
-            <span className="text-[10px] font-extrabold uppercase bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-extrabold uppercase bg-surface-2 text-muted px-2 py-0.5 rounded">
               {closedHoldings.length} Sold Out
             </span>
           </div>
@@ -718,7 +697,7 @@ export default function HoldingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="text-[11px] font-bold text-slate-400 border-b border-slate-100">
+                <tr className="text-[11px] font-bold text-muted border-b border-border">
                   <th className="py-2.5 px-3">Asset</th>
                   <th className="py-2.5 px-3 text-right">Cost Basis</th>
                   <th className="py-2.5 px-3 text-right">Last Price</th>
@@ -727,7 +706,7 @@ export default function HoldingsPage() {
                   <th className="py-2.5 px-3 text-right">XIRR</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 tabular-nums">
+              <tbody className="divide-y divide-border tabular-nums text-foreground">
                 {closedHoldings.map((c) => {
                   const initials = c.symbol.replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase();
                   const isPositiveRealized = c.realized_pnl >= 0;
@@ -738,31 +717,31 @@ export default function HoldingsPage() {
                   const netPct = c.net_pnl_pct !== undefined ? c.net_pnl_pct : c.realized_pnl_pct;
 
                   return (
-                    <tr key={c.asset_id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={c.asset_id} className="hover:bg-surface-2/70 transition-colors">
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 font-bold text-[10px] flex items-center justify-center border border-slate-200 shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-surface-2 text-muted font-bold text-[10px] flex items-center justify-center border border-border shrink-0">
                             {initials}
                           </div>
                           <div>
-                            <div className="font-bold text-[#0F172A] text-xs">{c.name || c.symbol}</div>
-                            <div className="text-[11px] font-semibold text-slate-400">{c.symbol}</div>
+                            <div className="font-bold text-foreground text-xs">{c.name || c.symbol}</div>
+                            <div className="text-[11px] font-semibold text-muted">{c.symbol}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-semibold text-slate-700">
+                      <td className="py-3 px-3 text-right font-semibold text-foreground">
                         {formatCleanMoney(c.total_cost, c.currency)}
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-500">
+                      <td className="py-3 px-3 text-right text-muted">
                         {formatCleanMoney(c.latest_price, c.currency)}
                       </td>
 
                       {/* 2-Line Realized P&L */}
                       <td className="py-3 px-3 text-right">
-                        <div className={`font-bold text-xs ${isPositiveRealized ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                        <div className={`font-bold text-xs ${isPositiveRealized ? "text-gain" : "text-loss"}`}>
                           {formatCleanMoney(c.realized_pnl, c.currency)}
                         </div>
-                        <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveRealized ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                        <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveRealized ? "text-gain" : "text-loss"}`}>
                           {isPositiveRealized ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                           <span>{formatNum(Math.abs(c.realized_pnl_pct || 0), 2)}%</span>
                         </div>
@@ -770,10 +749,10 @@ export default function HoldingsPage() {
 
                       {/* Net P&L */}
                       <td className="py-3 px-3 text-right">
-                        <div className={`font-bold text-xs ${isPositiveNet ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                        <div className={`font-bold text-xs ${isPositiveNet ? "text-gain" : "text-loss"}`}>
                           {formatCleanMoney(netVal, c.currency)}
                         </div>
-                        <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveNet ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                        <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveNet ? "text-gain" : "text-loss"}`}>
                           {isPositiveNet ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                           <span>{formatNum(Math.abs(netPct || 0), 2)}%</span>
                         </div>
@@ -783,18 +762,18 @@ export default function HoldingsPage() {
                       <td className="py-3 px-3 text-right">
                         {hasXirr ? (
                           isPositiveXirr ? (
-                            <span className="font-extrabold text-[#16A34A] flex items-center justify-end gap-0.5">
+                            <span className="font-extrabold text-gain flex items-center justify-end gap-0.5">
                               <ArrowUpRight className="w-3 h-3" />
                               {formatXirr(c.xirr)}
                             </span>
                           ) : (
-                            <span className="font-extrabold text-[#DC2626] flex items-center justify-end gap-0.5">
+                            <span className="font-extrabold text-loss flex items-center justify-end gap-0.5">
                               <ArrowDownRight className="w-3 h-3" />
                               {formatXirr(c.xirr)}
                             </span>
                           )
                         ) : (
-                          <span className="text-slate-400 font-medium">-</span>
+                          <span className="text-muted font-medium">-</span>
                         )}
                       </td>
                     </tr>

@@ -45,10 +45,10 @@ export interface UnifiedRowItem {
 }
 
 export const getTxStyles = (tx: UnifiedRowItem) => {
-  let amountColor = "text-slate-900 dark:text-slate-100"; // default expense (black)
-  if (tx.isTransfer) amountColor = "text-slate-500 dark:text-slate-400"; // gray for transfers
-  else if (tx.source === "investment") amountColor = "text-blue-600 dark:text-blue-400"; // blue for investments
-  else if (tx.isIncome) amountColor = "text-emerald-600 dark:text-emerald-400"; // green for income
+  let amountColor = "text-foreground";
+  if (tx.isTransfer) amountColor = "text-muted";
+  else if (tx.source === "investment") amountColor = "text-info";
+  else if (tx.isIncome) amountColor = "text-gain";
 
   let iconColor = "text-amber-500 border-amber-500/50 bg-amber-50/50 dark:bg-amber-900/20"; // default Want
   let Icon = ShoppingBag;
@@ -190,10 +190,10 @@ export function TransactionLedger({
   const selectedTx = transactions.find(t => t.key === selectedTxKey) || transactions[0];
 
   return (
-    <div className="flex flex-col md:flex-row border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 min-h-[500px]">
+    <div className="flex min-h-[500px] flex-col overflow-hidden rounded-card border border-border bg-surface md:flex-row lg:min-h-0 lg:flex-1">
       
       {/* LEFT PANE: List (1/3 width) */}
-      <div ref={scrollContainerRef} data-testid="transaction-selector-pane" className="w-full min-w-0 md:w-2/5 border-r border-border flex flex-col max-h-[700px] overflow-y-auto bg-surface-2/30">
+      <div ref={scrollContainerRef} data-testid="transaction-selector-pane" className="w-full min-w-0 border-r border-border bg-surface-2/40 flex flex-col overflow-y-auto md:w-2/5 max-h-[700px] lg:max-h-none lg:min-h-0 lg:flex-1">
         <table role="table" className="w-full border-collapse">
           <tbody className="divide-y divide-border">
             {loading && transactions.length === 0 ? (
@@ -220,8 +220,9 @@ export function TransactionLedger({
                 <tr
                   key={tx.key}
                   onClick={() => setSelectedTxKey(tx.key)}
-                  className={`cursor-pointer transition-colors hover:bg-surface-2/60 ${
-                    isSelected ? "bg-surface shadow-xs relative" : ""
+                  aria-selected={isSelected}
+                  className={`cursor-pointer transition-colors border-l-2 ${
+                    isSelected ? "bg-surface border-l-primary shadow-xs relative" : "bg-surface border-l-transparent hover:bg-surface-2"
                   }`}
                 >
                   <td className="p-0">
@@ -315,7 +316,7 @@ export function TransactionLedger({
       </div>
 
       {/* RIGHT PANE: Detail (2/3 width) */}
-      <div className="w-full min-w-0 md:w-3/5 flex flex-col bg-card text-card-foreground border-l border-border max-h-[700px]">
+      <div data-testid="transaction-detail-pane" className="w-full min-w-0 md:w-3/5 flex flex-col bg-card text-card-foreground border-l border-border max-h-[700px] lg:max-h-none lg:min-h-0">
         {selectedTx ? (
           <div className="flex flex-col h-full">
             <div className="flex items-start justify-between p-6 border-b border-border shrink-0">
@@ -328,10 +329,10 @@ export function TransactionLedger({
                         <Icon className="w-6 h-6" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                        <h2 className="text-xl font-bold text-foreground">
                           Transaction Details: {selectedTx.title}
                         </h2>
-                        <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        <div className="text-sm text-muted mt-1">
                           {new Date(selectedTx.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </div>
                       </div>
@@ -344,24 +345,24 @@ export function TransactionLedger({
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-8 flex-1">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 min-h-0">
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="eyebrow flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Item Breakdown
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 space-y-3 border border-slate-100 dark:border-slate-800">
+                <div className="bg-surface-2 rounded-control p-4 space-y-3 border border-border">
                   {selectedTx.items.map((itm, i) => (
                     <div key={i} className="flex justify-between items-start">
                       <div className="flex flex-col">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">{itm.category_name}</span>
-                        {itm.description && <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{itm.description}</span>}
+                        <span className="font-semibold text-foreground">{itm.category_name}</span>
+                        {itm.description && <span className="text-xs text-muted mt-0.5">{itm.description}</span>}
                         {itm.effective_label && (
-                          <span className="mt-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 w-fit">
+                          <span className="mt-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-surface text-muted border border-border w-fit">
                             {itm.effective_label}
                           </span>
                         )}
                       </div>
-                      <span className="font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+                      <span className="font-medium text-foreground tabular-nums">
                         {formatCurrency(itm.amount, selectedTx.currency)}
                       </span>
                     </div>
@@ -370,23 +371,23 @@ export function TransactionLedger({
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="eyebrow flex items-center gap-2">
                   <CreditCard className="w-3.5 h-3.5" /> Payment Accounts
                 </h3>
-                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 space-y-3 border border-slate-100 dark:border-slate-800">
+                <div className="bg-surface-2 rounded-control p-4 space-y-3 border border-border">
                   {selectedTx.payments.map((p, i) => (
                     <div key={i} className="flex justify-between items-start">
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">{p.account_name}</span>
+                      <span className="font-semibold text-foreground">{p.account_name}</span>
                       <div className="flex flex-col items-end">
                         {p.holding_delta ? (
-                          <span className="font-bold text-blue-600 dark:text-blue-400">{p.holding_delta}</span>
+                          <span className="font-bold text-info">{p.holding_delta}</span>
                         ) : (
-                          <span className={`font-medium tabular-nums ${p.amount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                          <span className={`font-medium tabular-nums ${p.amount >= 0 ? "text-gain" : "text-loss"}`}>
                             {p.amount >= 0 ? "+" : ""}{formatCurrency(p.amount, p.account_currency)}
                           </span>
                         )}
                         {showRunningBalance && p.running_balance_after !== undefined && (
-                          <span className="text-[10px] text-slate-400 mt-0.5">Balance: {formatCurrency(p.running_balance_after, p.account_currency)}</span>
+                          <span className="text-[10px] text-muted mt-0.5">Balance: {formatCurrency(p.running_balance_after, p.account_currency)}</span>
                         )}
                       </div>
                     </div>
@@ -396,17 +397,17 @@ export function TransactionLedger({
 
               {selectedTx.notes && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="eyebrow flex items-center gap-2">
                     <AlertCircle className="w-3.5 h-3.5" /> Notes
                   </h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 bg-amber-50 dark:bg-amber-900/10 p-3 rounded-lg border border-amber-100 dark:border-amber-900/30">
+                  <p className="text-sm text-foreground bg-warn-soft p-3 rounded-control border border-warn/20">
                     {selectedTx.notes}
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center justify-end gap-3 shrink-0">
+            <div className="p-4 border-t border-border bg-surface-2 flex items-center justify-end gap-3 shrink-0">
               {selectedTx.source === "cashflow" && selectedTx.rawCashflow && (
                 <>
                   <button onClick={() => onDeleteCashflow?.(selectedTx.rawCashflow!.cashflow_id)} className="px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors flex items-center gap-2">

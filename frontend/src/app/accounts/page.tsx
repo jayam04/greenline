@@ -185,20 +185,6 @@ export default function AccountsPage() {
       <PageHeader
         title="Accounts"
         description="Where your money lives, and the securities you can trade."
-        actions={
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingAccount(null);
-                setIsAccountModalOpen(true);
-              }}
-            >
-              <Plus className="size-4" />
-              <span>Add account</span>
-            </Button>
-          </div>
-        }
       />
 
       {/* Summary KPI Cards Strip */}

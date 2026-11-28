@@ -325,9 +325,9 @@ export default function CategoriesPage() {
   }, [activeColumns, tree, columnTotals]);
 
   const renderSummaryAmount = (val: number, invertDirection = false) => {
-    if (Math.abs(val) < 0.001) return <span className="text-slate-300">-</span>;
+    if (Math.abs(val) < 0.001) return <span className="text-subtle">-</span>;
     const isInflow = invertDirection ? val < 0 : val > 0;
-    const colorClass = isInflow ? "text-emerald-600" : "text-rose-600";
+    const colorClass = isInflow ? "text-gain" : "text-loss";
     const Icon = isInflow ? ArrowUp : ArrowDown;
 
     return (
@@ -452,18 +452,18 @@ export default function CategoriesPage() {
 
             {/* Summary Section */}
             {tree.length > 0 && (
-              <tbody className="border-t-2 border-slate-200 bg-slate-50/50">
-                <tr className="hover:bg-slate-50 transition-colors group">
+              <tbody className="border-t-2 border-border bg-surface-2/50">
+                <tr className="hover:bg-surface-2 transition-colors group">
                   <td className="py-2.5 pl-1 pr-3">
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
-                        className="p-1 text-slate-400 hover:text-slate-700 rounded cursor-pointer"
+                        className="p-1 text-muted hover:text-foreground rounded cursor-pointer"
                         title="Toggle summary details"
                       >
                         {isSummaryExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                       </button>
-                      <span className="text-[13px] font-bold text-[#0F172A]">Operating Cashflow (excl. Inv)</span>
+                      <span className="text-[13px] font-bold text-foreground">Operating Cashflow (excl. Inv)</span>
                     </div>
                   </td>
                   {activeColumns.map(colKey => {
@@ -481,40 +481,40 @@ export default function CategoriesPage() {
 
                 {isSummaryExpanded && (
                   <>
-                    <tr className="hover:bg-slate-50 transition-colors group">
-                      <td className="py-2.5 pl-1 pr-3 border-t border-slate-100">
+                    <tr className="hover:bg-surface-2 transition-colors group">
+                      <td className="py-2.5 pl-1 pr-3 border-t border-border">
                         <div className="flex items-center gap-1.5 pl-[28px]">
-                          <span className="text-xs font-bold text-slate-600">Investments</span>
+                          <span className="text-xs font-bold text-foreground">Investments</span>
                         </div>
                       </td>
                       {activeColumns.map(colKey => {
                         const t = totalsByCol[colKey];
                         return (
-                          <td key={colKey} className="py-2.5 px-3 text-right tabular-nums text-xs border-t border-slate-100">
+                          <td key={colKey} className="py-2.5 px-3 text-right tabular-nums text-xs border-t border-border">
                             {renderSummaryAmount(t.investment, true)}
                           </td>
                         );
                       })}
-                      <td className="w-full border-t border-slate-100"></td>
-                      <td className="border-t border-slate-100"></td>
+                      <td className="w-full border-t border-border"></td>
+                      <td className="border-t border-border"></td>
                     </tr>
-                    <tr className="hover:bg-slate-50 transition-colors group">
-                      <td className="py-2.5 pl-1 pr-3 border-t border-slate-100">
+                    <tr className="hover:bg-surface-2 transition-colors group">
+                      <td className="py-2.5 pl-1 pr-3 border-t border-border">
                         <div className="flex items-center gap-1.5 pl-[28px]">
-                          <span className="text-xs font-bold text-[#0F172A]">Net Cashflow</span>
+                          <span className="text-xs font-bold text-foreground">Net Cashflow</span>
                         </div>
                       </td>
                       {activeColumns.map(colKey => {
                         const t = totalsByCol[colKey];
                         const net = t.income - t.expense - t.investment;
                         return (
-                          <td key={colKey} className="py-2.5 px-3 text-right tabular-nums text-xs border-t border-slate-100">
+                          <td key={colKey} className="py-2.5 px-3 text-right tabular-nums text-xs border-t border-border">
                             {renderSummaryAmount(net)}
                           </td>
                         );
                       })}
-                      <td className="w-full border-t border-slate-100"></td>
-                      <td className="border-t border-slate-100"></td>
+                      <td className="w-full border-t border-border"></td>
+                      <td className="border-t border-border"></td>
                     </tr>
                   </>
                 )}

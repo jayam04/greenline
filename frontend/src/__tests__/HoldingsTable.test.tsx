@@ -149,6 +149,17 @@ describe('Holdings Production Page Component (src/app/holdings/page.tsx)', () =>
     expect(tableWithin.getByText('$400.00')).toBeInTheDocument();
   });
 
+  it('removes redundant currency and annualized badges from the holdings KPIs', async () => {
+    const { container } = render(<HoldingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Positions & Holdings')).toBeInTheDocument();
+    });
+
+    expect(within(container).queryByText('EUR', { exact: true })).not.toBeInTheDocument();
+    expect(within(container).queryByText('Annualized', { exact: true })).not.toBeInTheDocument();
+  });
+
   it('toggles between All-Time P&L and 1-Day Return (1D) view modes', async () => {
     render(<HoldingsPage />);
 

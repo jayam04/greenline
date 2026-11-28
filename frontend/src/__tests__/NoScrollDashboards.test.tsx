@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import InvestmentsDashboardPage from '@/app/investments/page';
 import CashflowOverviewPage from '@/app/cashflow/page';
 import * as api from '@/lib/api';
@@ -184,11 +184,14 @@ describe('No-Scroll Executive Dashboards', () => {
       expect(screen.getByText(/Where money came from and where it went/i)).toBeInTheDocument();
     });
 
-    // 4 Metric Cards
+    // Classification is a breakdown within Total Spends, not a separate KPI.
     expect(screen.getByText('Total inflow')).toBeInTheDocument();
     expect(screen.getByText('Total spends')).toBeInTheDocument();
     expect(screen.getByText('Net retained')).toBeInTheDocument();
-    expect(screen.getByText('Classification')).toBeInTheDocument();
+    const totalSpendsCard = screen.getByText('Total spends').closest('.rounded-card');
+    expect(totalSpendsCard).not.toBeNull();
+    expect(within(totalSpendsCard as HTMLElement).getByText('Classification')).toBeInTheDocument();
+    expect(screen.queryByText('Classification')?.closest('.rounded-card')).toBe(totalSpendsCard);
 
     // Sankey Diagram
     expect(screen.getByText('Cashflow diagram')).toBeInTheDocument();

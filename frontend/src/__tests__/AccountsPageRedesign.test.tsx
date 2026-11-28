@@ -117,6 +117,16 @@ describe('Redesigned Accounts Page (src/app/accounts/page.tsx)', () => {
     expect(screen.getByText(/≈ €1,318.75|≈ €1,319/i)).toBeInTheDocument();
   });
 
+  it('keeps a single Add account action on the page', async () => {
+    render(<AccountsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Accounts' })).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByRole('button', { name: /add account/i })).toHaveLength(1);
+  });
+
   it('filters account cards by type (All, Banks, Brokerage)', async () => {
     render(<AccountsPage />);
 

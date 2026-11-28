@@ -162,6 +162,18 @@ describe('Cashflow Transactions Page (src/app/cashflow/transactions/page.tsx)', 
     expect(screen.getAllByText('Taxes & Duties').length).toBeGreaterThanOrEqual(1);
   });
 
+  it('uses a viewport-fitted desktop layout with internally scrolling transaction panes', async () => {
+    const { container } = render(<CashflowTransactionsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Income & Spend Transactions (4)')).toBeInTheDocument();
+    });
+
+    expect(container.querySelector('[data-testid="cashflow-transaction-page"]')).toHaveClass('lg:h-full');
+    expect(screen.getByTestId('transaction-selector-pane')).toHaveClass('lg:min-h-0');
+    expect(screen.getByTestId('transaction-detail-pane')).toHaveClass('lg:min-h-0');
+  });
+
   it('filters unified transactions when typing in search input', async () => {
     render(<CashflowTransactionsPage />);
 

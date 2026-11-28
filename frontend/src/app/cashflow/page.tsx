@@ -134,8 +134,8 @@ export default function CashflowOverviewPage() {
         }
       />
 
-      {/* 4 Financial Pulse Metric Cards */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* Three Financial Pulse Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <MetricCard
           label="Total inflow"
           value={totalInflow}
@@ -143,13 +143,30 @@ export default function CashflowOverviewPage() {
           tone="gain"
           hint="Salary, consulting, dividends"
         />
-        <MetricCard
-          label="Total spends"
-          value={totalSpends}
-          currency={masterCurrency}
-          tone="loss"
-          hint="Outflows & lifestyle"
-        />
+        <Card className="rounded-card border border-border bg-surface p-4 shadow-card">
+          <div className="eyebrow">Total spends</div>
+          <div className="mt-1.5 text-heading font-semibold tnum text-loss">
+            {money(totalSpends, masterCurrency)}
+          </div>
+          <p className="mt-2 text-micro text-muted">Outflows &amp; lifestyle</p>
+          <div className="mt-3 border-t border-border pt-2.5">
+            <div className="text-micro uppercase tracking-wider text-subtle font-medium">Classification</div>
+            <dl className="mt-2 space-y-1.5 text-label font-medium">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="flex items-center gap-2 text-gain"><span className="size-1.5 rounded-full bg-gain" />Essential</dt>
+                <dd className="font-semibold text-foreground tabular-nums">{money(essentialSpend, masterCurrency)}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="flex items-center gap-2 text-warn"><span className="size-1.5 rounded-full bg-warn" />Discretionary</dt>
+                <dd className="font-semibold text-foreground tabular-nums">{money(discretionarySpend, masterCurrency)}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="flex items-center gap-2 text-muted"><span className="size-1.5 rounded-full bg-subtle" />Luxury</dt>
+                <dd className="font-semibold text-foreground tabular-nums">{money(luxurySpend, masterCurrency)}</dd>
+              </div>
+            </dl>
+          </div>
+        </Card>
         <MetricCard
           label="Net retained"
           value={netSavings}
@@ -157,31 +174,14 @@ export default function CashflowOverviewPage() {
           tone={netSavings >= 0 ? "gain" : "loss"}
           hint={`Savings rate ${savingsRate}%`}
         />
-        <Card className="p-4">
-          <div className="text-micro uppercase tracking-wider text-subtle font-medium">Classification</div>
-          <dl className="mt-2 space-y-1.5 text-label font-medium">
-            <div className="flex items-center justify-between">
-              <dt className="text-gain">Essential</dt>
-              <dd className="font-semibold text-foreground">{money(essentialSpend, masterCurrency)}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-warn">Discretionary</dt>
-              <dd className="font-semibold text-foreground">{money(discretionarySpend, masterCurrency)}</dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-muted">Luxury</dt>
-              <dd className="font-semibold text-foreground">{money(luxurySpend, masterCurrency)}</dd>
-            </div>
-          </dl>
-        </Card>
       </div>
 
       {/* Cashflow Diagram: Sankey Flow Chart */}
-      <Card className="mt-6">
+      <Card className="mt-6 overflow-hidden border border-border bg-surface shadow-card">
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <div>
             <CardTitle>Cashflow diagram</CardTitle>
-            <CardDescription>Income into essentials, discretionary spend and savings</CardDescription>
+            <CardDescription>Follow income through spending, investments, and retained cash</CardDescription>
           </div>
           <Link
             href="/cashflow/transactions"

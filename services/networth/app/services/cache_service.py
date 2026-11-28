@@ -1,6 +1,7 @@
 import os
 import logging
 import datetime
+import time
 from typing import Optional, Union
 import redis.asyncio as aioredis
 
@@ -12,6 +13,23 @@ except (ImportError, ValueError):
 logger = logging.getLogger(__name__)
 
 _redis_client: Optional[aioredis.Redis] = None
+
+
+def configure_cache_logger(log_level: Optional[str] = None) -> None:
+    """Set cache diagnostics verbosity from LOG_LEVEL without changing other loggers."""
+    configured_level = (log_level or os.getenv("LOG_LEVEL", "warning")).upper()
+    level = getattr(logging, configured_level, logging.WARNING)
+    logger.setLevel(level if isinstance(level, int) else logging.WARNING)
+
+
+def _cache_family(key_or_pattern: str) -> str:
+    parts = key_or_pattern.split(":")
+    if len(parts) > 1 and parts[0] in {"gl", "greenline"}:
+        return parts[1]
+    return "other"
+
+
+configure_cache_logger()
 
 
 def get_redis_client() -> Optional[aioredis.Redis]:
@@ -28,7 +46,7 @@ def get_redis_client() -> Optional[aioredis.Redis]:
                 socket_connect_timeout=1.0,
             )
         except Exception as e:
-            logger.warning(f"Failed to initialize Redis client from {redis_url}: {e}")
+            logger.warning("Failed to initialize Redis client: %s", e)
             return None
     return _redis_client
 
@@ -123,32 +141,52 @@ def get_cashflow_page_key(
 # Async Cache Service Operations with Graceful Degradation
 async def get_cache(key: str) -> Optional[str]:
     """Retrieves a cached JSON string from Redis, returning None on miss or error."""
+    started_at = time.perf_counter()
+    family = _cache_family(key)
     try:
         client = get_redis_client()
         if client is None:
+            logger.info("Redis cache unavailable operation=get family=%s", family)
             return None
-        return await client.get(key)
+        value = await client.get(key)
+        elapsed_ms = (time.perf_counter() - started_at) * 1000
+        result = "hit" if value is not None else "miss"
+        logger.info("Redis cache %s family=%s duration_ms=%.2f", result, family, elapsed_ms)
+        return value
     except Exception as e:
-        logger.warning(f"Redis get_cache error for key '{key}': {e}")
+        logger.warning("Redis get_cache error family=%s: %s", family, e)
         return None
 
 
 async def set_cache(key: str, value: str, ttl_seconds: int = 300) -> None:
     """Sets a cached string with TTL in seconds, silently ignoring failures."""
+    started_at = time.perf_counter()
+    family = _cache_family(key)
     try:
         client = get_redis_client()
         if client is None:
+            logger.info("Redis cache unavailable operation=set family=%s", family)
             return
         await client.set(key, value, ex=ttl_seconds)
+        elapsed_ms = (time.perf_counter() - started_at) * 1000
+        logger.info(
+            "Redis cache set family=%s ttl_seconds=%s duration_ms=%.2f",
+            family,
+            ttl_seconds,
+            elapsed_ms,
+        )
     except Exception as e:
-        logger.warning(f"Redis set_cache error for key '{key}': {e}")
+        logger.warning("Redis set_cache error family=%s: %s", family, e)
 
 
 async def invalidate_pattern(pattern: str) -> None:
     """Deletes all keys matching the glob pattern using SCAN iteration."""
+    started_at = time.perf_counter()
+    family = _cache_family(pattern)
     try:
         client = get_redis_client()
         if client is None:
+            logger.info("Redis cache unavailable operation=invalidate family=%s", family)
             return
         keys = []
         scanner = client.scan_iter(match=pattern, count=100)
@@ -161,8 +199,15 @@ async def invalidate_pattern(pattern: str) -> None:
                 keys.extend(res)
         if keys:
             await client.delete(*keys)
+        elapsed_ms = (time.perf_counter() - started_at) * 1000
+        logger.info(
+            "Redis cache invalidate family=%s deleted=%s duration_ms=%.2f",
+            family,
+            len(keys),
+            elapsed_ms,
+        )
     except Exception as e:
-        logger.warning(f"Redis invalidate_pattern error for pattern '{pattern}': {e}")
+        logger.warning("Redis invalidate_pattern error family=%s: %s", family, e)
 
 
 async def invalidate_user_snapshot_cache(user_id: int) -> None:

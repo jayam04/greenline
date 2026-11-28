@@ -44,6 +44,7 @@ services:
       - ./services/networth/tests:/app/tests
     environment:
       ENV: ${ENV:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_TARGET: ${DB_TARGET:-localdockerdb}
       IS_DOCKER: "true"
       DATABASE_URL: ${DATABASE_URL:-}
@@ -97,6 +98,7 @@ services:
       - ./services/networth_history/app:/opt/greenline/services/networth_history/app
     environment:
       ENV: ${ENV:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_TARGET: ${DB_TARGET:-localdockerdb}
       NETWORTH_HISTORY_MODE: "true"
       NETWORTH_HISTORY_DAILY: "true"

@@ -32,6 +32,41 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-11-24 08:27:11 UTC] docs(architecture): add source-backed Greenline system diagram
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-24T08:27:11Z",
+  "type": "docs",
+  "scope": "architecture",
+  "summary": "add source-backed Greenline system architecture diagram",
+  "affected_files": [
+    ".archify/architecture-greenline-system-20261124-0824/candidate.json",
+    ".archify/architecture-greenline-system-20261124-0824/greenline-system.html",
+    ".archify/architecture-greenline-system-20261124-0824/greenline-system.browser-check.json",
+    ".archify/architecture-greenline-system-20261124-0824/greenline-system.delivery.json",
+    ".archify/architecture-greenline-system-20261124-0824/greenline-system.finalize-summary.json",
+    ".archify/architecture-greenline-system-20261124-0824/greenline-system.finalize.json",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Document the confirmed user request path and service boundaries using verified source references from the pinned repository commit, while identifying environment-dependent deployment details.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Archify finalize architecture --repo-root . --quality showcase",
+    "result": "PASSED: schema, delivery, source references (17), and browser check"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(architecture)`
+- **Summary**: Added a standalone architecture diagram for the Greenline monorepo.
+- **Rationale**: Confirmed frontend routing, three backend services, Oracle persistence, Redis caching, and Auth0 from committed source evidence.
+- **Key Changes**:
+  - `.archify/architecture-greenline-system-20261124-0824/`: Added the editable candidate, rendered HTML, and Archify validation receipts.
+- **Verification**:
+  - Command: `node .agents/skills/archify/bin/archify.mjs finalize architecture .archify/architecture-greenline-system-20261124-0824/candidate.json .archify/architecture-greenline-system-20261124-0824/greenline-system.html --repo-root . --quality showcase --json`
+  - Output: All gates passed; 17 source references verified at commit `93b86cf855838c412fdc0072c7483d59857200a9`.
+
 ### [2026-11-23 14:48:29 UTC] feat(cashflow): paginate and filter ledger feeds server-side
 
 <!-- changelog-entry-json
@@ -2869,6 +2904,36 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - [`.agents/changelog.md`](file:///home/jayampatel/swe/greenline/.agents/changelog.md): Initialized log with specifications and historical entries.
 - **Verification**:
   - Validated JSON parsing of all changelog blocks.
+
+### [2026-11-23 20:36:55 UTC] feat(cache): log Redis cache operations at configured level
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-23T20:36:55Z",
+  "type": "feat",
+  "scope": "cache",
+  "summary": "log Redis cache operations at configured level",
+  "affected_files": [
+    ".agents/changelog.md",
+    "docker-compose.yml",
+    "services/networth/app/services/cache_service.py",
+    "services/networth/tests/test_redis_logging.py"
+  ],
+  "rationale": "Expose cache hits, misses, writes, and invalidation results at info level when LOG_LEVEL=info, making it possible to diagnose whether paginated cashflow requests use Redis without revealing full keys.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "PYTHONPATH=services/networth backend/.venv/bin/pytest --noconftest services/networth/tests/test_redis_logging.py -q; LOG_LEVEL=info docker compose config --format json; ruff check services/networth/app/services/cache_service.py services/networth/tests/test_redis_logging.py; git diff --check",
+    "result": "PASSED (4 cache logging tests, Compose substitution for both app services, lint, and whitespace checks)"
+  }
+}
+-->
+
+- **Type / Scope**: `feat(cache)`
+- **Summary**: Added configurable application logs for Redis cache reads, writes, unavailable states, and invalidations.
+- **Rationale**: Make cache hit/miss behavior visible at `LOG_LEVEL=info` to help diagnose cashflow latency while omitting sensitive key contents.
+- **Verification**:
+  - Four cache logging tests passed.
+  - Compose resolves `LOG_LEVEL=info` into both API services; lint and diff checks passed.
 
 ### [2026-11-23 20:17:54 UTC] fix(cashflow): prevent duplicate initial ledger fetches
 

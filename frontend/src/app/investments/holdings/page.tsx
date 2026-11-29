@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { formatQty, formatNum, formatCleanMoney, formatXirr, convertCurrencyToEUR, convertCurrency } from "@/lib/format";
 import { PageHeader } from "@/components/PageHeader";
@@ -78,7 +78,6 @@ type SortField =
   | "symbol"
   | "total_cost"
   | "quantity_held"
-  | "change_1d"
   | "value_change_1d";
 
 export default function HoldingsPage() {
@@ -86,7 +85,6 @@ export default function HoldingsPage() {
   const [closedHoldings, setClosedHoldings] = useState<Holding[]>([]);
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   const [masterCurrency, setMasterCurrency] = useState<string>("EUR");
-  const [viewMode, setViewMode] = useState<"all_time" | "1d">("all_time");
   const [loading, setLoading] = useState(true);
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -161,18 +159,6 @@ export default function HoldingsPage() {
   const totalFeesAndTaxesMaster = convertCurrency(totalFeesAndTaxesEUR, "EUR", masterCurrency);
   const totalNetPnLEUR = (totalRealizedEUR + totalUnrealizedEUR) - totalFeesAndTaxesMaster;
 
-  // 1-Day Change Metrics
-  const totalValueChange1dMaster = useMemo(() => {
-    return holdings.reduce(
-      (acc, h) => acc + convertCurrency(h.value_change_1d || 0, h.currency || "EUR", masterCurrency),
-      0
-    );
-  }, [holdings, masterCurrency]);
-  const previousTotalValueMaster = totalValueEUR - totalValueChange1dMaster;
-  const totalChange1dPct = previousTotalValueMaster > 0
-    ? (totalValueChange1dMaster / previousTotalValueMaster) * 100
-    : 0;
-
   // Sorted holdings
   const sortedHoldings = [...holdings].sort((a, b) => {
     let comparison = 0;
@@ -190,13 +176,10 @@ export default function HoldingsPage() {
         comparison = a.current_value - b.current_value;
         break;
       case "value_change_1d":
-      case "unrealized_pnl":
-        comparison = viewMode === "1d"
-          ? (a.value_change_1d || 0) - (b.value_change_1d || 0)
-          : a.unrealized_pnl - b.unrealized_pnl;
+        comparison = (a.value_change_1d || 0) - (b.value_change_1d || 0);
         break;
-      case "change_1d":
-        comparison = (a.change_1d || 0) - (b.change_1d || 0);
+      case "unrealized_pnl":
+        comparison = a.unrealized_pnl - b.unrealized_pnl;
         break;
       case "realized_pnl":
         comparison = a.realized_pnl - b.realized_pnl;
@@ -255,39 +238,25 @@ export default function HoldingsPage() {
           </div>
         </div>
 
-        {/* Card 2: Invested Cost OR 1D Value Change */}
+        {/* Card 2: Invested Cost */}
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
-            <span>{viewMode === "1d" ? "1D Value Change" : "Invested Cost"}</span>
+            <span>Invested Cost</span>
           </div>
-          {viewMode === "1d" ? (
-            <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalValueChange1dMaster >= 0 ? "text-gain" : "text-loss"}`}>
-              {totalValueChange1dMaster >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
-              <span className="truncate">{formatCleanMoney(totalValueChange1dMaster, masterCurrency)}</span>
-            </div>
-          ) : (
-            <div className="text-xl font-extrabold text-foreground tabular-nums mt-1 truncate">
-              {formatCleanMoney(totalCostEUR, masterCurrency)}
-            </div>
-          )}
+          <div className="text-xl font-extrabold text-foreground tabular-nums mt-1 truncate">
+            {formatCleanMoney(totalCostEUR, masterCurrency)}
+          </div>
         </div>
 
-        {/* Card 3: Total Unrealized P&L OR 1D Return % */}
+        {/* Card 3: Total Unrealized P&L */}
         <div className="getquin-card rounded-card border border-border bg-surface p-3.5 shadow-card">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-muted">
-            <span>{viewMode === "1d" ? "1D Return %" : "Unrealized P&L"}</span>
+            <span>Unrealized P&amp;L</span>
           </div>
-          {viewMode === "1d" ? (
-            <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalChange1dPct >= 0 ? "text-gain" : "text-loss"}`}>
-              {totalChange1dPct >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
-              <span className="truncate">{formatNum(Math.abs(totalChange1dPct), 2)}%</span>
-            </div>
-          ) : (
-            <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalUnrealizedEUR >= 0 ? "text-gain" : "text-loss"}`}>
-              {totalUnrealizedEUR >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
-              <span className="truncate">{formatCleanMoney(totalUnrealizedEUR, masterCurrency)}</span>
-            </div>
-          )}
+          <div className={`text-xl font-extrabold tabular-nums mt-1 flex items-center gap-1 truncate ${totalUnrealizedEUR >= 0 ? "text-gain" : "text-loss"}`}>
+            {totalUnrealizedEUR >= 0 ? <ArrowUpRight className="w-4 h-4 shrink-0" /> : <ArrowDownRight className="w-4 h-4 shrink-0" />}
+            <span className="truncate">{formatCleanMoney(totalUnrealizedEUR, masterCurrency)}</span>
+          </div>
         </div>
 
         {/* Card 4: Total Realized P&L */}
@@ -345,30 +314,7 @@ export default function HoldingsPage() {
           <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
           <div className="flex items-center gap-3">
             <h3 className="text-body font-semibold text-foreground">Active Holdings</h3>
-            <div className="flex items-center gap-1 bg-surface-2 p-0.5 rounded-control text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setViewMode("all_time")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
-                  viewMode === "all_time"
-                    ? "bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-xs"
-                    : "text-muted hover:text-foreground dark:text-muted"
-                }`}
-              >
-                All-Time P&L
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("1d")}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
-                  viewMode === "1d"
-                    ? "bg-white dark:bg-slate-700 text-[#0F172A] dark:text-white shadow-xs"
-                    : "text-muted hover:text-foreground dark:text-muted"
-                }`}
-              >
-                1-Day Return (1D)
-              </button>
-            </div>
+            <span className="eyebrow">Open positions</span>
           </div>
           <span className="text-[10px] font-bold text-muted">{sortedHoldings.length} Positions</span>
         </div>
@@ -423,14 +369,21 @@ export default function HoldingsPage() {
                   </div>
                 </th>
 
-                {/* Unrealized P&L OR 1D Change Column */}
+                {/* All-time unrealized P&L */}
                 <th
-                  onClick={() => handleSort(viewMode === "1d" ? "value_change_1d" : "unrealized_pnl")}
+                  onClick={() => handleSort("unrealized_pnl")}
                   className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group"
                 >
                   <div className="flex items-center justify-end gap-1">
-                    <span>{viewMode === "1d" ? "1D Change" : "Unrealized P&L"}</span>
-                    {renderSortIcon(viewMode === "1d" ? "value_change_1d" : "unrealized_pnl")}
+                    <span>Unrealized P&amp;L</span>
+                    {renderSortIcon("unrealized_pnl")}
+                  </div>
+                </th>
+
+                <th onClick={() => handleSort("value_change_1d")} className="py-2.5 px-3 text-right cursor-pointer select-none hover:text-foreground transition-colors group">
+                  <div className="flex items-center justify-end gap-1">
+                    <span>Last Day Change</span>
+                    {renderSortIcon("value_change_1d")}
                   </div>
                 </th>
 
@@ -522,34 +475,34 @@ export default function HoldingsPage() {
 
                         {/* 2-Line Unrealized P&L OR 1D Change */}
                         <td className="py-3 px-3 text-right">
-                          {viewMode === "1d" ? (
-                            (() => {
-                              const val1d = h.value_change_1d || 0;
-                              const pct1d = h.change_1d_pct || 0;
-                              const isPos1d = val1d >= 0;
-                              return (
-                                <>
-                                  <div className={`font-bold text-xs ${isPos1d ? "text-[#16A34A] dark:text-emerald-400" : "text-[#DC2626] dark:text-rose-400"}`}>
-                                    {formatCleanMoney(val1d, h.currency)}
+                          <div className={`font-bold text-xs ${isPositiveUnrealized ? "text-gain" : "text-loss"}`}>
+                            {formatCleanMoney(h.unrealized_pnl, h.currency)}
+                          </div>
+                          <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveUnrealized ? "text-gain" : "text-loss"}`}>
+                            {isPositiveUnrealized ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                            <span>{formatNum(Math.abs(h.unrealized_pnl_pct), 2)}%</span>
+                          </div>
+                        </td>
+
+                        <td className="py-3 px-3 text-right">
+                          {h.value_change_1d !== undefined && h.value_change_1d !== null ? (() => {
+                            const change = h.value_change_1d!;
+                            const previousValue = h.current_value - change;
+                            const changePct = previousValue > 0 ? (change / previousValue) * 100 : null;
+                            const positive = change >= 0;
+                            return (
+                              <>
+                                <div className={`font-bold text-xs ${positive ? "text-gain" : "text-loss"}`}>
+                                  {change > 0 ? "+" : change < 0 ? "-" : ""}{formatCleanMoney(change, h.currency)}
+                                </div>
+                                {changePct !== null ? (
+                                  <div className={`text-[11px] font-semibold mt-0.5 ${positive ? "text-gain" : "text-loss"}`}>
+                                    {changePct > 0 ? "+" : ""}{formatNum(changePct, 2)}%
                                   </div>
-                                  <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPos1d ? "text-[#16A34A] dark:text-emerald-400" : "text-[#DC2626] dark:text-rose-400"}`}>
-                                    {isPos1d ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                                    <span>{formatNum(Math.abs(pct1d), 2)}%</span>
-                                  </div>
-                                </>
-                              );
-                            })()
-                          ) : (
-                            <>
-                              <div className={`font-bold text-xs ${isPositiveUnrealized ? "text-[#16A34A] dark:text-emerald-400" : "text-[#DC2626] dark:text-rose-400"}`}>
-                                {formatCleanMoney(h.unrealized_pnl, h.currency)}
-                              </div>
-                              <div className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 mt-0.5 ${isPositiveUnrealized ? "text-[#16A34A] dark:text-emerald-400" : "text-[#DC2626] dark:text-rose-400"}`}>
-                                {isPositiveUnrealized ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                                <span>{formatNum(Math.abs(h.unrealized_pnl_pct), 2)}%</span>
-                              </div>
-                            </>
-                          )}
+                                ) : <span className="text-[11px] text-muted">—</span>}
+                              </>
+                            );
+                          })() : <span className="text-muted">—</span>}
                         </td>
 
                         {/* 2-Line Realized P&L: Line 1 Amount, Line 2 % with Arrow */}

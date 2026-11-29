@@ -190,10 +190,10 @@ export function TransactionLedger({
   const selectedTx = transactions.find(t => t.key === selectedTxKey) || transactions[0];
 
   return (
-    <div className="flex min-h-[500px] flex-col overflow-hidden rounded-card border border-border bg-surface md:flex-row lg:min-h-0 lg:flex-1">
+    <div className="flex min-h-[500px] flex-col overflow-hidden rounded-card border border-border bg-surface md:flex-row lg:h-full lg:min-h-0 lg:flex-1">
       
       {/* LEFT PANE: List (1/3 width) */}
-      <div ref={scrollContainerRef} data-testid="transaction-selector-pane" className="w-full min-w-0 border-r border-border bg-surface-2/40 flex flex-col overflow-y-auto md:w-2/5 max-h-[700px] lg:max-h-none lg:min-h-0 lg:flex-1">
+      <div ref={scrollContainerRef} data-testid="transaction-selector-pane" className="w-full min-w-0 border-r border-border bg-surface-2/40 flex flex-col overflow-y-auto md:w-2/5 max-h-[700px] lg:h-full lg:max-h-none lg:min-h-0 lg:flex-1">
         <table role="table" className="w-full border-collapse">
           <tbody className="divide-y divide-border">
             {loading && transactions.length === 0 ? (
@@ -316,10 +316,10 @@ export function TransactionLedger({
       </div>
 
       {/* RIGHT PANE: Detail (2/3 width) */}
-      <div data-testid="transaction-detail-pane" className="w-full min-w-0 md:w-3/5 flex flex-col bg-card text-card-foreground border-l border-border max-h-[700px] lg:max-h-none lg:min-h-0">
+      <div data-testid="transaction-detail-pane" className="w-full min-w-0 md:w-3/5 flex flex-col bg-surface text-foreground border-l border-border max-h-[700px] lg:h-full lg:max-h-none lg:min-h-0 overflow-hidden">
         {selectedTx ? (
           <div className="flex flex-col h-full">
-            <div className="flex items-start justify-between p-6 border-b border-border shrink-0">
+            <div className="flex items-start justify-between gap-4 p-4 sm:p-5 border-b border-border shrink-0 bg-surface">
               <div className="flex items-center gap-4">
                 {(() => {
                   const { amountColor, iconColor, Icon } = getTxStyles(selectedTx);
@@ -345,7 +345,7 @@ export function TransactionLedger({
               </div>
             </div>
 
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 min-h-0">
+            <div data-testid="transaction-detail-content" className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1 min-h-0 lg:grid lg:grid-cols-2 lg:content-start lg:items-start lg:space-y-0 lg:gap-5">
               <div className="space-y-3">
                 <h3 className="eyebrow flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Item Breakdown
@@ -396,7 +396,7 @@ export function TransactionLedger({
               </div>
 
               {selectedTx.notes && (
-                <div className="space-y-2">
+                <div className="space-y-2 lg:col-span-2">
                   <h3 className="eyebrow flex items-center gap-2">
                     <AlertCircle className="w-3.5 h-3.5" /> Notes
                   </h3>
@@ -410,20 +410,20 @@ export function TransactionLedger({
             <div className="p-4 border-t border-border bg-surface-2 flex items-center justify-end gap-3 shrink-0">
               {selectedTx.source === "cashflow" && selectedTx.rawCashflow && (
                 <>
-                  <button onClick={() => onDeleteCashflow?.(selectedTx.rawCashflow!.cashflow_id)} className="px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors flex items-center gap-2">
+                  <button onClick={() => onDeleteCashflow?.(selectedTx.rawCashflow!.cashflow_id)} className="px-4 py-2 text-sm font-bold text-loss hover:bg-loss-soft rounded-control transition-colors flex items-center gap-2">
                     <Trash2 className="w-4 h-4" /> Delete
                   </button>
-                  <button onClick={() => onEditCashflow?.(selectedTx.rawCashflow!)} className="px-4 py-2 text-sm font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors flex items-center gap-2">
+                  <button onClick={() => onEditCashflow?.(selectedTx.rawCashflow!)} className="px-4 py-2 text-sm font-bold bg-surface border border-border text-foreground hover:bg-surface-2 rounded-control transition-colors flex items-center gap-2">
                     <Edit className="w-4 h-4" /> Edit Cashflow
                   </button>
                 </>
               )}
               {selectedTx.source === "investment" && selectedTx.rawTrade && (
                 <>
-                  <button onClick={() => onDeleteTrade?.(selectedTx.rawTrade!.transaction_id)} className="px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg transition-colors flex items-center gap-2">
+                  <button onClick={() => onDeleteTrade?.(selectedTx.rawTrade!.transaction_id)} className="px-4 py-2 text-sm font-bold text-loss hover:bg-loss-soft rounded-control transition-colors flex items-center gap-2">
                     <Trash2 className="w-4 h-4" /> Delete
                   </button>
-                  <button onClick={() => onEditTrade?.(selectedTx.rawTrade!)} className="px-4 py-2 text-sm font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors flex items-center gap-2">
+                  <button onClick={() => onEditTrade?.(selectedTx.rawTrade!)} className="px-4 py-2 text-sm font-bold bg-surface border border-border text-foreground hover:bg-surface-2 rounded-control transition-colors flex items-center gap-2">
                     <Edit className="w-4 h-4" /> Edit Trade
                   </button>
                 </>

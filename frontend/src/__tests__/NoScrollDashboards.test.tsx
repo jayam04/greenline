@@ -192,6 +192,7 @@ describe('No-Scroll Executive Dashboards', () => {
     expect(totalSpendsCard).not.toBeNull();
     expect(within(totalSpendsCard as HTMLElement).getByText('Classification')).toBeInTheDocument();
     expect(screen.queryByText('Classification')?.closest('.rounded-card')).toBe(totalSpendsCard);
+    expect(within(totalSpendsCard as HTMLElement).getByTestId('cashflow-spend-breakdown')).toHaveClass('grid-cols-3');
 
     // Sankey Diagram
     expect(screen.getByText('Cashflow diagram')).toBeInTheDocument();

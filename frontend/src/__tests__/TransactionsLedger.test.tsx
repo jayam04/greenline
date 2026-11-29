@@ -172,6 +172,9 @@ describe('Cashflow Transactions Page (src/app/cashflow/transactions/page.tsx)', 
     expect(container.querySelector('[data-testid="cashflow-transaction-page"]')).toHaveClass('lg:h-full');
     expect(screen.getByTestId('transaction-selector-pane')).toHaveClass('lg:min-h-0');
     expect(screen.getByTestId('transaction-detail-pane')).toHaveClass('lg:min-h-0');
+    expect(screen.getByTestId('transaction-detail-pane')).toHaveClass('bg-surface');
+    expect(screen.getByTestId('transaction-detail-pane')).not.toHaveClass('bg-card');
+    expect(screen.getByTestId('transaction-detail-content')).toHaveClass('lg:grid');
   });
 
   it('filters unified transactions when typing in search input', async () => {

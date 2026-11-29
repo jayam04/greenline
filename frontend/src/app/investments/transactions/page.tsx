@@ -284,12 +284,12 @@ export default function TransactionsPage() {
                           className={cn(
                             "grid size-8 place-items-center rounded-full shrink-0",
                             isBuy
-                              ? "bg-loss-soft text-loss"
+                              ? "bg-gain-soft text-gain"
                               : isSell
-                                ? "bg-gain-soft text-gain"
+                                ? "bg-loss-soft text-loss"
                                 : "bg-info-soft text-info"
                           )}
-                          aria-label={isBuy ? "Cash outflow (buy)" : isSell ? "Cash inflow (sell)" : tx.transaction_type}
+                          aria-label={isBuy ? "Stock received (buy)" : isSell ? "Stock sold (sell)" : tx.transaction_type}
                         >
                           {isBuy ? (
                             <ArrowDownLeft className="size-4" />

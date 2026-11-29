@@ -128,6 +128,7 @@ describe('Holdings Production Page Component (src/app/holdings/page.tsx)', () =>
     expect(tableWithin.getByText('Quantity')).toBeInTheDocument();
     expect(tableWithin.getByText('Total Cost')).toBeInTheDocument();
     expect(tableWithin.getByText('Current Value')).toBeInTheDocument();
+    expect(tableWithin.getByText('Last Day Change')).toBeInTheDocument();
     expect(tableWithin.getByText('Unrealized P&L')).toBeInTheDocument();
     expect(tableWithin.getByText('Realized P&L')).toBeInTheDocument();
     expect(tableWithin.getByText('Net P&L')).toBeInTheDocument();
@@ -141,12 +142,16 @@ describe('Holdings Production Page Component (src/app/holdings/page.tsx)', () =>
     expect(tableWithin.getByText('₹37,823.10')).toBeInTheDocument();
     expect(tableWithin.getByText('₹203.35')).toBeInTheDocument();
     expect(tableWithin.getAllByText('₹6,975.46').length).toBeGreaterThanOrEqual(1);
+    expect(tableWithin.getByText('+₹902.10')).toBeInTheDocument();
+    expect(tableWithin.getByText('+2.44%')).toBeInTheDocument();
 
     // Check second asset data
     expect(tableWithin.getByText('AAPL')).toBeInTheDocument();
     expect(tableWithin.getByText('$1,500.00')).toBeInTheDocument();
     expect(tableWithin.getByText('$1,800.00')).toBeInTheDocument();
     expect(tableWithin.getByText('$400.00')).toBeInTheDocument();
+    expect(tableWithin.getByText('-$50.00')).toBeInTheDocument();
+    expect(tableWithin.getByText('-2.70%')).toBeInTheDocument();
   });
 
   it('removes redundant currency and annualized badges from the holdings KPIs', async () => {
@@ -160,32 +165,17 @@ describe('Holdings Production Page Component (src/app/holdings/page.tsx)', () =>
     expect(within(container).queryByText('Annualized', { exact: true })).not.toBeInTheDocument();
   });
 
-  it('toggles between All-Time P&L and 1-Day Return (1D) view modes', async () => {
+  it('keeps all-time metrics visible and removes the view toggle', async () => {
     render(<HoldingsPage />);
 
     await waitFor(() => {
       expect(screen.getByText('Positions & Holdings')).toBeInTheDocument();
     });
 
-    // Default mode: All-Time P&L
-    expect(screen.getByText('All-Time P&L')).toBeInTheDocument();
-    expect(screen.getByText('1-Day Return (1D)')).toBeInTheDocument();
+    expect(screen.queryByText('All-Time P&L')).not.toBeInTheDocument();
+    expect(screen.queryByText('1-Day Return (1D)')).not.toBeInTheDocument();
     expect(screen.getAllByText('Unrealized P&L').length).toBe(2);
-
-    // Click 1-Day Return button
-    fireEvent.click(screen.getByText('1-Day Return (1D)'));
-
-    // Header column should switch to 1D Change
-    expect(screen.getByText('1D Change')).toBeInTheDocument();
-    expect(screen.queryAllByText('Unrealized P&L').length).toBe(0);
-
-    // Card should switch to 1D Value Change
-    expect(screen.getByText('1D Value Change')).toBeInTheDocument();
-    expect(screen.getByText('1D Return %')).toBeInTheDocument();
-
-    // Should display 1D value change for GROWW.BO (₹902.10) and AAPL ($50.00)
-    expect(screen.getByText('₹902.10')).toBeInTheDocument();
-    expect(screen.getByText('$50.00')).toBeInTheDocument();
+    expect(screen.getByText('Invested Cost')).toBeInTheDocument();
   });
 
   it('expands and collapses open FIFO lot details upon row click in real page', async () => {
@@ -283,13 +273,10 @@ describe('Holdings Production Page Component (src/app/holdings/page.tsx)', () =>
       expect(screen.getByText('Positions & Holdings')).toBeInTheDocument();
     });
 
-    // Switch to 1D view
-    fireEvent.click(screen.getByText('1-Day Return (1D)'));
-
-    // In KPI card, should display exactly $100.00, NOT $108.70 from double conversion
-    const kpiCard = screen.getByText('1D Value Change').closest('.getquin-card') as HTMLElement;
-    expect(within(kpiCard).getByText('$100.00')).toBeInTheDocument();
-    expect(screen.queryByText('$108.70')).not.toBeInTheDocument();
+    // Daily change is already reported in the asset's currency, even when KPI currency differs.
+    const table = screen.getByRole('table');
+    expect(within(table).getByText('+$100.00')).toBeInTheDocument();
+    expect(within(table).getByText('+5.26%')).toBeInTheDocument();
   });
 
   it('displays Fees & Taxes card before Total Net P&L card and deducts fees & taxes from Total Net P&L', async () => {

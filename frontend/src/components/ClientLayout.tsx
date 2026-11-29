@@ -17,8 +17,8 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`min-h-dvh flex flex-col lg:flex-row ${isCashflowTransactions ? "lg:h-dvh lg:min-h-0 lg:overflow-hidden" : ""}`}>
       {!isLogin && <Sidebar />}
-      <div className={`flex-1 flex flex-col w-full ${!isLogin ? "lg:pl-64" : ""} ${isCashflowTransactions ? "lg:min-h-0" : ""}`}>
-        <main className={`flex-1 w-full px-4 md:px-8 pb-8 pt-4 ${isCashflowTransactions ? "lg:min-h-0 lg:overflow-hidden" : ""}`}>
+      <div className={`flex min-h-0 flex-1 flex-col w-full ${!isLogin ? "lg:pl-64" : ""} ${isCashflowTransactions ? "lg:overflow-hidden" : ""}`}>
+        <main className={`flex-1 w-full px-4 md:px-8 pb-8 pt-4 ${isCashflowTransactions ? "lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden" : ""}`}>
           {children}
         </main>
       </div>

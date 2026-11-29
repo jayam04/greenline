@@ -32,6 +32,49 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-11-28 19:52:54 UTC] fix(ui): refine holdings and cashflow transaction screens
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-28T19:52:54Z",
+  "type": "fix",
+  "scope": "ui",
+  "summary": "refine holdings and cashflow transaction screens",
+  "affected_files": [
+    "frontend/src/__tests__/HoldingsTable.test.tsx",
+    "frontend/src/__tests__/NoScrollDashboards.test.tsx",
+    "frontend/src/__tests__/TransactionsLedger.test.tsx",
+    "frontend/src/__tests__/InvestmentTransactionDirections.test.tsx",
+    "frontend/src/app/investments/holdings/page.tsx",
+    "frontend/src/app/investments/transactions/page.tsx",
+    "frontend/src/app/cashflow/page.tsx",
+    "frontend/src/app/cashflow/transactions/page.tsx",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/TransactionLedger.tsx",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Remove the holdings metric toggle in favor of a persistent daily change column, clarify stock movement colors, reduce cashflow summary height, and fix the transaction ledger's viewport sizing and dark-theme detail pane.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/HoldingsTable.test.tsx src/__tests__/NoScrollDashboards.test.tsx src/__tests__/TransactionsLedger.test.tsx src/__tests__/InvestmentTransactionDirections.test.tsx --reporter=dot && npx tsc --noEmit",
+    "result": "PASSED: 4 test files, 15 tests; TypeScript check passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ui)`
+- **Summary**: Refine Holdings and Cashflow transaction screens.
+- **Rationale**: Keep all-time portfolio metrics visible alongside daily movement and make transaction details usable in dark mode without document scrolling on desktop.
+- **Key Changes**:
+  - `frontend/src/app/investments/holdings/page.tsx`: Removed the view toggle and added a sortable daily value change and percentage column.
+  - `frontend/src/app/investments/transactions/page.tsx`: Color-coded buy/sell arrows for incoming and outgoing stock.
+  - `frontend/src/app/cashflow/page.tsx`: Condensed the Total Spends classification breakdown into a compact row.
+  - `frontend/src/components/ClientLayout.tsx`, `frontend/src/components/TransactionLedger.tsx`: Fit the desktop ledger to the viewport, use theme surfaces, and show its detail sections in two columns on wide screens.
+  - `frontend/src/__tests__/*.test.tsx`: Added or updated regression coverage for holdings, direction indicators, compact spend stats, and ledger theme/layout.
+- **Verification**:
+  - Command: `cd frontend && npx vitest run src/__tests__/HoldingsTable.test.tsx src/__tests__/NoScrollDashboards.test.tsx src/__tests__/TransactionsLedger.test.tsx src/__tests__/InvestmentTransactionDirections.test.tsx --reporter=dot && npx tsc --noEmit`
+  - Output: 4 test files and 15 tests passed; TypeScript check passed.
+
 ### [2026-11-28 19:24:56 UTC] fix(ui): refine cashflow and investment page designs
 
 <!-- changelog-entry-json

@@ -143,26 +143,25 @@ export default function CashflowOverviewPage() {
           tone="gain"
           hint="Salary, consulting, dividends"
         />
-        <Card className="rounded-card border border-border bg-surface p-4 shadow-card">
-          <div className="eyebrow">Total spends</div>
-          <div className="mt-1.5 text-heading font-semibold tnum text-loss">
-            {money(totalSpends, masterCurrency)}
+        <Card className="rounded-card border border-border bg-surface p-3 shadow-card">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="eyebrow">Total spends</span>
+            <span className="text-heading font-semibold tnum text-loss">{money(totalSpends, masterCurrency)}</span>
           </div>
-          <p className="mt-2 text-micro text-muted">Outflows &amp; lifestyle</p>
-          <div className="mt-3 border-t border-border pt-2.5">
-            <div className="text-micro uppercase tracking-wider text-subtle font-medium">Classification</div>
-            <dl className="mt-2 space-y-1.5 text-label font-medium">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-gain"><span className="size-1.5 rounded-full bg-gain" />Essential</dt>
-                <dd className="font-semibold text-foreground tabular-nums">{money(essentialSpend, masterCurrency)}</dd>
+          <div className="mt-2.5 border-t border-border pt-2">
+            <div className="text-[10px] uppercase tracking-wider text-subtle font-medium">Classification</div>
+            <dl data-testid="cashflow-spend-breakdown" className="mt-1.5 grid grid-cols-3 gap-2 text-[11px]">
+              <div className="min-w-0">
+                <dt className="truncate text-gain">Essential</dt>
+                <dd className="mt-0.5 truncate font-semibold text-foreground tabular-nums">{money(essentialSpend, masterCurrency)}</dd>
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-warn"><span className="size-1.5 rounded-full bg-warn" />Discretionary</dt>
-                <dd className="font-semibold text-foreground tabular-nums">{money(discretionarySpend, masterCurrency)}</dd>
+              <div className="min-w-0">
+                <dt className="truncate text-warn">Discretionary</dt>
+                <dd className="mt-0.5 truncate font-semibold text-foreground tabular-nums">{money(discretionarySpend, masterCurrency)}</dd>
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-2 text-muted"><span className="size-1.5 rounded-full bg-subtle" />Luxury</dt>
-                <dd className="font-semibold text-foreground tabular-nums">{money(luxurySpend, masterCurrency)}</dd>
+              <div className="min-w-0">
+                <dt className="truncate text-muted">Luxury</dt>
+                <dd className="mt-0.5 truncate font-semibold text-foreground tabular-nums">{money(luxurySpend, masterCurrency)}</dd>
               </div>
             </dl>
           </div>

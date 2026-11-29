@@ -528,7 +528,7 @@ export default function CashflowTransactionsPage() {
   }, [selectedAccountIds, accounts, unifiedRows]);
 
   return (
-    <div data-testid="cashflow-transaction-page" className="space-y-6 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:gap-6 lg:space-y-0 lg:overflow-hidden">
+    <div data-testid="cashflow-transaction-page" className="space-y-6 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:gap-4 lg:space-y-0 lg:overflow-hidden">
       <PageHeader
         className="lg:mb-0 lg:shrink-0"
         title="Transactions"
@@ -565,7 +565,7 @@ export default function CashflowTransactionsPage() {
       />
 
       {/* Main Card with Table */}
-      <div className="getquin-card rounded-card border border-border bg-surface p-5 space-y-4 shadow-card lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
+      <div className="getquin-card rounded-card border border-border bg-surface p-4 space-y-3 shadow-card lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:space-y-0 lg:overflow-hidden">
         
         {/* Table Header Bar with Filters & Account Balance */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-border">

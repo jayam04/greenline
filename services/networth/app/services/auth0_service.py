@@ -67,7 +67,7 @@ async def get_jwks(force_refresh: bool = False, domain: Optional[str] = None) ->
     return _jwks_cache
 
 
-async def verify_auth0_token(token: str) -> Optional[Dict[str, Any]]:
+async def verify_auth0_token(token: str, audience: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """
     Verify RS256 Auth0 JWT token against public JWKS.
     Returns decoded token payload if valid, or None if invalid/expired/untrusted.
@@ -126,9 +126,9 @@ async def verify_auth0_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
     # Determine audience and issuer
-    configured_aud = getattr(settings, "AUTH0_AUDIENCE", "http://localhost:8000") or "http://localhost:8000"
+    configured_aud = audience or getattr(settings, "AUTH0_AUDIENCE", "http://localhost:8000") or "http://localhost:8000"
     client_id = getattr(settings, "AUTH0_CLIENT_ID", None) or os.getenv("AUTH0_CLIENT_ID") or os.getenv("NEXT_PUBLIC_AUTH0_CLIENT_ID") or "wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby"
-    allowed_audiences = [a for a in [configured_aud, client_id] if a]
+    allowed_audiences = [configured_aud] if audience else [a for a in [configured_aud, client_id] if a]
 
     domain = getattr(settings, "AUTH0_DOMAIN", "jayam04.eu.auth0.com") or "jayam04.eu.auth0.com"
     clean_domain = domain.replace("https://", "").replace("http://", "").strip("/")
@@ -158,7 +158,7 @@ async def verify_auth0_token(token: str) -> Optional[Dict[str, Any]]:
             expected_iss = token_iss
 
         token_aud = unverified_claims.get("aud")
-        if token_aud:
+        if token_aud and not audience:
             if isinstance(token_aud, str) and token_aud in allowed_audiences:
                 expected_aud = token_aud
             elif isinstance(token_aud, list):

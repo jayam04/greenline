@@ -34,6 +34,7 @@ _VERSIONS = (
     ("v012_auth0_user_persistence", "Add Auth0 profile fields (sub, email, name, picture) to users table"),
     ("v013_relax_password_hash_nullability", "Relax password_hash nullability on users table for Auth0 users"),
     ("v014_app_settings_composite_primary_key", "Migrate app_settings primary key to composite (user_id, key)"),
+    ("v015_mcp_usage_history", "Create metadata-only MCP usage history"),
 )
 
 

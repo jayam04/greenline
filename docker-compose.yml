@@ -64,6 +64,8 @@ services:
       DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-admin123}
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:-jayam04.eu.auth0.com}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-http://localhost:8000}
+      MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:-http://localhost:8000/mcp}
+      MCP_AUTH0_AUDIENCE: ${MCP_AUTH0_AUDIENCE:-http://localhost:8000/mcp}
       AUTH0_ISSUER: ${AUTH0_ISSUER:-https://jayam04.eu.auth0.com/}
       AUTH0_TEST_MODE: ${AUTH0_TEST_MODE:-false}
       ENABLE_TIMING_LOGS: ${ENABLE_TIMING_LOGS:-true}

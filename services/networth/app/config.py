@@ -118,5 +118,12 @@ class Settings(BaseSettings):
     AUTH0_ALGORITHMS: List[str] = ["RS256"]
     AUTH0_TEST_MODE: bool = os.getenv("AUTH0_TEST_MODE", "false").lower() in ("true", "1", "yes")
 
+    # Public MCP resource URL must match the Auth0 API identifier used as the
+    # token audience and the `resource` value requested by ChatGPT.
+    MCP_RESOURCE_URL: str = os.getenv("MCP_RESOURCE_URL", "http://localhost:8000/mcp")
+    MCP_AUTH0_AUDIENCE: Optional[str] = os.getenv(
+        "MCP_AUTH0_AUDIENCE", os.getenv("MCP_RESOURCE_URL", "http://localhost:8000/mcp")
+    )
+
 
 settings = Settings()

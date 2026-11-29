@@ -32,6 +32,116 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-11-29 12:17:38 UTC] docs(mcp): clarify ChatGPT OAuth client registration
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-29T12:17:38Z",
+  "type": "docs",
+  "scope": "mcp",
+  "summary": "explain how to create and enter the Auth0 client ID for ChatGPT",
+  "affected_files": [
+    ".agents/changelog.md",
+    "docs/chatgpt-mcp-auth.md"
+  ],
+  "rationale": "ChatGPT's Advanced OAuth settings require a user-defined OAuth client, so the setup guide must provide the corresponding Auth0 application and callback configuration instead of implying automatic client registration.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; python3 -c 'import json,re; s=open(\".agents/changelog.md\").read(); [json.loads(x) for x in re.findall(r\"<!--\\s*changelog-entry-json\\s*(\\{.*?\\})\\s*-->\",s,re.S)]'",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(mcp)`
+- **Summary**: Clarified the user-defined Auth0 OAuth client setup required by ChatGPT.
+- **Rationale**: The ChatGPT connection wizard explicitly asks for an OAuth client ID and provides a callback URL.
+- **Key Changes**:
+  - Added steps to create a dedicated Auth0 Regular Web Application, set the exact ChatGPT callback, and copy its client ID (and secret when prompted).
+  - Corrected the connection flow so the same ChatGPT draft is used throughout setup.
+- **Verification**:
+  - `git diff --check`: passed.
+  - Changelog JSON blocks parsed successfully.
+
+### [2026-11-29 10:37:42 UTC] docs(mcp): document Auth0 and ngrok setup
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-29T10:37:42Z",
+  "type": "docs",
+  "scope": "mcp",
+  "summary": "write an end-to-end Auth0 and ngrok setup guide for the ChatGPT MCP endpoint",
+  "affected_files": [
+    ".agents/changelog.md",
+    "docs/chatgpt-mcp-auth.md"
+  ],
+  "rationale": "Make local ChatGPT MCP setup repeatable by documenting the public HTTPS tunnel, matching Auth0 resource/audience values, required scopes, tenant configuration, verification, and common failures.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; python3 -c 'import json,re; s=open(\".agents/changelog.md\").read(); [json.loads(x) for x in re.findall(r\"<!--\\s*changelog-entry-json\\s*(\\{.*?\\})\\s*-->\",s,re.S)]'",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(mcp)`
+- **Summary**: Expanded the MCP authentication document into an end-to-end Auth0 and ngrok setup guide.
+- **Rationale**: The user will expose the local service through ngrok and needs exact configuration, setup, connection, and troubleshooting steps.
+- **Key Changes**:
+  - Documented local Compose startup, ngrok forwarding, Auth0 API identifier, scopes, RBAC, tenant OAuth settings, and environment values.
+  - Added discovery checks, ChatGPT connection steps, usage history details, troubleshooting, and URL-change procedure.
+- **Verification**:
+  - `git diff --check`: passed.
+  - Changelog JSON blocks parsed successfully.
+
+### [2026-11-29 10:29:11 UTC] feat(mcp): add Auth0-protected ChatGPT MCP service
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-11-29T10:29:11Z",
+  "type": "feat",
+  "scope": "mcp",
+  "summary": "add an Auth0-protected ChatGPT MCP endpoint with scoped tools and usage history",
+  "affected_files": [
+    ".env.example",
+    ".agents/changelog.md",
+    "docker-compose.yml",
+    "docs/chatgpt-mcp-auth.md",
+    "frontend/src/__tests__/SettingsBackups.test.tsx",
+    "frontend/src/app/settings/page.tsx",
+    "services/networth/app/api/routers/auth.py",
+    "services/networth/app/config.py",
+    "services/networth/app/db/migrations.py",
+    "services/networth/app/db/models.py",
+    "services/networth/app/main.py",
+    "services/networth/app/mcp/http_server.py",
+    "services/networth/app/scheduler.py",
+    "services/networth/app/services/auth0_service.py",
+    "services/networth/app/services/mcp_auth.py",
+    "services/networth/tests/test_mcp_oauth_usage.py"
+  ],
+  "rationale": "Provide ChatGPT with a native Streamable HTTP MCP endpoint authenticated through the existing Auth0 identity provider, expose user-scoped cashflow and investment tools with explicit read/write scopes, and give users an auditable view of metadata-only tool usage.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "PYTHONPATH=.:services/networth backend/.venv/bin/pytest services/networth/tests/test_mcp_oauth_usage.py -q --tb=short; cd frontend && npx vitest run && npx tsc --noEmit && npm run lint -- --no-cache; git diff --check",
+    "result": "PARTIAL: MCP tests 6 passed; settings tests 4 passed; TypeScript and lint passed (12 existing warnings); full frontend suite 234 passed and 1 unrelated existing ClientLayout assertion failed; diff check passed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(mcp)`
+- **Summary**: Added an Auth0-protected Streamable HTTP MCP service for ChatGPT with read/write scopes and a user-visible tool usage history.
+- **Rationale**: Reuse Auth0 identity for native MCP clients while protecting existing REST behavior and limiting recorded usage to operational metadata.
+- **Key Changes**:
+  - Added MCP resource metadata and OAuth configuration, token verification, five scoped tools, and usage auditing.
+  - Added a 90-day Oracle usage history, daily cleanup, and user-scoped history API.
+  - Added Settings UI history with pagination and Auth0 setup documentation.
+- **Verification**:
+  - Focused MCP backend tests: 6 passed.
+  - Settings tests: 4 passed; TypeScript and lint passed (12 existing warnings).
+  - Full frontend suite: 234 passed, 1 failed on the existing `min-h-screen` versus `min-h-dvh` assertion in `ClientLayout.test.tsx`.
+  - `git diff --check`: passed.
+
 ### [2026-11-28 19:52:54 UTC] fix(ui): refine holdings and cashflow transaction screens
 
 <!-- changelog-entry-json

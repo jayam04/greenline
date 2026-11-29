@@ -362,3 +362,18 @@ class ApiKey(Base):
     last_used_at = Column(DateTime, nullable=True)
 
     user = relationship("User", lazy="selectin")
+
+
+class MCPUsageLog(Base):
+    """Metadata-only history for authenticated MCP tool invocations."""
+
+    __tablename__ = "mcp_usage_logs"
+
+    log_id = Column(Integer, Identity(), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    tool_name = Column(String(100), nullable=False)
+    status_code = Column(Integer, nullable=False)
+    duration_ms = Column(Float, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False, index=True)
+
+    user = relationship("User", lazy="selectin")

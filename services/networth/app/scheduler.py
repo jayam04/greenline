@@ -4,6 +4,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from app.db.database import AsyncSessionLocal
 from app.services.price_engine import update_prices_for_assets
 from app.services.backup_service import check_and_trigger_autobackup
+from app.services.mcp_auth import prune_mcp_usage_logs
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,16 @@ async def scheduled_autobackup_job():
             logger.error(f"[Scheduler] Error checking auto-backup: {e}")
 
 
+async def scheduled_mcp_usage_cleanup_job():
+    """Purge MCP call metadata beyond its 90-day retention window."""
+    async with AsyncSessionLocal() as session:
+        try:
+            deleted = await prune_mcp_usage_logs(session)
+            logger.info("[Scheduler] Purged %s expired MCP usage records.", deleted)
+        except Exception:
+            logger.exception("[Scheduler] Failed to purge expired MCP usage records.")
+
+
 def start_scheduler():
     """Initializes and starts the background task scheduler with idempotent jobs."""
     scheduler.add_job(
@@ -46,6 +57,14 @@ def start_scheduler():
         hours=1,
         id="autobackup_job",
         replace_existing=True
+    )
+    scheduler.add_job(
+        scheduled_mcp_usage_cleanup_job,
+        "cron",
+        hour=0,
+        minute=15,
+        id="mcp_usage_cleanup_job",
+        replace_existing=True,
     )
     if not scheduler.running:
         scheduler.start()

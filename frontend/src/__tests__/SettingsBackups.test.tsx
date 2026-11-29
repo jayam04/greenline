@@ -152,4 +152,35 @@ describe('SettingsPage Backups Management (Layer 3A)', () => {
       });
     });
   });
+
+  it('shows MCP usage history and loads additional entries', async () => {
+    (api.apiFetch as any).mockImplementation(async (endpoint: string) => {
+      if (endpoint === '/settings') return mockSettings;
+      if (endpoint === '/backup/config') return mockBackupConfig;
+      if (endpoint === '/backup/list') return mockBackupList;
+      if (endpoint === '/auth/api-keys') return [];
+      if (endpoint === '/auth/mcp-usage?limit=25&offset=0') {
+        return {
+          items: [{ log_id: 1, tool_name: 'read_cashflows', status_code: 200, duration_ms: 12, created_at: '2026-08-30T10:00:00Z' }],
+          total_count: 2,
+          next_offset: 1,
+        };
+      }
+      if (endpoint === '/auth/mcp-usage?limit=25&offset=1') {
+        return {
+          items: [{ log_id: 2, tool_name: 'mutate_cashflows', status_code: 500, duration_ms: 24, created_at: '2026-08-30T11:00:00Z' }],
+          total_count: 2,
+          next_offset: null,
+        };
+      }
+      return {};
+    });
+
+    render(<SettingsPage />);
+
+    await waitFor(() => expect(screen.getByText('read_cashflows')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    await waitFor(() => expect(screen.getByText('mutate_cashflows')).toBeInTheDocument());
+    expect(api.apiFetch).toHaveBeenCalledWith('/auth/mcp-usage?limit=25&offset=1');
+  });
 });

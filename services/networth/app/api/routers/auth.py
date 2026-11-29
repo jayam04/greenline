@@ -1,11 +1,12 @@
+import datetime
 import secrets
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, func
 from app.db.database import get_db
-from app.db.models import User, ApiKey
+from app.db.models import User, ApiKey, MCPUsageLog
 from app.schemas.schemas import Token, UserResponse, UserLogin, ApiKeyCreate, ApiKeyResponse, ApiKeyCreateResponse, UserSyncRequest
 from app.services.auth_service import verify_password, create_access_token, get_or_sync_auth0_user
 from app.api.deps import get_current_user, hash_api_key
@@ -118,4 +119,45 @@ async def revoke_api_key(
     
     await db.delete(api_key)
     await db.commit()
+
+
+@router.get("/mcp-usage")
+async def list_mcp_usage_history(
+    limit: int = 25,
+    offset: int = 0,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return the signed-in user's metadata-only MCP usage history (last 90 days)."""
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    cutoff = datetime.datetime.utcnow() - datetime.timedelta(days=90)
+    filters = (
+        MCPUsageLog.user_id == current_user.user_id,
+        MCPUsageLog.created_at >= cutoff,
+    )
+    total_count = await db.scalar(
+        select(func.count()).select_from(MCPUsageLog).where(*filters)
+    ) or 0
+    rows = (await db.execute(
+        select(MCPUsageLog)
+        .where(*filters)
+        .order_by(desc(MCPUsageLog.created_at), desc(MCPUsageLog.log_id))
+        .offset(offset)
+        .limit(limit)
+    )).scalars().all()
+    return {
+        "items": [
+            {
+                "log_id": row.log_id,
+                "tool_name": row.tool_name,
+                "status_code": row.status_code,
+                "duration_ms": round(row.duration_ms, 2),
+                "created_at": row.created_at,
+            }
+            for row in rows
+        ],
+        "total_count": int(total_count),
+        "next_offset": offset + len(rows) if offset + len(rows) < total_count else None,
+    }
 

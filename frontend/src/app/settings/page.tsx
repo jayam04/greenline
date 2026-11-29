@@ -76,6 +76,20 @@ interface ApiKeyItem {
   is_active: boolean;
 }
 
+interface MCPUsageItem {
+  log_id: number;
+  tool_name: string;
+  status_code: number;
+  duration_ms: number;
+  created_at: string;
+}
+
+interface MCPUsageResponse {
+  items: MCPUsageItem[];
+  total_count: number;
+  next_offset: number | null;
+}
+
 const currencies = [
   ["EUR", "Euro", "€"],
   ["USD", "US Dollar", "$"],
@@ -150,6 +164,9 @@ export default function SettingsPage() {
   const [backupConfig, setBackupConfig] = useState<BackupConfig | null>(null);
   const [backups, setBackups] = useState<BackupItem[]>([]);
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([]);
+  const [mcpUsage, setMcpUsage] = useState<MCPUsageItem[]>([]);
+  const [mcpUsageOffset, setMcpUsageOffset] = useState<number | null>(null);
+  const [isLoadingMoreMcpUsage, setIsLoadingMoreMcpUsage] = useState(false);
 
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -161,11 +178,12 @@ export default function SettingsPage() {
   // Load initial settings
   const loadSettings = React.useCallback(async () => {
     try {
-      const [sRes, bCfg, bList, keysRes] = await Promise.allSettled([
+      const [sRes, bCfg, bList, keysRes, usageRes] = await Promise.allSettled([
         apiFetch<{ community_pseudonym?: string; [key: string]: any }>("/settings"),
         apiFetch<BackupConfig>("/backup/config"),
         apiFetch<{ total_count: number; backups: BackupItem[] }>("/backup/list"),
         apiFetch<ApiKeyItem[]>("/auth/api-keys"),
+        apiFetch<MCPUsageResponse>("/auth/mcp-usage?limit=25&offset=0"),
       ]);
 
       if (sRes.status === "fulfilled" && sRes.value) {
@@ -183,10 +201,30 @@ export default function SettingsPage() {
       if (keysRes.status === "fulfilled" && Array.isArray(keysRes.value)) {
         setApiKeys(keysRes.value);
       }
+      if (usageRes.status === "fulfilled" && usageRes.value) {
+        setMcpUsage(Array.isArray(usageRes.value.items) ? usageRes.value.items : []);
+        setMcpUsageOffset(typeof usageRes.value.next_offset === "number" ? usageRes.value.next_offset : null);
+      }
     } catch (e) {
       console.error("Failed to load settings:", e);
     }
   }, []);
+
+  const loadMoreMcpUsage = async () => {
+    if (mcpUsageOffset === null || isLoadingMoreMcpUsage) return;
+    setIsLoadingMoreMcpUsage(true);
+    try {
+      const response = await apiFetch<MCPUsageResponse>(
+        `/auth/mcp-usage?limit=25&offset=${mcpUsageOffset}`
+      );
+      setMcpUsage((current) => [...current, ...response.items]);
+      setMcpUsageOffset(response.next_offset);
+    } catch (error: any) {
+      setStatusMsg({ type: "error", text: error?.message || "Failed to load MCP usage history." });
+    } finally {
+      setIsLoadingMoreMcpUsage(false);
+    }
+  };
 
   useEffect(() => {
     document.title = "Settings · greenline";
@@ -402,6 +440,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
+
           </section>
 
           {/* FINANCE SECTION */}
@@ -708,6 +747,47 @@ export default function SettingsPage() {
                       </div>
                     ))}
                   </div>
+                )}
+              </div>
+            </div>
+            {/* MCP usage history */}
+            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
+              <div className="border-b border-border pb-4">
+                <h3 className="text-title font-semibold">MCP usage history</h3>
+                <p className="mt-0.5 text-label text-muted">
+                  Recent ChatGPT and MCP tool calls. History is retained for 90 days; inputs and outputs are not stored.
+                </p>
+              </div>
+              <div className="pt-3">
+                {mcpUsage.length === 0 ? (
+                  <p className="text-label text-muted py-2">No MCP tool calls recorded yet.</p>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {mcpUsage.map((entry) => (
+                      <div key={entry.log_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                        <div className="min-w-0">
+                          <div className="font-medium text-foreground">{entry.tool_name}</div>
+                          <div className="text-micro text-muted">{new Date(entry.created_at).toLocaleString()}</div>
+                        </div>
+                        <div className="flex items-center gap-3 text-micro text-muted">
+                          <span className={entry.status_code < 400 ? "text-gain" : "text-loss"}>
+                            {entry.status_code < 400 ? "Success" : "Failed"}
+                          </span>
+                          <span>{entry.duration_ms.toFixed(0)} ms</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {mcpUsageOffset !== null && (
+                  <button
+                    type="button"
+                    onClick={loadMoreMcpUsage}
+                    disabled={isLoadingMoreMcpUsage}
+                    className="mt-3 rounded-control border border-border-strong bg-surface px-3 py-1.5 text-label font-medium text-foreground hover:bg-surface-2 disabled:opacity-50"
+                  >
+                    {isLoadingMoreMcpUsage ? "Loading…" : "Load more"}
+                  </button>
                 )}
               </div>
             </div>

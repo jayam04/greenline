@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -15,6 +16,7 @@ from app.services.cashflow_engine import seed_default_categories
 from app.db.migrations import run_db_migrations
 from app.scheduler import start_scheduler, stop_scheduler
 from app.core.timing import TimingMiddleware
+from app.mcp.http_server import mcp_http_app
 
 from app.api.routers import (
     auth, accounts, assets, transactions, portfolio,
@@ -80,7 +82,8 @@ async def lifespan(app: FastAPI):
     except Exception as se:
         logger.error(f"[Init Scheduler Error] {se}")
 
-    yield
+    async with mcp_http_app.router.lifespan_context(mcp_http_app):
+        yield
 
     # Shutdown
     stop_scheduler()
@@ -149,3 +152,32 @@ def root():
 async def get_root_mcp_openapi(request: Request):
     from app.api.routers.mcp_router import get_mcp_openapi_json
     return await get_mcp_openapi_json(request)
+
+
+async def mcp_protected_resource_metadata():
+    """Publish the resource and scopes ChatGPT needs to begin Auth0 OAuth."""
+    resource_path = urlparse(settings.MCP_RESOURCE_URL).path
+    metadata_path = "/.well-known/oauth-protected-resource"
+    if resource_path and resource_path != "/":
+        metadata_path += resource_path.rstrip("/")
+    return {
+        "resource": settings.MCP_RESOURCE_URL.rstrip("/"),
+        "authorization_servers": [settings.AUTH0_ISSUER],
+        "scopes_supported": ["mcp:access", "mcp:read", "mcp:write"],
+        "bearer_methods_supported": ["header"],
+    }
+
+
+_resource_path = urlparse(settings.MCP_RESOURCE_URL).path
+_protected_metadata_path = "/.well-known/oauth-protected-resource"
+if _resource_path and _resource_path != "/":
+    _protected_metadata_path += _resource_path.rstrip("/")
+app.add_api_route(
+    _protected_metadata_path,
+    mcp_protected_resource_metadata,
+    methods=["GET"],
+    include_in_schema=False,
+)
+
+# Keep the root mount last so all existing application routes remain first-match.
+app.mount("/", mcp_http_app)

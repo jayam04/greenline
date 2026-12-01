@@ -132,7 +132,17 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   if (!res.ok) {
     const err = await res.json().catch(() => null);
     const message = err?.detail || `HTTP ${res.status}: ${res.statusText || "API Error"}`;
-    throw new Error(message);
+    const requestId = err?.request_id || res.headers.get("x-request-id");
+    if (res.status >= 500 && typeof window !== "undefined" && process.env.NODE_ENV !== "test") {
+      console.error("[API] Server request failed", {
+        method: options.method || "GET",
+        endpoint: cleanEndpoint,
+        status: res.status,
+        requestId,
+        serverProcessMs,
+      });
+    }
+    throw new Error(requestId ? `${message} (Request ID: ${requestId})` : message);
   }
 
   if (res.status === 204) {

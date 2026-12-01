@@ -32,6 +32,37 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-01 12:32:03 UTC] feat(api): log unhandled request failures with request IDs
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-01T12:32:03Z",
+  "type": "feat",
+  "scope": "api",
+  "summary": "log unhandled request failures with request IDs and expose request IDs to the browser",
+  "affected_files": [
+    ".agents/changelog.md",
+    "services/networth/app/core/timing.py",
+    "frontend/src/lib/api.ts"
+  ],
+  "rationale": "Generic browser 500 errors did not identify the failed server request. Add server traceback logs with request context and return the matching request ID so browser errors can be correlated with backend logs.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; changelog JSON parse",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `feat(api)`
+- **Summary**: Log unhandled API failures with request IDs and show those IDs in browser errors.
+- **Rationale**: Make generic HTTP 500 failures traceable from the browser to the backend traceback without logging request bodies, authorization headers, or query strings.
+- **Key Changes**:
+  - `services/networth/app/core/timing.py`: Log unhandled exceptions with traceback, request ID, method, path, client IP, and user agent; return a generic 500 response carrying the request ID.
+  - `frontend/src/lib/api.ts`: Emit structured console errors for 5xx responses and include the request ID in the thrown error.
+- **Verification**:
+  - `git diff --check` and changelog JSON parse passed.
+
 ### [2026-11-29 12:17:38 UTC] docs(mcp): clarify ChatGPT OAuth client registration
 
 <!-- changelog-entry-json

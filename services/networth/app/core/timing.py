@@ -10,6 +10,7 @@ from typing import Optional, List, Dict, Any
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
+from starlette.responses import JSONResponse
 
 logger = logging.getLogger("greenline.timing")
 if not logger.handlers:
@@ -135,12 +136,26 @@ class TimingMiddleware(BaseHTTPMiddleware):
             received_at=received_at
         )
         token = current_timing_context.set(ctx)
+        request.state.request_id = req_id
 
         if ENABLE_TIMING_LOGS and not path.endswith("/health"):
             logger.info(f"--> [REQ {req_id}] Received {method} {path} from {client_ip} at {received_at_str}")
 
         try:
             response = await call_next(request)
+        except Exception:
+            logger.exception(
+                "[UNHANDLED REQUEST ERROR] request_id=%s method=%s path=%s client_ip=%s user_agent=%r",
+                req_id,
+                method,
+                path,
+                client_ip,
+                request.headers.get("user-agent", ""),
+            )
+            response = JSONResponse(
+                status_code=500,
+                content={"detail": "Internal Server Error", "request_id": req_id},
+            )
         finally:
             sent_at = datetime.now(timezone.utc)
             ctx.sent_at = sent_at

@@ -239,6 +239,8 @@ services:
         NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
         NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
         NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-true}
+        NETWORTH_URL: ${NETWORTH_URL:-http://networth:8000}
+        COMMUNITY_URL: ${COMMUNITY_URL:-http://community:8002/api/v1/community}
     command: npm start -- -p 3000
     ports:
       - "${FRONTEND_PORT:-3000}:3000"

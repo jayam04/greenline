@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const compose = readFileSync(path.join(repoRoot, "docker-compose.yml"), "utf8");
 const envExample = readFileSync(path.join(repoRoot, ".env.example"), "utf8");
+const dockerfile = readFileSync(path.join(repoRoot, "frontend/Dockerfile"), "utf8");
 
 function serviceBlock(name: string): string {
   const lines = compose.split("\n");
@@ -32,6 +33,17 @@ describe("frontend Compose modes", () => {
     expect(frontend).toContain("target: runner");
     expect(frontend).not.toContain("\n    volumes:");
     expect(frontend).toContain("NODE_ENV: production");
+  });
+
+  it("provides internal service URLs while building production rewrites", () => {
+    const frontend = serviceBlock("frontend-prod");
+    const builder = dockerfile.split("# Production runner stage")[0];
+    expect(frontend).toContain("NETWORTH_URL: ${NETWORTH_URL:-http://networth:8000}");
+    expect(frontend).toContain("COMMUNITY_URL: ${COMMUNITY_URL:-http://community:8002/api/v1/community}");
+    expect(builder).toContain("ARG NETWORTH_URL=http://networth:8000");
+    expect(builder).toContain("ARG COMMUNITY_URL=http://community:8002/api/v1/community");
+    expect(builder).toContain("ENV NETWORTH_URL=$NETWORTH_URL");
+    expect(builder).toContain("ENV COMMUNITY_URL=$COMMUNITY_URL");
   });
 
   it("activates the frontend profile that matches ENV", () => {

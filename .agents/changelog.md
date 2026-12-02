@@ -32,6 +32,40 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 04:07:15 UTC] fix(frontend): bake internal API hosts into production rewrites
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T04:07:15Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "bake internal API hosts into production rewrites",
+  "affected_files": [
+    ".agents/changelog.md",
+    "docker-compose.yml",
+    "frontend/Dockerfile",
+    "frontend/src/__tests__/composeModes.test.ts"
+  ],
+  "rationale": "The production routes manifest contained localhost rewrite destinations because next build ran without NETWORTH_URL and COMMUNITY_URL, causing the frontend container to proxy requests back to itself.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "npx vitest run src/__tests__/composeModes.test.ts; docker compose config assertions for frontend-prod build args; git diff --check; changelog JSON parser",
+    "result": "All 4 focused Vitest tests passed; production build args resolved to http://networth:8000 and http://community:8002/api/v1/community; git diff check and changelog JSON validation passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: The production build now receives internal Compose service URLs while generating Next.js rewrites.
+- **Rationale**: The reported production routes manifest showed `localhost` destinations, which resolve inside the frontend container instead of reaching backend services.
+- **Key Changes**:
+  - Pass networth and community service URLs as frontend production build arguments.
+  - Expose those arguments in the Docker builder stage so `next build` writes correct rewrite destinations into the production manifest.
+  - Add regression coverage for both Compose build arguments and Docker builder environment.
+- **Verification**:
+  - All 4 focused frontend Compose mode Vitest tests passed.
+  - Compose resolved production build arguments to internal service hostnames; `git diff --check` and changelog JSON validation passed.
+
 ### [2026-12-02 03:58:06 UTC] fix(frontend): select production runner from ENV
 
 <!-- changelog-entry-json

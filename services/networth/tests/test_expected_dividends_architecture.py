@@ -11,8 +11,9 @@ from app.db.models import Account, Asset, Transaction, ExpectedDividend, User, C
 from app.services.dividend_engine import sync_dividends_for_asset
 
 @pytest.mark.anyio
+@patch("app.api.routers.discrepancies.request_history_recalculation", new_callable=AsyncMock)
 @patch("app.services.dividend_engine.fetch_yfinance_dividends", new_callable=AsyncMock)
-async def test_3tier_expected_dividends_lifecycle(mock_fetch_div):
+async def test_3tier_expected_dividends_lifecycle(mock_fetch_div, mock_history_enqueue):
     # Mock yfinance dividend announcement: 1.00 USD per share on ex_date 2024-06-15
     mock_fetch_div.return_value = [
         (datetime.date(2024, 6, 15), 1.00)
@@ -137,6 +138,9 @@ async def test_3tier_expected_dividends_lifecycle(mock_fetch_div):
                 ]
             })
             assert res_resolve.status_code == 200
+            mock_history_enqueue.assert_awaited_once_with(
+                user.user_id, datetime.date(2024, 6, 25), "discrepancies_resolved"
+            )
 
             # Verify Table C now has real dividend transaction with expected_dividend_id
             async with TestSession() as session:

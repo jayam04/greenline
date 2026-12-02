@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func, asc, or_
 from sqlalchemy.orm import selectinload
-from cachetools import TTLCache
 
 try:
     from ...db.database import get_db
@@ -32,17 +31,6 @@ except (ImportError, ValueError):
 import pyxirr
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
-
-# L1 TTL Cache for portfolio endpoints
-portfolio_summary_cache: TTLCache = TTLCache(maxsize=1000, ttl=300)
-
-
-def invalidate_portfolio_cache(user_id: int):
-    """Purges cached portfolio summaries for a user."""
-    keys = [k for k in portfolio_summary_cache.keys() if k[0] == user_id]
-    for k in keys:
-        portfolio_summary_cache.pop(k, None)
-
 
 def _compute_asset_xirr_in_memory(
     flows: List[Tuple[datetime.date, float]],
@@ -90,10 +78,6 @@ async def get_portfolio_summary(
             return PortfolioSummaryResponse.model_validate_json(cached)
     except Exception:
         pass
-
-    cache_key = (u_id, account_id)
-    if cache_key in portfolio_summary_cache:
-        return portfolio_summary_cache[cache_key]
 
     # Pre-fetch accounts map for user
     all_accounts_res = await db.execute(select(Account).where(Account.user_id == u_id))
@@ -472,7 +456,6 @@ async def get_portfolio_summary(
         top_holdings=holdings_list,
         closed_holdings=closed_holdings_list
     )
-    portfolio_summary_cache[cache_key] = resp
     try:
         await cache_service.set_cache(redis_cache_key, resp.model_dump_json(), ttl_seconds=300)
     except Exception:

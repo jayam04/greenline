@@ -7,6 +7,14 @@ import fakeredis.aioredis
 
 from app.db.models import User, Account, Asset, Transaction, CashflowTransaction, CashflowItem, Category, PriceHistory
 from app.services import cache_service
+from app.api.routers import portfolio as portfolio_routes
+from app.api.routers import snapshots as snapshot_routes
+from app.api.routers import transactions as transaction_routes
+
+
+def test_response_caches_are_redis_only():
+    assert not hasattr(portfolio_routes, "portfolio_summary_cache")
+    assert not hasattr(snapshot_routes, "snapshots_cache")
 
 
 @pytest.fixture
@@ -125,11 +133,13 @@ async def test_portfolio_summary_and_annual_snapshot_caching(fake_redis, auth0_c
 
 
 @pytest.mark.anyio
-async def test_crud_invalidation_on_transactions(fake_redis, auth0_client_user_a, test_db_session):
+async def test_crud_invalidation_on_transactions(fake_redis, auth0_client_user_a, test_db_session, monkeypatch):
     """Verify transaction POST, PUT, DELETE immediately busts the snapshot cache."""
     session, _ = test_db_session
     me = (await auth0_client_user_a.get("/api/v1/auth/me")).json()
     user_id = me["user_id"]
+    history_enqueue = AsyncMock(return_value=True)
+    monkeypatch.setattr(transaction_routes, "request_history_recalculation", history_enqueue)
 
     # Setup account via API
     acc_res = await auth0_client_user_a.post("/api/v1/accounts", json={
@@ -172,6 +182,8 @@ async def test_crud_invalidation_on_transactions(fake_redis, auth0_client_user_a
     }
     tx_res = await auth0_client_user_a.post("/api/v1/transactions", json=tx_payload)
     assert tx_res.status_code in (200, 201)
+    assert history_enqueue.await_count == 1
+    assert history_enqueue.await_args.kwargs["reason"] == "trade_created"
     tx_id = tx_res.json()["transaction_id"]
 
     assert await fake_redis.get(snap_key) is None, "POST /transactions must bust snapshot cache"
@@ -187,6 +199,8 @@ async def test_crud_invalidation_on_transactions(fake_redis, auth0_client_user_a
     put_payload["total_amount"] = 600.0
     put_res = await auth0_client_user_a.put(f"/api/v1/transactions/{tx_id}", json=put_payload)
     assert put_res.status_code == 200
+    assert history_enqueue.await_count == 2
+    assert history_enqueue.await_args.kwargs["reason"] == "trade_updated"
     assert await fake_redis.get(snap_key) is None, "PUT /transactions must bust snapshot cache"
 
     # Prime cache again
@@ -196,6 +210,8 @@ async def test_crud_invalidation_on_transactions(fake_redis, auth0_client_user_a
     # 3. DELETE transaction -> should bust cache
     del_res = await auth0_client_user_a.delete(f"/api/v1/transactions/{tx_id}")
     assert del_res.status_code in (200, 204)
+    assert history_enqueue.await_count == 3
+    assert history_enqueue.await_args.kwargs["reason"] == "trade_deleted"
     assert await fake_redis.get(snap_key) is None, "DELETE /transactions must bust snapshot cache"
 
 

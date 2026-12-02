@@ -7,7 +7,6 @@ from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, asc, func
 from sqlalchemy.orm import selectinload
-from cachetools import TTLCache
 
 try:
     from ...db.database import get_db
@@ -28,18 +27,6 @@ router = APIRouter(prefix="/snapshots", tags=["snapshots"])
 
 _snapshot_adapter = TypeAdapter(List[NetworthSnapshotResponse])
 DAILY_HISTORY = os.getenv("NETWORTH_HISTORY_DAILY", "false").lower() in {"1", "true", "yes"}
-
-# L1 in-memory TTL Cache (sub-millisecond query responses)
-# Key: (user_id: int, account_id: Optional[int], start_date: Optional[datetime.date])
-snapshots_cache: TTLCache = TTLCache(maxsize=2000, ttl=300)
-
-
-def invalidate_user_cache(user_id: int):
-    """Purges all L1 cache entries for a given user upon recalculation."""
-    keys_to_del = [k for k in snapshots_cache.keys() if k[0] == user_id]
-    for k in keys_to_del:
-        snapshots_cache.pop(k, None)
-
 
 @router.get("", response_model=List[NetworthSnapshotResponse])
 @router.get("/", response_model=List[NetworthSnapshotResponse])
@@ -77,17 +64,12 @@ async def list_snapshots(
         if not acc:
             raise HTTPException(status_code=404, detail="Account not found or access denied")
 
-        cache_key = (u_id, account_id, start_date)
-        if cache_key in snapshots_cache:
-            return snapshots_cache[cache_key]
-
         acc_snaps = await calculate_account_snapshots(db, account_id=account_id, start_date=start_date)
         if start_date is not None:
             acc_snaps = [s for s in acc_snaps if s["snapshot_date"] >= start_date]
 
         selected_snaps = acc_snaps if DAILY_HISTORY else [s for s in acc_snaps if s["snapshot_date"].weekday() == 6]
         res = [NetworthSnapshotResponse(**s) for s in selected_snaps]
-        snapshots_cache[cache_key] = res
         try:
             serialized = _snapshot_adapter.dump_json(res).decode("utf-8")
             await cache_service.set_cache(redis_cache_key, serialized, ttl_seconds=300)
@@ -96,10 +78,6 @@ async def list_snapshots(
         return res
 
     # 2. Aggregated portfolio net worth mode
-    cache_key = (u_id, None, start_date)
-    if cache_key in snapshots_cache:
-        return snapshots_cache[cache_key]
-
     stmt = (
         select(NetworthSnapshot)
         .options(selectinload(NetworthSnapshot.asset_class_breakdowns))
@@ -124,7 +102,6 @@ async def list_snapshots(
         selected_rows = [r for r in selected_rows if r.snapshot_date >= start_date]
 
     res = [NetworthSnapshotResponse.model_validate(r) for r in selected_rows]
-    snapshots_cache[cache_key] = res
     try:
         serialized = _snapshot_adapter.dump_json(res).decode("utf-8")
         await cache_service.set_cache(redis_cache_key, serialized, ttl_seconds=300)

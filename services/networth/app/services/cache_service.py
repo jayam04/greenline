@@ -213,32 +213,10 @@ async def invalidate_pattern(pattern: str) -> None:
 async def invalidate_user_snapshot_cache(user_id: int) -> None:
     """
     Invalidates all snapshot, portfolio summary, and annual snapshot keys for the user.
-    Also clears in-memory L1 caches if present.
     """
     await invalidate_pattern(f"gl:snap:{user_id}:*")
     await invalidate_pattern(f"gl:summary:{user_id}:*")
     await invalidate_pattern(f"gl:annual:{user_id}:*")
-
-    # Clear legacy/local in-memory caches if loaded
-    try:
-        from ..api.routers.snapshots import invalidate_user_cache
-        invalidate_user_cache(user_id)
-    except Exception:
-        try:
-            from app.api.routers.snapshots import invalidate_user_cache
-            invalidate_user_cache(user_id)
-        except Exception:
-            pass
-
-    try:
-        from ..api.routers.portfolio import invalidate_portfolio_cache
-        invalidate_portfolio_cache(user_id)
-    except Exception:
-        try:
-            from app.api.routers.portfolio import invalidate_portfolio_cache
-            invalidate_portfolio_cache(user_id)
-        except Exception:
-            pass
 
 
 async def invalidate_user_transaction_cache(user_id: int) -> None:

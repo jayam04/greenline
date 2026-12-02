@@ -1,9 +1,8 @@
 from typing import List, Optional, Union
-import asyncio
 import datetime
 import json
 import math
-from fastapi import APIRouter, Depends, HTTPException, status, Header, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func, or_
 from sqlalchemy.orm import aliased
@@ -16,14 +15,6 @@ from app.services.price_engine import cleanup_orphan_transaction_prices
 from app.services.networth_history_client import request_history_recalculation
 from app.services import cache_service
 from app.api.deps import get_current_user, get_user_id
-
-async def notify_snapshot_recalculate(
-    user_id: int,
-    start_date: Optional[datetime.date] = None,
-    reason: str = "trade_event",
-    auth_token: Optional[str] = None
-) -> bool:
-    return await request_history_recalculation(user_id=user_id, start_date=start_date, reason=reason)
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -274,7 +265,6 @@ async def create_transaction(
     tx_in: TransactionCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    authorization: Optional[str] = Header(None, alias="Authorization"),
 ):
     u_id = current_user.user_id
     acc = await db.get(Account, tx_in.account_id)
@@ -312,9 +302,7 @@ async def create_transaction(
         except Exception as de:
             print(f"[Dividend Sync Error on Create] {de}")
 
-    asyncio.create_task(notify_snapshot_recalculate(
-        user_id=u_id, start_date=tx_date, reason="trade_created", auth_token=authorization
-    ))
+    await request_history_recalculation(user_id=u_id, start_date=tx_date, reason="trade_created")
     
     # Format response
     stmt = select(
@@ -341,7 +329,6 @@ async def update_transaction(
     tx_in: TransactionUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    authorization: Optional[str] = Header(None, alias="Authorization"),
 ):
     u_id = current_user.user_id
     stmt = select(Transaction).where(Transaction.transaction_id == transaction_id, Transaction.user_id == u_id)
@@ -389,9 +376,7 @@ async def update_transaction(
         except Exception as de:
             print(f"[Dividend Sync Error on Update] {de}")
 
-    asyncio.create_task(notify_snapshot_recalculate(
-        user_id=u_id, start_date=tx_date, reason="trade_updated", auth_token=authorization
-    ))
+    await request_history_recalculation(user_id=u_id, start_date=tx_date, reason="trade_updated")
 
     stmt_resp = select(
         Transaction, 
@@ -416,7 +401,6 @@ async def delete_transaction(
     transaction_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
-    authorization: Optional[str] = Header(None, alias="Authorization"),
 ):
     u_id = current_user.user_id
     stmt = select(Transaction).where(Transaction.transaction_id == transaction_id, Transaction.user_id == u_id)
@@ -445,6 +429,4 @@ async def delete_transaction(
             await sync_dividends_for_asset(db, target_asset_id)
         except Exception as de:
             print(f"[Dividend Sync Error on Delete] {de}")
-    asyncio.create_task(notify_snapshot_recalculate(
-        user_id=u_id, start_date=tx_date, reason="trade_deleted", auth_token=authorization
-    ))
+    await request_history_recalculation(user_id=u_id, start_date=tx_date, reason="trade_deleted")

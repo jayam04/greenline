@@ -16,6 +16,7 @@ from app.schemas.schemas import (
 from app.api.deps import get_current_user, get_user_id
 from app.services.fifo_engine import recalculate_all_lots
 from app.services.dividend_engine import sync_all_dividends
+from app.services.networth_history_client import request_history_recalculation
 from app.services import cache_service
 
 router = APIRouter(prefix="/discrepancies", tags=["discrepancies"])
@@ -301,6 +302,16 @@ async def resolve_discrepancies(
     Creates or updates real records in the transactions table (Table C) and links to ExpectedDividend (Table B).
     """
     u_id = get_user_id(current_user)
+    earliest_affected_date = None
+
+    def track_affected_date(affected_date):
+        nonlocal earliest_affected_date
+        if affected_date is not None:
+            earliest_affected_date = (
+                affected_date if earliest_affected_date is None
+                else min(earliest_affected_date, affected_date)
+            )
+
     if payload.set_default_for_demat:
         demat_id = payload.set_default_for_demat.get("demat_account_id")
         def_bank_id = payload.set_default_for_demat.get("default_dividend_account_id")
@@ -369,6 +380,8 @@ async def resolve_discrepancies(
                 )
                 mtx = mtx_res.scalar_one_or_none()
                 if mtx:
+                    track_affected_date(mtx.transaction_date)
+                    track_affected_date(credit_date)
                     mtx.funding_account_id = item.funding_account_id
                     mtx.transaction_date = credit_date
                     mtx.total_amount = gross_amt
@@ -377,6 +390,7 @@ async def resolve_discrepancies(
                         mtx.notes = item.notes
                     exp.status = "MATCHED"
             else:
+                track_affected_date(credit_date)
                 # Create a new real Transaction in Table C
                 asset = await db.get(Asset, exp.asset_id)
                 symbol = asset.symbol if asset else "Stock"
@@ -413,6 +427,9 @@ async def resolve_discrepancies(
             if not target_tx:
                 raise HTTPException(status_code=404, detail=f"Transaction {item.transaction_id} not found")
 
+            track_affected_date(target_tx.transaction_date)
+            track_affected_date(item.transaction_date)
+
             gross_amt = float(item.total_amount if item.total_amount is not None else (target_tx.total_amount or 0.0))
             tax_amt = float(item.taxes if item.taxes is not None else (target_tx.taxes or 0.0))
             if tax_amt > gross_amt:
@@ -432,6 +449,8 @@ async def resolve_discrepancies(
     await recalculate_all_lots(db, user_id=u_id)
     await cache_service.invalidate_user_snapshot_cache(u_id)
     await cache_service.invalidate_user_transaction_cache(u_id)
+    if earliest_affected_date is not None:
+        await request_history_recalculation(u_id, earliest_affected_date, "discrepancies_resolved")
 
     return {"status": "success", "resolved_count": len(payload.resolutions)}
 

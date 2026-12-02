@@ -53,9 +53,11 @@ class SnapshotBackgroundWorker:
         try:
             from ..db.database import AsyncSessionLocal
             from .snapshot_engine import recalculate_past_snapshots
+            from . import cache_service
         except (ImportError, ValueError):
             from app.db.database import AsyncSessionLocal
             from app.services.snapshot_engine import recalculate_past_snapshots
+            from app.services import cache_service
 
         while self.running:
             try:
@@ -70,16 +72,7 @@ class SnapshotBackgroundWorker:
                     async with AsyncSessionLocal() as session:
                         try:
                             await recalculate_past_snapshots(session, start_date=start_date, user_id=user_id)
-                            # Invalidate L1 cache for this user
-                            try:
-                                from ..api.routers.snapshots import invalidate_user_cache
-                                invalidate_user_cache(user_id)
-                            except Exception:
-                                try:
-                                    from app.api.routers.snapshots import invalidate_user_cache
-                                    invalidate_user_cache(user_id)
-                                except Exception:
-                                    pass
+                            await cache_service.invalidate_user_snapshot_cache(user_id)
                         except Exception as e:
                             logger.error(f"[BackgroundWorker] Error recalculating for user_id={user_id}: {e}")
 

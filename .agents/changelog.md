@@ -32,6 +32,47 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 03:11:17 UTC] fix(cache): remove process-local response caches and refresh history after mutations
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T03:11:17Z",
+  "type": "fix",
+  "scope": "cache",
+  "summary": "remove process-local response caches and refresh history after mutations",
+  "affected_files": [
+    ".agents/changelog.md",
+    "services/networth/app/api/routers/discrepancies.py",
+    "services/networth/app/api/routers/portfolio.py",
+    "services/networth/app/api/routers/snapshots.py",
+    "services/networth/app/api/routers/transactions.py",
+    "services/networth/app/services/background_worker.py",
+    "services/networth/app/services/cache_service.py",
+    "services/networth/requirements.txt",
+    "services/networth/tests/test_expected_dividends_architecture.py",
+    "services/networth/tests/test_snapshot_caching.py",
+    "services/networth_history/app/worker.py"
+  ],
+  "rationale": "Redis should be the only response cache for portfolio summaries and snapshot reads. Financial mutations must invalidate relevant user cache entries and queue persisted history recalculation so cached or stored history does not remain stale.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "backend/.venv/bin/python -m compileall -q <changed Python files>; PYTHONPATH=services/networth:services/networth_history backend/.venv/bin/python import assertions; backend/.venv/bin/pytest services/networth/tests/test_snapshot_caching.py -q -k response_caches_are_redis_only",
+    "result": "Python compile and Redis-only cache import assertions passed. Pytest could not initialize because the global Oracle fixture attempted a socket connection blocked by the sandbox."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(cache)`
+- **Summary**: Removed local TTL response caches and ensured financial mutations invalidate Redis and queue persisted snapshot recalculation.
+- **Rationale**: Avoid stale process-local responses and make mutation-driven history refresh explicit and observable through the history worker.
+- **Key Changes**:
+  - Portfolio summary and snapshot endpoints now use Redis only; Redis’s five-minute expiry remains as a cleanup fallback.
+  - Transaction mutations await the history enqueue acknowledgment; discrepancy resolution queues recalculation from the earliest changed transaction date.
+  - Snapshot workers invalidate Redis after successful rebuilds, and obsolete cachetools dependency and local-cache invalidators were removed.
+- **Verification**:
+  - Python compile and direct Redis-only cache import assertions passed; `git diff --check` passed.
+  - Focused pytest was blocked during global fixture setup because Oracle socket access is restricted in this sandbox.
+
 ### [2026-12-02 02:20:00 UTC] feat(logging): standardize log-level configuration
 
 <!-- changelog-entry-json

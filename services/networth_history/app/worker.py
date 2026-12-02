@@ -45,7 +45,6 @@ class NetworthHistoryWorker:
 
     async def rebuild_user(self, user_id: int, start_date=None, full_rebuild=False):
         from .history import rebuild_user_history
-        from app.api.routers.snapshots import invalidate_user_cache
 
         lock = self.locks.setdefault(user_id, asyncio.Lock())
         async with lock:
@@ -53,7 +52,6 @@ class NetworthHistoryWorker:
                 count = await rebuild_user_history(
                     db, user_id, start_date=start_date, full_rebuild=full_rebuild
                 )
-                invalidate_user_cache(user_id)
                 await cache_service.invalidate_user_snapshot_cache(user_id)
                 return count
 

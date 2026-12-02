@@ -128,6 +128,63 @@ describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executiv
     expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('/cashflow/summary'));
   });
 
+  it('applies a quick custom preset to both cashflow requests', async () => {
+    render(
+      <ThemeProvider>
+        <CashflowOverviewPage />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('/cashflow/summary')));
+    vi.clearAllMocks();
+
+    fireEvent.click(screen.getByRole('button', { name: /custom date range/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Last 30 days' }));
+
+    await waitFor(() => {
+      const urls = (api.apiFetch as any).mock.calls.map(([url]: [string]) => url);
+      const summaryUrl = urls.find((url: string) => url.startsWith('/cashflow/summary'));
+      const sankeyUrl = urls.find((url: string) => url.startsWith('/cashflow/sankey'));
+      expect(summaryUrl).toBeTruthy();
+      expect(sankeyUrl).toBeTruthy();
+      const summaryRange = new URLSearchParams(summaryUrl.split('?')[1]);
+      const sankeyRange = new URLSearchParams(sankeyUrl.split('?')[1]);
+      expect(summaryRange.get('start_date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(summaryRange.get('end_date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(sankeyRange.get('start_date')).toBe(summaryRange.get('start_date'));
+      expect(sankeyRange.get('end_date')).toBe(summaryRange.get('end_date'));
+    });
+  });
+
+  it('requires an ordered complete custom range before applying', async () => {
+    render(
+      <ThemeProvider>
+        <CashflowOverviewPage />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('/cashflow/summary')));
+    vi.clearAllMocks();
+    fireEvent.click(screen.getByRole('button', { name: /custom date range/i }));
+
+    const startDate = await screen.findByLabelText('Start date');
+    const endDate = screen.getByLabelText('End date');
+    fireEvent.change(startDate, { target: { value: '2026-02-02' } });
+    fireEvent.change(endDate, { target: { value: '2026-02-01' } });
+
+    expect(screen.getByRole('button', { name: 'Apply custom range' })).toBeDisabled();
+    expect(screen.getByText('End date must be on or after the start date.')).toBeInTheDocument();
+    expect(api.apiFetch).not.toHaveBeenCalled();
+
+    fireEvent.change(endDate, { target: { value: '2026-02-03' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Apply custom range' }));
+
+    await waitFor(() => {
+      expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('start_date=2026-02-02'));
+      expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('end_date=2026-02-03'));
+    });
+  });
+
   it('links out to detailed transactions ledger', async () => {
     render(
       <ThemeProvider>

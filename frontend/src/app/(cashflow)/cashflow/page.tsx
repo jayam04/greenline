@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { money } from "@/lib/utils";
@@ -10,9 +10,11 @@ import { MetricCard } from "@/components/MetricCard";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SankeyChart, SankeyDataResponse } from "@/components/SankeyChart";
 import { CashflowModal } from "@/components/CashflowModal";
-import { Plus, ArrowRight } from "lucide-react";
+import { getCashflowPresetRange, isValidCashflowDateRange, type CashflowDateRange, type CashflowPreset } from "@/lib/cashflowDateRanges";
+import { ArrowRight, CalendarDays, Plus } from "lucide-react";
 
 interface CashflowSummary {
   total_income: number;
@@ -24,22 +26,30 @@ interface CashflowSummary {
   top_expense_categories?: { category: string; amount: number; pct: number }[];
 }
 
-type TimeframeOption = "week" | "month" | "ytd" | "all";
+type TimeframeOption = "week" | "month" | "ytd" | "all" | "custom";
+
+const CUSTOM_PRESETS: { value: CashflowPreset; label: string }[] = [
+  { value: "lastWeek", label: "Last Week" },
+  { value: "lastMonth", label: "Last Month" },
+  { value: "last30Days", label: "Last 30 days" },
+  { value: "last6Months", label: "Last 6 months" },
+  { value: "last5MonthsAndCurrent", label: "Last 5 months + current month" },
+];
 
 export default function CashflowOverviewPage() {
   const [summary, setSummary] = useState<CashflowSummary | null>(null);
   const [sankeyData, setSankeyData] = useState<SankeyDataResponse | null>(null);
   const [masterCurrency, setMasterCurrency] = useState<string>("EUR");
   const [timeframe, setTimeframe] = useState<TimeframeOption>("month");
+  const [customRange, setCustomRange] = useState<CashflowDateRange>(() => getCashflowPresetRange("last30Days"));
+  const [draftStartDate, setDraftStartDate] = useState("");
+  const [draftEndDate, setDraftEndDate] = useState("");
+  const [isCustomRangeOpen, setIsCustomRangeOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
 
-  useEffect(() => {
-    document.title = "Income & Spend · greenline";
-    loadData();
-  }, [timeframe]);
-
-  const getDateRange = (tf: TimeframeOption) => {
+  const getDateRange = useCallback((tf: TimeframeOption) => {
+    if (tf === "custom") return { start: customRange.start, end: customRange.end };
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -49,7 +59,8 @@ export default function CashflowOverviewPage() {
     if (tf === "week") {
       const d = new Date(now);
       d.setDate(d.getDate() - 7);
-      return { start: d.toISOString().split("T")[0], end: today };
+      const start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return { start, end: today };
     }
     if (tf === "month") {
       return { start: `${year}-${month}-01`, end: today };
@@ -58,9 +69,36 @@ export default function CashflowOverviewPage() {
       return { start: `${year}-01-01`, end: today };
     }
     return { start: null, end: null };
+  }, [customRange.start, customRange.end]);
+
+  const handleCustomRangeOpenChange = (open: boolean) => {
+    if (open) {
+      const selectedRange = getDateRange(timeframe);
+      const initialRange = selectedRange.start && selectedRange.end
+        ? selectedRange
+        : getCashflowPresetRange("last30Days");
+      setDraftStartDate(initialRange.start);
+      setDraftEndDate(initialRange.end);
+    }
+    setIsCustomRangeOpen(open);
   };
 
-  const loadData = async () => {
+  const applyCustomPreset = (preset: CashflowPreset) => {
+    setCustomRange(getCashflowPresetRange(preset));
+    setTimeframe("custom");
+    setIsCustomRangeOpen(false);
+  };
+
+  const applyManualRange = () => {
+    if (!isValidCashflowDateRange(draftStartDate, draftEndDate)) return;
+    setCustomRange({ start: draftStartDate, end: draftEndDate });
+    setTimeframe("custom");
+    setIsCustomRangeOpen(false);
+  };
+
+  const hasValidCustomRange = isValidCashflowDateRange(draftStartDate, draftEndDate);
+
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       let activeCurrency = "EUR";
@@ -96,7 +134,12 @@ export default function CashflowOverviewPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [getDateRange, timeframe]);
+
+  useEffect(() => {
+    document.title = "Income & Spend · greenline";
+    loadData();
+  }, [loadData]);
 
   const totalInflow = summary?.total_income ?? 0;
   const totalSpends = summary?.total_expenses ?? 0;
@@ -114,7 +157,7 @@ export default function CashflowOverviewPage() {
         title="Income & spend"
         description="Where money came from and where it went this period."
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <Segmented
               size="sm"
               value={timeframe}
@@ -126,6 +169,78 @@ export default function CashflowOverviewPage() {
                 { value: "all", label: "All" },
               ]}
             />
+            <Popover open={isCustomRangeOpen} onOpenChange={handleCustomRangeOpenChange}>
+              <PopoverTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant={timeframe === "custom" ? "default" : "outline"}
+                    size="xs"
+                    aria-label="Custom date range"
+                  >
+                    <CalendarDays aria-hidden="true" />
+                    Custom
+                  </Button>
+                }
+              />
+              <PopoverContent align="end" className="w-80 gap-3 p-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-foreground">Custom date range</h2>
+                  <p className="mt-1 text-xs text-muted">Choose a quick range or enter dates.</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {CUSTOM_PRESETS.map((preset) => (
+                    <Button
+                      key={preset.value}
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      className="h-auto min-h-8 justify-start whitespace-normal text-left normal-case tracking-normal last:col-span-2"
+                      onClick={() => applyCustomPreset(preset.value)}
+                    >
+                      {preset.label}
+                    </Button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 border-t border-border pt-3">
+                  <label className="grid gap-1.5 text-xs font-medium text-muted">
+                    Start date
+                    <input
+                      aria-label="Start date"
+                      type="date"
+                      value={draftStartDate}
+                      onChange={(event) => setDraftStartDate(event.target.value)}
+                      className="h-9 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </label>
+                  <label className="grid gap-1.5 text-xs font-medium text-muted">
+                    End date
+                    <input
+                      aria-label="End date"
+                      type="date"
+                      value={draftEndDate}
+                      onChange={(event) => setDraftEndDate(event.target.value)}
+                      className="h-9 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </label>
+                </div>
+                {draftStartDate && draftEndDate && draftStartDate > draftEndDate && (
+                  <p role="alert" className="text-xs text-destructive">End date must be on or after the start date.</p>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  className="w-full"
+                  disabled={!hasValidCustomRange}
+                  onClick={applyManualRange}
+                  aria-label="Apply custom range"
+                >
+                  Apply range
+                </Button>
+              </PopoverContent>
+            </Popover>
             <Button size="sm" onClick={() => setIsRecordModalOpen(true)}>
               <Plus className="size-4" />
               <span>Record</span>

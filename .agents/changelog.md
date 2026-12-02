@@ -32,6 +32,30 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 10:50:35 UTC] feat(cashflow): add custom dashboard date ranges
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T10:50:35Z",
+  "type": "feat",
+  "scope": "cashflow",
+  "summary": "add custom dashboard date ranges",
+  "affected_files": [".agents/changelog.md", "frontend/src/app/(cashflow)/cashflow/page.tsx", "frontend/src/lib/cashflowDateRanges.ts", "frontend/src/__tests__/cashflowDateRanges.test.ts", "frontend/src/__tests__/CashflowLedger.test.tsx"],
+  "rationale": "Allow preset or manual date periods while keeping Cashflow summary metrics and Sankey data synchronized.",
+  "breaking_changes": false,
+  "verification": {"command": "Focused Vitest suite; npx tsc --noEmit; targeted npx eslint; git diff --check", "result": "13 focused tests passed; TypeScript, ESLint, and diff checks passed."}
+}
+-->
+
+- **Type / Scope**: `feat(cashflow)`
+- **Summary**: Added quick custom date presets and manual date selection to the Cashflow overview.
+- **Key Changes**:
+  - Preserved Week, Month, YTD, and All while adding Last Week, Last Month, Last 30 days, Last 6 months, and Last 5 months + current month.
+  - Added validated start/end date fields with an explicit Apply action; quick presets apply immediately.
+  - Synchronized selected dates across summary and Sankey requests.
+- **Verification**: 13 focused tests passed; TypeScript, ESLint, and `git diff --check` passed.
+
+
 ### [2026-12-02 10:25:13 UTC] refactor(ui): classify cashflow and investing routes
 
 <!-- changelog-entry-json

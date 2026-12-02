@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { money } from "@/lib/utils";
@@ -13,7 +13,14 @@ import { Segmented } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SankeyChart, SankeyDataResponse } from "@/components/SankeyChart";
 import { CashflowModal } from "@/components/CashflowModal";
-import { getCashflowPresetRange, isValidCashflowDateRange, type CashflowDateRange, type CashflowPreset } from "@/lib/cashflowDateRanges";
+import { getCashflowPresetRange, isValidCashflowDateRange, type CashflowPreset } from "@/lib/cashflowDateRanges";
+import {
+  CASHFLOW_RANGE_STORAGE_KEY,
+  parseCashflowRangeSelection,
+  serializeCashflowRangeSelection,
+  type CashflowRangeSelection,
+  type StandardCashflowTimeframe,
+} from "@/lib/cashflowRangePreference";
 import { ArrowRight, CalendarDays, Plus } from "lucide-react";
 
 interface CashflowSummary {
@@ -26,7 +33,7 @@ interface CashflowSummary {
   top_expense_categories?: { category: string; amount: number; pct: number }[];
 }
 
-type TimeframeOption = "week" | "month" | "ytd" | "all" | "custom";
+type TimeframeOption = StandardCashflowTimeframe | "custom";
 
 const CUSTOM_PRESETS: { value: CashflowPreset; label: string }[] = [
   { value: "lastWeek", label: "Last Week" },
@@ -36,63 +43,85 @@ const CUSTOM_PRESETS: { value: CashflowPreset; label: string }[] = [
   { value: "last5MonthsAndCurrent", label: "Last 5 months + current month" },
 ];
 
+const DEFAULT_RANGE_SELECTION: CashflowRangeSelection = { type: "standard", timeframe: "month" };
+
+function getSelectionDateRange(selection: CashflowRangeSelection): { start: string | null; end: string | null } {
+  if (selection.type === "preset") return getCashflowPresetRange(selection.preset);
+  if (selection.type === "manual") return selection.range;
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  const today = `${year}-${month}-${day}`;
+
+  if (selection.timeframe === "week") {
+    const date = new Date(now);
+    date.setDate(date.getDate() - 7);
+    const start = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    return { start, end: today };
+  }
+  if (selection.timeframe === "month") return { start: `${year}-${month}-01`, end: today };
+  if (selection.timeframe === "ytd") return { start: `${year}-01-01`, end: today };
+  return { start: null, end: null };
+}
+
 export default function CashflowOverviewPage() {
   const [summary, setSummary] = useState<CashflowSummary | null>(null);
   const [sankeyData, setSankeyData] = useState<SankeyDataResponse | null>(null);
   const [masterCurrency, setMasterCurrency] = useState<string>("EUR");
-  const [timeframe, setTimeframe] = useState<TimeframeOption>("month");
-  const [customRange, setCustomRange] = useState<CashflowDateRange>(() => getCashflowPresetRange("last30Days"));
+  const [rangeSelection, setRangeSelection] = useState<CashflowRangeSelection>(DEFAULT_RANGE_SELECTION);
+  const [rangePreferenceLoaded, setRangePreferenceLoaded] = useState(false);
   const [draftStartDate, setDraftStartDate] = useState("");
   const [draftEndDate, setDraftEndDate] = useState("");
   const [isCustomRangeOpen, setIsCustomRangeOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
 
-  const getDateRange = useCallback((tf: TimeframeOption) => {
-    if (tf === "custom") return { start: customRange.start, end: customRange.end };
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    const today = `${year}-${month}-${day}`;
+  const timeframe: TimeframeOption = rangeSelection.type === "standard"
+    ? rangeSelection.timeframe
+    : "custom";
 
-    if (tf === "week") {
-      const d = new Date(now);
-      d.setDate(d.getDate() - 7);
-      const start = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      return { start, end: today };
+  useEffect(() => {
+    let savedSelection: CashflowRangeSelection | null = null;
+    try {
+      savedSelection = parseCashflowRangeSelection(window.localStorage.getItem(CASHFLOW_RANGE_STORAGE_KEY));
+    } catch {
+      savedSelection = null;
     }
-    if (tf === "month") {
-      return { start: `${year}-${month}-01`, end: today };
+    setRangeSelection(savedSelection ?? DEFAULT_RANGE_SELECTION);
+    setRangePreferenceLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!rangePreferenceLoaded) return;
+    try {
+      window.localStorage.setItem(CASHFLOW_RANGE_STORAGE_KEY, serializeCashflowRangeSelection(rangeSelection));
+    } catch {
+      // Keep the dashboard usable when browser storage is unavailable.
     }
-    if (tf === "ytd") {
-      return { start: `${year}-01-01`, end: today };
-    }
-    return { start: null, end: null };
-  }, [customRange.start, customRange.end]);
+  }, [rangePreferenceLoaded, rangeSelection]);
 
   const handleCustomRangeOpenChange = (open: boolean) => {
     if (open) {
-      const selectedRange = getDateRange(timeframe);
+      const selectedRange = getSelectionDateRange(rangeSelection);
       const initialRange = selectedRange.start && selectedRange.end
         ? selectedRange
         : getCashflowPresetRange("last30Days");
-      setDraftStartDate(initialRange.start);
-      setDraftEndDate(initialRange.end);
+      setDraftStartDate(initialRange.start ?? "");
+      setDraftEndDate(initialRange.end ?? "");
     }
     setIsCustomRangeOpen(open);
   };
 
   const applyCustomPreset = (preset: CashflowPreset) => {
-    setCustomRange(getCashflowPresetRange(preset));
-    setTimeframe("custom");
+    setRangeSelection({ type: "preset", preset });
     setIsCustomRangeOpen(false);
   };
 
   const applyManualRange = () => {
     if (!isValidCashflowDateRange(draftStartDate, draftEndDate)) return;
-    setCustomRange({ start: draftStartDate, end: draftEndDate });
-    setTimeframe("custom");
+    setRangeSelection({ type: "manual", range: { start: draftStartDate, end: draftEndDate } });
     setIsCustomRangeOpen(false);
   };
 
@@ -112,7 +141,7 @@ export default function CashflowOverviewPage() {
       }
       setMasterCurrency(activeCurrency);
 
-      const { start, end } = getDateRange(timeframe);
+      const { start, end } = getSelectionDateRange(rangeSelection);
       const queryParams = new URLSearchParams();
       if (start) queryParams.append("start_date", start);
       if (end) queryParams.append("end_date", end);
@@ -134,12 +163,13 @@ export default function CashflowOverviewPage() {
     } finally {
       setLoading(false);
     }
-  }, [getDateRange, timeframe]);
+  }, [rangeSelection]);
 
   useEffect(() => {
     document.title = "Income & Spend · greenline";
+    if (!rangePreferenceLoaded) return;
     loadData();
-  }, [loadData]);
+  }, [loadData, rangePreferenceLoaded]);
 
   const totalInflow = summary?.total_income ?? 0;
   const totalSpends = summary?.total_expenses ?? 0;
@@ -161,7 +191,7 @@ export default function CashflowOverviewPage() {
             <Segmented
               size="sm"
               value={timeframe}
-              onChange={(v) => setTimeframe(v as TimeframeOption)}
+              onChange={(v) => setRangeSelection({ type: "standard", timeframe: v as StandardCashflowTimeframe })}
               options={[
                 { value: "week", label: "Week" },
                 { value: "month", label: "Month" },
@@ -183,7 +213,11 @@ export default function CashflowOverviewPage() {
                   </Button>
                 }
               />
-              <PopoverContent align="end" className="w-80 gap-3 p-4">
+              <PopoverContent
+                align="end"
+                className="w-[min(20rem,calc(100vw-2rem))] gap-3 rounded-card border border-border bg-surface-2 p-4 text-foreground shadow-card ring-0"
+                style={{ backgroundColor: "var(--surface-2)" }}
+              >
                 <div>
                   <h2 className="text-sm font-semibold text-foreground">Custom date range</h2>
                   <p className="mt-1 text-xs text-muted">Choose a quick range or enter dates.</p>
@@ -196,7 +230,7 @@ export default function CashflowOverviewPage() {
                       type="button"
                       size="xs"
                       variant="outline"
-                      className="h-auto min-h-8 justify-start whitespace-normal text-left normal-case tracking-normal last:col-span-2"
+                      className="h-auto min-h-8 justify-start rounded-control border-border bg-surface text-left normal-case tracking-normal hover:bg-background last:col-span-2"
                       onClick={() => applyCustomPreset(preset.value)}
                     >
                       {preset.label}
@@ -212,7 +246,7 @@ export default function CashflowOverviewPage() {
                       type="date"
                       value={draftStartDate}
                       onChange={(event) => setDraftStartDate(event.target.value)}
-                      className="h-9 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="scheme-light dark:scheme-dark h-9 min-w-0 rounded-control border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </label>
                   <label className="grid gap-1.5 text-xs font-medium text-muted">
@@ -222,7 +256,7 @@ export default function CashflowOverviewPage() {
                       type="date"
                       value={draftEndDate}
                       onChange={(event) => setDraftEndDate(event.target.value)}
-                      className="h-9 min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="scheme-light dark:scheme-dark h-9 min-w-0 rounded-control border border-border bg-surface px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                   </label>
                 </div>

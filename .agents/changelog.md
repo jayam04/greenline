@@ -32,6 +32,78 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 11:25:29 UTC] feat(cashflow): remember selected dashboard range
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T11:25:29Z",
+  "type": "feat",
+  "scope": "cashflow",
+  "summary": "remember selected dashboard range",
+  "affected_files": [".agents/changelog.md", "frontend/src/app/(cashflow)/cashflow/page.tsx", "frontend/src/lib/cashflowRangePreference.ts", "frontend/src/__tests__/cashflowRangePreference.test.ts", "frontend/src/__tests__/CashflowLedger.test.tsx"],
+  "rationale": "Keep the user's selected Cashflow range across reloads and restore it before fetching dashboard data so refresh does not switch the dashboard back to Month.",
+  "breaking_changes": false,
+  "verification": {"command": "Focused Vitest suite for cashflow date ranges, preference parsing, and Cashflow UI; npx tsc --noEmit; targeted npx eslint; git diff --check", "result": "17 focused tests passed; TypeScript, ESLint, and diff checks passed."}
+}
+-->
+
+- **Type / Scope**: `feat(cashflow)`
+- **Summary**: Persisted selected Cashflow date ranges in browser local storage.
+- **Key Changes**:
+  - Restore standard periods, quick preset identities, and manual date ranges on page load.
+  - Delay the initial dashboard fetch until the saved preference has been restored.
+  - Ignore malformed stored values and keep the page usable when browser storage is unavailable.
+- **Verification**: 17 focused tests passed; TypeScript, targeted ESLint, and `git diff --check` passed.
+
+
+### [2026-12-02 11:18:31 UTC] fix(cashflow): use active palette for custom range popup
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T11:18:31Z",
+  "type": "fix",
+  "scope": "cashflow",
+  "summary": "use active palette for custom range popup",
+  "affected_files": [".agents/changelog.md", "frontend/src/app/(cashflow)/cashflow/page.tsx", "frontend/src/__tests__/CashflowLedger.test.tsx"],
+  "rationale": "The generic popover color token is hard-coded white across palettes; use the app's active surface tint directly so the popup visibly follows the selected palette and light/dark mode.",
+  "breaking_changes": false,
+  "verification": {"command": "Focused theme-aware Cashflow popup Vitest; npx tsc --noEmit; targeted npx eslint; git diff --check", "result": "Focused UI test, TypeScript, targeted ESLint, and diff checks passed."}
+}
+-->
+
+- **Type / Scope**: `fix(cashflow)`
+- **Summary**: Made the custom date-range panel use the selected palette's tinted surface in both theme modes.
+- **Key Changes**:
+  - Applied the active `--surface-2` token directly to the popup background, overriding the generic always-white popover token.
+  - Adjusted preset buttons to contrast with the tinted panel.
+  - Strengthened the UI regression test to verify the applied CSS variable.
+- **Verification**: Focused UI test, TypeScript, targeted ESLint, and `git diff --check` passed.
+
+
+### [2026-12-02 11:13:59 UTC] fix(cashflow): align custom range popup with app themes
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T11:13:59Z",
+  "type": "fix",
+  "scope": "cashflow",
+  "summary": "align custom range popup with app themes",
+  "affected_files": [".agents/changelog.md", "frontend/src/app/(cashflow)/cashflow/page.tsx", "frontend/src/__tests__/CashflowLedger.test.tsx"],
+  "rationale": "The custom range popup inherited generic white popover surfaces and square, unthemed controls, making it inconsistent with the app in dark mode and across visual themes.",
+  "breaking_changes": false,
+  "verification": {"command": "npx vitest run src/__tests__/CashflowLedger.test.tsx -t 'theme-aware surfaces'; npx tsc --noEmit; npx eslint 'src/app/(cashflow)/cashflow/page.tsx' src/__tests__/CashflowLedger.test.tsx; git diff --check", "result": "Theme styling regression test, TypeScript, targeted ESLint, and diff checks passed."}
+}
+-->
+
+- **Type / Scope**: `fix(cashflow)`
+- **Summary**: Styled the custom range popover and its controls with the app's semantic theme tokens.
+- **Key Changes**:
+  - Applied themed surface, foreground, border, radius, and shadow styles to the popup and preset controls.
+  - Set native date input color schemes for light and dark modes and constrained popup width on small screens.
+  - Added a regression test for the theme-aware styling classes.
+- **Verification**: Focused UI test, TypeScript, targeted ESLint, and `git diff --check` passed.
+
+
 ### [2026-12-02 10:50:35 UTC] feat(cashflow): add custom dashboard date ranges
 
 <!-- changelog-entry-json

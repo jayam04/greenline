@@ -5,6 +5,7 @@ import { isCategoryAllowedForKind } from '@/components/CashflowModal';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import CashflowOverviewPage from '@/app/(cashflow)/cashflow/page';
 import * as api from '@/lib/api';
+import { getCashflowPresetRange } from '@/lib/cashflowDateRanges';
 
 vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
@@ -76,6 +77,7 @@ describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executiv
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.removeItem('greenline_cashflow_range_selection');
     (api.apiFetch as any).mockImplementation(async (endpoint: string) => {
       if (endpoint.startsWith('/cashflow/summary')) return mockSummary;
       if (endpoint.startsWith('/cashflow/sankey')) return mockSankey;
@@ -126,6 +128,10 @@ describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executiv
     fireEvent.click(ytdBtn);
 
     expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('/cashflow/summary'));
+    expect(JSON.parse(localStorage.getItem('greenline_cashflow_range_selection') || 'null')).toEqual({
+      type: 'standard',
+      timeframe: 'ytd',
+    });
   });
 
   it('applies a quick custom preset to both cashflow requests', async () => {
@@ -153,6 +159,10 @@ describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executiv
       expect(summaryRange.get('end_date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(sankeyRange.get('start_date')).toBe(summaryRange.get('start_date'));
       expect(sankeyRange.get('end_date')).toBe(summaryRange.get('end_date'));
+    });
+    expect(JSON.parse(localStorage.getItem('greenline_cashflow_range_selection') || 'null')).toEqual({
+      type: 'preset',
+      preset: 'last30Days',
     });
   });
 
@@ -183,6 +193,47 @@ describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executiv
       expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('start_date=2026-02-02'));
       expect(api.apiFetch).toHaveBeenCalledWith(expect.stringContaining('end_date=2026-02-03'));
     });
+    expect(JSON.parse(localStorage.getItem('greenline_cashflow_range_selection') || 'null')).toEqual({
+      type: 'manual',
+      range: { start: '2026-02-02', end: '2026-02-03' },
+    });
+  });
+
+  it('restores a saved quick preset before loading dashboard data', async () => {
+    localStorage.setItem('greenline_cashflow_range_selection', JSON.stringify({
+      type: 'preset',
+      preset: 'lastMonth',
+    }));
+
+    render(
+      <ThemeProvider>
+        <CashflowOverviewPage />
+      </ThemeProvider>
+    );
+
+    await waitFor(() => {
+      const summaryCalls = (api.apiFetch as any).mock.calls.filter(([url]: [string]) => url.startsWith('/cashflow/summary'));
+      expect(summaryCalls).toHaveLength(1);
+      const query = new URLSearchParams(summaryCalls[0][0].split('?')[1]);
+      const expectedRange = getCashflowPresetRange('lastMonth');
+      expect(query.get('start_date')).toBe(expectedRange.start);
+      expect(query.get('end_date')).toBe(expectedRange.end);
+    });
+  });
+
+  it('styles the custom range popover and date inputs with theme-aware surfaces', async () => {
+    render(
+      <ThemeProvider>
+        <CashflowOverviewPage />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /custom date range/i }));
+
+    const popover = await screen.findByRole('dialog');
+    expect(popover).toHaveClass('rounded-card', 'border-border', 'bg-surface-2', 'text-foreground', 'shadow-card');
+    expect(popover.style.backgroundColor).toBe('var(--surface-2)');
+    expect(screen.getByLabelText('Start date')).toHaveClass('scheme-light', 'dark:scheme-dark');
   });
 
   it('links out to detailed transactions ledger', async () => {

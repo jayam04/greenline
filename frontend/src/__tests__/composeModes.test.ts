@@ -1,0 +1,41 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const compose = readFileSync(path.join(repoRoot, "docker-compose.yml"), "utf8");
+const envExample = readFileSync(path.join(repoRoot, ".env.example"), "utf8");
+
+function serviceBlock(name: string): string {
+  const lines = compose.split("\n");
+  const start = lines.indexOf(`  ${name}:`);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const nextService = lines.findIndex((line, index) =>
+    index > start && line !== "  volumes:" && /^  [\w-]+:$/.test(line),
+  );
+  return lines.slice(start, nextService === -1 ? undefined : nextService).join("\n");
+}
+
+describe("frontend Compose modes", () => {
+  it("keeps development mounts and selects the dev profile", () => {
+    const frontend = serviceBlock("frontend-dev");
+    expect(frontend).toContain("- dev");
+    expect(frontend).toContain("target: dev");
+    expect(frontend).toContain("./frontend:/app");
+    expect(frontend).toContain("NODE_ENV: development");
+  });
+
+  it("selects an unmounted production runner with production NODE_ENV", () => {
+    const frontend = serviceBlock("frontend-prod");
+    expect(frontend).toContain("- prod");
+    expect(frontend).toContain("target: runner");
+    expect(frontend).not.toContain("\n    volumes:");
+    expect(frontend).toContain("NODE_ENV: production");
+  });
+
+  it("activates the frontend profile that matches ENV", () => {
+    expect(envExample).toContain("COMPOSE_PROFILES=${DB_TARGET},${ENV}");
+    expect(envExample).not.toContain("FRONTEND_TARGET=");
+  });
+});

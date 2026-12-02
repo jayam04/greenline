@@ -32,6 +32,42 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 03:58:06 UTC] fix(frontend): select production runner from ENV
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T03:58:06Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "select production runner from ENV",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".env",
+    ".env.example",
+    "README.md",
+    "docker-compose.yml",
+    "frontend/src/__tests__/composeModes.test.ts"
+  ],
+  "rationale": "Selecting production through ENV must start Next.js with its production build and NODE_ENV while avoiding development bind mounts that overwrite the built artifacts.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "docker compose config assertions using local .env; frontend npx vitest run src/__tests__/composeModes.test.ts; docker compose build frontend-prod",
+    "result": "Compose assertions passed and all 3 focused Vitest tests passed. Image build could not run because Docker Buildx attempted to create /home/jayampatel/.docker/buildx outside the writable workspace and the filesystem is read-only."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Selecting `ENV=prod` activates a dedicated production frontend service that runs the built runner image with `NODE_ENV=production` and no development mounts.
+- **Key Changes**:
+  - Split frontend Compose configuration into `frontend-dev` and `frontend-prod`, selected by the `dev` and `prod` profiles.
+  - Set `COMPOSE_PROFILES` from both database and runtime targets; remove the obsolete `FRONTEND_TARGET` setting.
+  - Update production run instructions and the local `.env` profile expression.
+- **Verification**:
+  - Local `.env` resolved the active service to `frontend-prod`; Compose assertions confirmed runner target, production `NODE_ENV`, and no volumes.
+  - Focused Vitest suite passed: 3 tests.
+  - Production image build was blocked because Docker Buildx needed to create a directory outside the writable workspace.
+
 ### [2026-12-02 03:11:17 UTC] fix(cache): remove process-local response caches and refresh history after mutations
 
 <!-- changelog-entry-json

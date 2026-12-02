@@ -186,23 +186,20 @@ services:
         required: false
     restart: unless-stopped
 
-  frontend:
+  frontend-dev:
+    profiles:
+      - dev
     build:
       context: ./frontend
       dockerfile: Dockerfile
-      target: ${FRONTEND_TARGET:-dev}
+      target: dev
       args:
         NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}
         NEXT_PUBLIC_AUTH0_DOMAIN: ${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
         NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
         NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
         NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-true}
-    command: >
-      sh -c 'if [ "$$ENV" = "prod" ]; then
-        exec npm start -- -p 3000
-      else
-        exec npm run dev -- -H 0.0.0.0 -p 3000
-      fi'
+    command: npm run dev -- -H 0.0.0.0 -p 3000
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     volumes:
@@ -210,18 +207,53 @@ services:
       - /app/node_modules
       - /app/.next
     environment:
-      - ENV=${ENV:-dev}
-      - NEXT_PUBLIC_LOG_LEVEL=${LOG_LEVEL:-warning}
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
-      - INTERNAL_API_URL=${INTERNAL_API_URL:-http://localhost:3000}
-      - NETWORTH_URL=${NETWORTH_URL:-http://networth:8000}
-      - COMMUNITY_URL=${COMMUNITY_URL:-http://community:8002/api/v1/community}
-      - NEXT_PUBLIC_AUTH0_DOMAIN=${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
-      - NEXT_PUBLIC_AUTH0_CLIENT_ID=${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
-      - NEXT_PUBLIC_AUTH0_AUDIENCE=${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
-      - NEXT_PUBLIC_AUTH0_ENABLED=${NEXT_PUBLIC_AUTH0_ENABLED:-true}
-      - NODE_ENV=${NODE_ENV:-development}
-      - WATCHPACK_POLLING=true
+      ENV: ${ENV:-dev}
+      NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://localhost:3000}
+      NETWORTH_URL: ${NETWORTH_URL:-http://networth:8000}
+      COMMUNITY_URL: ${COMMUNITY_URL:-http://community:8002/api/v1/community}
+      NEXT_PUBLIC_AUTH0_DOMAIN: ${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
+      NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
+      NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
+      NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-true}
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      networth:
+        condition: service_started
+      community:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend-prod:
+    profiles:
+      - prod
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}
+        NEXT_PUBLIC_AUTH0_DOMAIN: ${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
+        NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
+        NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
+        NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-true}
+    command: npm start -- -p 3000
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      ENV: prod
+      NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://localhost:3000}
+      NETWORTH_URL: ${NETWORTH_URL:-http://networth:8000}
+      COMMUNITY_URL: ${COMMUNITY_URL:-http://community:8002/api/v1/community}
+      NEXT_PUBLIC_AUTH0_DOMAIN: ${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
+      NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
+      NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
+      NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-true}
+      NODE_ENV: production
     depends_on:
       networth:
         condition: service_started

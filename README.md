@@ -162,10 +162,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 Compiles an optimized standalone production bundle with production multi-worker services:
 ```bash
 # Production with Local Database container:
-ENV=prod FRONTEND_TARGET=runner docker compose up --build -d
+ENV=prod docker compose up --build -d
 
 # Production with Oracle Cloud Database:
-ENV=prod FRONTEND_TARGET=runner DB_TARGET=cloud docker compose up --build -d
+ENV=prod DB_TARGET=cloud docker compose up --build -d
 ```
 
 ### 4. Stopping Containers

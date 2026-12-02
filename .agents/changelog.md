@@ -32,6 +32,55 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 14:00:29 UTC] docs(project): prioritize class project focus areas
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T14:00:29Z",
+  "type": "docs",
+  "scope": "project",
+  "summary": "prioritize class project focus areas",
+  "affected_files": ["TODO.md", ".agents/changelog.md"],
+  "rationale": "Make the next security, operations, scaling, and rubric-evidence tasks clear and ordered, while identifying existing app capabilities to verify and describe rather than reimplement.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate changelog JSON blocks with Python json.loads; git diff --check; inspect TODO.md priorities",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(project)`
+- **Summary**: Reordered the pending work into five practical class-project priorities.
+- **Key Changes**:
+  - `TODO.md`: Lists production secret enforcement, API rate limiting, service monitoring, scaling demonstration, and rubric evidence in priority order; records existing capabilities to verify and describe.
+- **Verification**: Changelog JSON validation and `git diff --check` passed.
+
+### [2026-12-02 11:45:47 UTC] docs(project): align project status and rubric backlog with current code
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T11:45:47Z",
+  "type": "docs",
+  "scope": "project",
+  "summary": "align project status and rubric backlog with current code",
+  "affected_files": ["PROJECT.md", "TODO.md", ".agents/changelog.md"],
+  "rationale": "PROJECT.md described an obsolete service port and TTL cache, while TODO.md did not capture the concrete security and operations gaps remaining against the class rubric.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate every changelog-entry-json block with Python json.loads; git diff --check; inspect updated docs for obsolete port and cache references",
+    "result": "PASSED: all 98 changelog JSON blocks parsed; git diff --check passed; no obsolete port 8001 or TTL cache references found in PROJECT.md or TODO.md. PROJECT.md and TODO.md are ignored by .gitignore."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(project)`
+- **Summary**: Updated the project architecture and replaced the short TODO with a class-rubric implementation backlog.
+- **Key Changes**:
+  - `PROJECT.md`: Describes the current Next.js, networth, community, history, Oracle, and Redis architecture and its deployment boundaries.
+  - `TODO.md`: Tracks production secret enforcement, rate limiting, service metrics/alerting, scaling demonstration, and verification criteria.
+- **Verification**: All 98 changelog JSON blocks parsed; `git diff --check` passed; no obsolete port 8001 or TTL cache references remain in the updated docs. `PROJECT.md` and `TODO.md` are ignored by `.gitignore`.
+
 ### [2026-12-02 11:25:29 UTC] feat(cashflow): remember selected dashboard range
 
 <!-- changelog-entry-json

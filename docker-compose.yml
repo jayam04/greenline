@@ -22,6 +22,14 @@ services:
   redis:
     image: redis:7-alpine
     container_name: greenline-redis
+    command: >
+      sh -c 'case "$$LOG_LEVEL" in
+        *debug*) level=debug ;;
+        *info*) level=notice ;;
+        *) level=warning ;;
+      esac; exec redis-server --loglevel "$$level"'
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
     ports:
       - "6379:6379"
     restart: always
@@ -150,6 +158,7 @@ services:
       - ./services/community/tests:/app/tests
     environment:
       ENV: ${ENV:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_TARGET: ${DB_TARGET:-localdockerdb}
       IS_DOCKER: "true"
       DATABASE_URL: ${DATABASE_URL:-}
@@ -183,6 +192,7 @@ services:
       dockerfile: Dockerfile
       target: ${FRONTEND_TARGET:-dev}
       args:
+        NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}
         NEXT_PUBLIC_AUTH0_DOMAIN: ${NEXT_PUBLIC_AUTH0_DOMAIN:-jayam04.eu.auth0.com}
         NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-wTsdPwbGO91s4SjnzhA4pC9ik4MFEjby}
         NEXT_PUBLIC_AUTH0_AUDIENCE: ${NEXT_PUBLIC_AUTH0_AUDIENCE:-http://localhost:8000}
@@ -201,6 +211,7 @@ services:
       - /app/.next
     environment:
       - ENV=${ENV:-dev}
+      - NEXT_PUBLIC_LOG_LEVEL=${LOG_LEVEL:-warning}
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-}
       - INTERNAL_API_URL=${INTERNAL_API_URL:-http://localhost:3000}
       - NETWORTH_URL=${NETWORTH_URL:-http://networth:8000}

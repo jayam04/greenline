@@ -6,6 +6,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import select
+from app.core.logging_config import configure_logging
+
+configure_logging()
 
 from app.config import settings
 from app.db.database import AsyncSessionLocal

@@ -11,6 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 from starlette.responses import JSONResponse
+from .logging_config import parse_log_level
 
 logger = logging.getLogger("greenline.timing")
 if not logger.handlers:
@@ -19,7 +20,7 @@ if not logger.handlers:
         logging.Formatter("[%(asctime)s.%(msecs)03d UTC] [%(levelname)s] %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
     )
     logger.addHandler(_handler)
-    logger.setLevel(logging.INFO)
+    logger.setLevel(parse_log_level())
     logger.propagate = False
 
 ENABLE_TIMING_LOGS = os.getenv("ENABLE_TIMING_LOGS", "true").lower() in ("true", "1", "yes")

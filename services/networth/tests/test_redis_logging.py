@@ -1,4 +1,5 @@
 import logging
+import re
 
 import pytest
 import fakeredis.aioredis
@@ -15,11 +16,11 @@ def fake_redis():
 
 
 def test_cache_logger_uses_log_level_environment(monkeypatch):
-    monkeypatch.setenv("LOG_LEVEL", "info")
+    monkeypatch.setenv("LOG_LEVEL", "debug,info")
 
     cache_service.configure_cache_logger()
 
-    assert cache_service.logger.level == logging.INFO
+    assert cache_service.logger.level == logging.DEBUG
 
 
 @pytest.mark.anyio
@@ -53,10 +54,18 @@ async def test_cache_invalidation_logs_deleted_count_without_pattern(caplog):
     cache_service.set_redis_client(None)
 
 
-def test_compose_passes_log_level_to_both_api_services():
+def test_compose_passes_log_level_to_all_loggable_services():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[3]
     compose = (root / "docker-compose.yml").read_text(encoding="utf-8")
 
-    assert compose.count("LOG_LEVEL: ${LOG_LEVEL:-warning}") == 2
+    for service in ("networth:", "networth-history:", "community:"):
+        service_name = service[:-1]
+        match = re.search(rf"(?ms)^  {re.escape(service_name)}:\n(.*?)(?=^  [^\s].*:|\Z)", compose)
+        assert match is not None
+        assert "LOG_LEVEL: ${LOG_LEVEL:-warning}" in match.group(1)
+    assert "NEXT_PUBLIC_LOG_LEVEL: ${LOG_LEVEL:-warning}" in compose
+    redis = re.search(r"(?ms)^  redis:\n(.*?)(?=^  [^\s].*:|\Z)", compose)
+    assert redis is not None
+    assert "LOG_LEVEL: ${LOG_LEVEL:-warning}" in redis.group(1)

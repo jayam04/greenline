@@ -1,3 +1,5 @@
+import { logger } from "./logger";
+
 export const getApiBase = () => {
   if (typeof window === "undefined") {
     return process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
@@ -112,7 +114,8 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
       : "";
     const serverPart = serverProcessMs ? ` (Server: ${serverProcessMs}ms, Transit: ${transitMs}ms)` : "";
     const reqPart = requestId ? ` [${requestId}]` : "";
-    console.debug(`[API] ${method} ${cleanEndpoint} -> ${res.status} | ${clientTimeStr}${serverTimeStr} | Client: ${totalClientMs}ms${serverPart}${reqPart}`);
+    logger.debug(`[API] ${method} ${cleanEndpoint} -> ${res.status} | ${clientTimeStr}${serverTimeStr} | Client: ${totalClientMs}ms${serverPart}${reqPart}`);
+    logger.info(`[API] ${method} ${cleanEndpoint} -> ${res.status} (${totalClientMs}ms)`);
   }
 
   if (res.status === 401 && typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {

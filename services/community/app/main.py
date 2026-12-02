@@ -3,13 +3,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 try:
+    from .core.logging_config import configure_logging
     from .config import settings
     from .api.routers import posts_router, comments_router, pseudonyms_router
     from .core.timing import TimingMiddleware
 except (ImportError, ValueError):
+    from app.core.logging_config import configure_logging
     from app.config import settings
     from app.api.routers import posts_router, comments_router, pseudonyms_router
     from app.core.timing import TimingMiddleware
+
+configure_logging()
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

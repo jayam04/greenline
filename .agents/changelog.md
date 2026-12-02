@@ -32,6 +32,86 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 02:20:00 UTC] feat(logging): standardize log-level configuration
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T02:20:00Z",
+  "type": "feat",
+  "scope": "logging",
+  "summary": "standardize log-level configuration",
+  "affected_files": [
+    ".agents/changelog.md",
+    "docker-compose.yml",
+    "frontend/Dockerfile",
+    "frontend/src/__tests__/logger.test.ts",
+    "frontend/src/lib/api.ts",
+    "frontend/src/lib/logger.ts",
+    "services/community/app/core/logging_config.py",
+    "services/community/app/core/timing.py",
+    "services/community/app/main.py",
+    "services/networth/app/core/logging_config.py",
+    "services/networth/app/core/timing.py",
+    "services/networth/app/main.py",
+    "services/networth/app/services/cache_service.py",
+    "services/networth/tests/test_redis_logging.py",
+    "services/networth_history/app/main.py"
+  ],
+  "rationale": "Make the shared LOG_LEVEL environment setting consistently control Python service logs, frontend request diagnostics, and Redis output, including standard minimum-severity behavior for comma-separated values.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "docker compose config --quiet; frontend vitest logger and apiFetch tests; frontend npx tsc --noEmit; frontend npm run lint; PYTHONPATH=services/networth parser assertions; pytest services/networth/tests/test_redis_logging.py -q",
+    "result": "Compose config, parser assertions, 5 frontend tests, TypeScript, and lint passed (lint has 12 existing warnings); pytest could not initialize because its global fixture attempted an Oracle socket blocked by the sandbox."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(logging)`
+- **Summary**: Standardized the `LOG_LEVEL` setting across API services, frontend request diagnostics, and Redis.
+- **Rationale**: Make log verbosity controllable consistently with severity thresholds; `debug,info` resolves to DEBUG and therefore includes INFO and higher severity.
+- **Key Changes**:
+  - Python services parse comma-separated levels, apply them to root/Uvicorn loggers, timing logs, and Redis cache logs.
+  - Frontend request success logs use a level-aware logger with debug timing details and an info summary.
+  - Redis maps `debug` to debug, `info` to notice, and higher/default thresholds to warning.
+- **Verification**:
+  - Compose config, parser assertions, five focused frontend tests, TypeScript, and ESLint passed.
+  - The focused Python pytest module could not initialize because its global fixture attempted an Oracle socket blocked by the sandbox.
+
+### [2026-12-02 01:51:24 UTC] docs(architecture): add networth summary request sequence
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T01:51:24Z",
+  "type": "docs",
+  "scope": "architecture",
+  "summary": "create a source-backed sequence diagram for dashboard portfolio summary requests",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".archify/sequence-networth-summary-20261202-014800/candidate.json",
+    ".archify/sequence-networth-summary-20261202-014800/networth-summary-request.html",
+    ".archify/sequence-networth-summary-20261202-014800/networth-summary-request.finalize.json",
+    ".archify/sequence-networth-summary-20261202-014800/networth-summary-request.finalize-summary.json",
+    ".archify/sequence-networth-summary-20261202-014800/networth-summary-request.browser-check.json",
+    ".archify/sequence-networth-summary-20261202-014800/networth-summary-request.delivery.json"
+  ],
+  "rationale": "Document the browser-to-API path for GET /portfolio/summary, including user resolution, shared Redis and per-process cache branches, Oracle fallback, and response. The diagram is pinned to source at the verified repository revision.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "node .agents/skills/archify/bin/archify.mjs finalize sequence .archify/sequence-networth-summary-20261202-014800/candidate.json .archify/sequence-networth-summary-20261202-014800/networth-summary-request.html --repo-root /home/jayampatel/swe/greenline --quality showcase --json",
+    "result": "PASSED: validate, deliver, strict check, and browser-check; 17 repository references verified"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(architecture)`
+- **Summary**: Add a source-backed sequence diagram of the dashboard portfolio summary request.
+- **Rationale**: Show the authenticated request path, Redis and per-process cache branches, Oracle calculation fallback, and returned summary payload.
+- **Key Changes**:
+  - Added an Archify sequence diagram and editable candidate in `.archify/sequence-networth-summary-20261202-014800/`.
+  - The scope is `GET /portfolio/summary`; dashboard snapshot requests are called out separately.
+- **Verification**:
+  - Archify finalized successfully with all gates passing and 17 repository source references verified.
+
 ### [2026-12-01 12:32:03 UTC] feat(api): log unhandled request failures with request IDs
 
 <!-- changelog-entry-json

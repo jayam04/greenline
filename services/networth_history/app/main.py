@@ -2,11 +2,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.core.logging_config import configure_logging
 from app.services import cache_service
 from .routes.internal import router as internal_router
 from .routes.snapshots import router as snapshots_router
 from .scheduler import compare_legacy_snapshots, nightly_full_rebuild, start_scheduler, stop_scheduler
 from .worker import history_worker
+
+configure_logging()
 
 
 @asynccontextmanager

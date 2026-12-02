@@ -7,8 +7,10 @@ import redis.asyncio as aioredis
 
 try:
     from ..config import settings
+    from ..core.logging_config import parse_log_level
 except (ImportError, ValueError):
     from app.config import settings
+    from app.core.logging_config import parse_log_level
 
 logger = logging.getLogger(__name__)
 
@@ -17,9 +19,7 @@ _redis_client: Optional[aioredis.Redis] = None
 
 def configure_cache_logger(log_level: Optional[str] = None) -> None:
     """Set cache diagnostics verbosity from LOG_LEVEL without changing other loggers."""
-    configured_level = (log_level or os.getenv("LOG_LEVEL", "warning")).upper()
-    level = getattr(logging, configured_level, logging.WARNING)
-    logger.setLevel(level if isinstance(level, int) else logging.WARNING)
+    logger.setLevel(parse_log_level(log_level))
 
 
 def _cache_family(key_or_pattern: str) -> str:

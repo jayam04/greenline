@@ -3,7 +3,7 @@ import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { isCategoryAllowedForKind } from '@/components/CashflowModal';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import CashflowOverviewPage from '@/app/cashflow/page';
+import CashflowOverviewPage from '@/app/(cashflow)/cashflow/page';
 import * as api from '@/lib/api';
 
 vi.mock('@/lib/api', () => ({
@@ -41,7 +41,7 @@ describe('Cashflow Category Directional Filtering (Issue #3)', () => {
   });
 });
 
-describe('Cashflow Overview Page (src/app/cashflow/page.tsx) Executive Cockpit', () => {
+describe('Cashflow Overview Page (src/app/(cashflow)/cashflow/page.tsx) Executive Cockpit', () => {
   const mockSummary = {
     total_income: 7670.08,
     total_expenses: 2626.66,

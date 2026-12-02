@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import CashflowTransactionsPage from '@/app/cashflow/transactions/page';
+import CashflowTransactionsPage from '@/app/(cashflow)/cashflow/transactions/page';
 import * as api from '@/lib/api';
 
 vi.mock('@/lib/api', () => ({
@@ -118,7 +118,7 @@ const mockTradeTxs = [
   }
 ];
 
-describe('Cashflow Transactions Page (src/app/cashflow/transactions/page.tsx)', () => {
+describe('Cashflow Transactions Page (src/app/(cashflow)/cashflow/transactions/page.tsx)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (api.apiFetch as any).mockImplementation(async (endpoint: string) => {

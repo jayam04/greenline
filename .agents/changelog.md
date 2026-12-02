@@ -32,6 +32,33 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 10:25:13 UTC] refactor(ui): classify cashflow and investing routes
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T10:25:13Z",
+  "type": "refactor",
+  "scope": "ui",
+  "summary": "classify cashflow and investing routes",
+  "affected_files": [".agents/changelog.md", "frontend/src/app/(cashflow)/cashflow/page.tsx", "frontend/src/app/(cashflow)/cashflow/transactions/page.tsx", "frontend/src/app/(cashflow)/cashflow/transactions/print/page.tsx", "frontend/src/app/(cashflow)/categories/page.tsx", "frontend/src/app/(investing)/investments/page.tsx", "frontend/src/app/(investing)/investments/discrepancies/page.tsx", "frontend/src/app/(investing)/investments/holdings/page.tsx", "frontend/src/app/(investing)/investments/transactions/page.tsx", "frontend/src/app/(investing)/investments/valuations/page.tsx", "frontend/src/__tests__/routeGroups.test.ts", "frontend/src/__tests__/CashflowLedger.test.tsx", "frontend/src/__tests__/DiscrepanciesPage.test.tsx", "frontend/src/__tests__/HoldingsTable.test.tsx", "frontend/src/__tests__/InvestmentTransactionDirections.test.tsx", "frontend/src/__tests__/NetBalanceAndXirr.test.tsx", "frontend/src/__tests__/NoScrollDashboards.test.tsx", "frontend/src/__tests__/PageTitles.test.tsx", "frontend/src/__tests__/TransactionsLedger.test.tsx", "frontend/src/__tests__/ValuationsPage.test.tsx", "frontend/src/__tests__/test_e2e_infinite_scroll_cashflow.test.tsx", "frontend/src/__tests__/test_e2e_infinite_scroll_trades.test.tsx"],
+  "rationale": "Use Next.js route groups to classify cashflow and investment pages in the filesystem without adding those group names to the public URL paths.",
+  "breaking_changes": false,
+  "verification": {"command": "npx vitest run <11 affected frontend tests>; npx next typegen; npx tsc --noEmit; git diff --check", "result": "All 81 tests across 11 affected test files passed. Next.js generated route types preserving /cashflow, /categories, and /investments paths; TypeScript passed after clearing stale generated route types."}
+}
+-->
+
+- **Type / Scope**: `refactor(ui)`
+- **Summary**: Grouped cashflow and investing route files under matching Next.js route groups.
+- **Rationale**: Keep related feature pages classified in the app directory while preserving the URLs used by navigation and links.
+- **Key Changes**:
+  - Moved cashflow pages and categories under `(cashflow)`.
+  - Moved investment pages under `(investing)`.
+  - Updated page test imports and added route-group structure checks.
+- **Verification**:
+  - All 81 tests across 11 affected test files passed.
+  - Next.js route types retained `/cashflow/transactions` and `/investments/holdings`; TypeScript and `git diff --check` passed.
+
+
 ### [2026-12-02 04:07:15 UTC] fix(frontend): bake internal API hosts into production rewrites
 
 <!-- changelog-entry-json

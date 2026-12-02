@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import DiscrepanciesPage from '@/app/investments/discrepancies/page';
+import DiscrepanciesPage from '@/app/(investing)/investments/discrepancies/page';
 import * as api from '@/lib/api';
 
 vi.mock('@/lib/api', () => ({

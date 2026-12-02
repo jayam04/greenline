@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import TransactionsPage from '@/app/investments/transactions/page';
+import TransactionsPage from '@/app/(investing)/investments/transactions/page';
 import * as api from '@/lib/api';
 import { MockIntersectionObserver } from '@/test/mockIntersectionObserver';
 

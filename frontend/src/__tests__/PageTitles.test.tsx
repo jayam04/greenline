@@ -4,7 +4,7 @@ import { render } from '@testing-library/react';
 import { metadata } from '@/app/layout';
 import LoginPage from '@/app/login/page';
 import SettingsPage from '@/app/settings/page';
-import CategoriesPage from '@/app/categories/page';
+import CategoriesPage from '@/app/(cashflow)/categories/page';
 import * as api from '@/lib/api';
 
 vi.mock('next/font/local', () => ({

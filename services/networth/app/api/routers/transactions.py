@@ -1,5 +1,4 @@
 from typing import List, Optional, Union
-import datetime
 import json
 import math
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Response
@@ -15,6 +14,7 @@ from app.services.price_engine import cleanup_orphan_transaction_prices
 from app.services.networth_history_client import request_history_recalculation
 from app.services import cache_service
 from app.api.deps import get_current_user, get_user_id
+from app.core.rate_limit import expensive_rate_limit
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -103,8 +103,8 @@ async def _ensure_price_history_for_tx(db: AsyncSession, tx: Transaction):
             ))
             await db.flush()
 
-@router.get("", response_model=Union[PaginatedTransactionResponse, List[TransactionResponse]])
-@router.get("/", response_model=Union[PaginatedTransactionResponse, List[TransactionResponse]])
+@router.get("", response_model=Union[PaginatedTransactionResponse, List[TransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
+@router.get("/", response_model=Union[PaginatedTransactionResponse, List[TransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
 async def list_transactions(
     response: Response,
     account_id: Optional[int] = None,

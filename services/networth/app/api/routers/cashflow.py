@@ -21,6 +21,7 @@ from app.services.cashflow_engine import (
 from app.services import cache_service
 from app.services.networth_history_client import request_history_recalculation
 from app.api.deps import get_current_user, get_user_id
+from app.core.rate_limit import expensive_rate_limit
 from app.core.timing import time_block
 
 router = APIRouter(prefix="/cashflow", tags=["cashflow"])
@@ -79,10 +80,10 @@ def _build_preceding_trade_balance_statement(user_id: int, before_date: datetime
         .group_by(account_id)
     )
 
-@router.get("/transactions", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]])
-@router.get("/transactions/", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]])
-@router.get("", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]])
-@router.get("/", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]])
+@router.get("/transactions", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
+@router.get("/transactions/", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
+@router.get("", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
+@router.get("/", response_model=Union[PaginatedCashflowResponse, List[CashflowTransactionResponse]], dependencies=[Depends(expensive_rate_limit)])
 async def list_cashflow_transactions(
     response: Response,
     start_date: Optional[datetime.date] = Query(None),
@@ -311,7 +312,7 @@ async def list_cashflow_transactions(
 
     return paginated_response
 
-@router.get("/summary", response_model=CashflowSummaryResponse)
+@router.get("/summary", response_model=CashflowSummaryResponse, dependencies=[Depends(expensive_rate_limit)])
 async def get_summary(
     start_date: Optional[datetime.date] = Query(None),
     end_date: Optional[datetime.date] = Query(None),
@@ -330,7 +331,7 @@ async def get_summary(
         user_id=u_id
     )
 
-@router.get("/sankey", response_model=SankeyDataResponse)
+@router.get("/sankey", response_model=SankeyDataResponse, dependencies=[Depends(expensive_rate_limit)])
 async def get_sankey(
     depth: int = Query(2, ge=1, le=5),
     include_investments: bool = Query(True),

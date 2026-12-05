@@ -36,6 +36,9 @@ class Settings(BaseSettings):
 
     # Redis Cache Configuration
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    RATE_LIMIT_AUTH_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_AUTH_PER_MINUTE", "10"))
+    RATE_LIMIT_EXPENSIVE_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_EXPENSIVE_PER_MINUTE", "60"))
+    RATE_LIMIT_TRUSTED_PROXIES: str = os.getenv("RATE_LIMIT_TRUSTED_PROXIES", "")
     NETWORTH_HISTORY_URL: str = os.getenv("NETWORTH_HISTORY_URL", "http://localhost:8003")
     NETWORTH_HISTORY_SERVICE_TOKEN: str = os.getenv("NETWORTH_HISTORY_SERVICE_TOKEN", "")
 
@@ -50,6 +53,8 @@ class Settings(BaseSettings):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        if self.RATE_LIMIT_AUTH_PER_MINUTE <= 0 or self.RATE_LIMIT_EXPENSIVE_PER_MINUTE <= 0:
+            raise ValueError("Rate limit settings must be positive requests per minute")
         target = self.DB_TARGET.lower()
         history_mode = os.getenv("NETWORTH_HISTORY_MODE", "false").lower() in ("true", "1", "yes")
         history_database_url = os.getenv("DATABASE_URL_NETWORTH_HISTORY")

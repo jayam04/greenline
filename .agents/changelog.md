@@ -32,6 +32,34 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-02 17:13:22 UTC] feat(auth): protect expensive networth API routes with Redis limits
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-02T17:13:22Z",
+  "type": "feat",
+  "scope": "auth",
+  "summary": "protect expensive networth API routes with Redis limits",
+  "affected_files": ["services/networth/app/core/rate_limit.py", "services/networth/app/config.py", "services/networth/app/api/routers/auth.py", "services/networth/app/api/routers/portfolio.py", "services/networth/app/api/routers/transactions.py", "services/networth/app/api/routers/cashflow.py", "services/networth/tests/test_rate_limits.py", "docker-compose.yml", ".env.example", "TODO.md", ".agents/changelog.md"],
+  "rationale": "Protect login and computationally expensive finance reads with shared, configurable Redis counters while retaining availability during Redis outages.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cp services/networth/tests/test_rate_limits.py /tmp/test_rate_limits.py && PYTHONPATH=services/networth backend/.venv/bin/pytest /tmp/test_rate_limits.py -q; backend/.venv/bin/ruff check services/networth/app/core/rate_limit.py services/networth/app/config.py services/networth/app/api/routers/auth.py services/networth/app/api/routers/portfolio.py services/networth/app/api/routers/transactions.py services/networth/app/api/routers/cashflow.py services/networth/tests/test_rate_limits.py; python3 -m py_compile services/networth/app/core/rate_limit.py services/networth/app/config.py services/networth/app/api/routers/auth.py services/networth/app/api/routers/portfolio.py services/networth/app/api/routers/transactions.py services/networth/app/api/routers/cashflow.py; validate Compose YAML and changelog JSON; git diff --check",
+    "result": "PASSED: 6 isolated limiter tests, Ruff, py_compile, and Compose YAML checks passed. The repository pytest bootstrap could not connect to its Oracle test database because sandbox networking denied the connection."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(auth)`
+- **Summary**: Added Redis-backed throttling for networth login and expensive finance reads.
+- **Rationale**: Bound repeated authentication attempts and costly reads across workers while keeping requests available when Redis is down.
+- **Key Changes**:
+  - `services/networth/app/core/rate_limit.py`: Adds atomic per-window Redis counters, trusted-proxy-aware client IP resolution, standard `429` responses, and fail-open logging.
+  - Networth configuration, routers, Compose settings, and `.env.example`: Add tunable login and expensive-read limits and protect the selected endpoints.
+  - `services/networth/tests/test_rate_limits.py`: Covers enforcement, reset, identity isolation, proxy trust, Redis failure, and route wiring.
+  - `TODO.md`: Marks API protection complete.
+- **Verification**: Six isolated tests, Ruff, Python compilation, Compose YAML parsing, changelog JSON validation, and diff checks passed. The normal pytest bootstrap could not connect to its Oracle test database because sandbox networking denied the connection.
+
 ### [2026-12-02 14:00:29 UTC] docs(project): prioritize class project focus areas
 
 <!-- changelog-entry-json

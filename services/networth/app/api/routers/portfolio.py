@@ -1,10 +1,8 @@
 import datetime
-import math
-from typing import List, Dict, Optional, Tuple, Any
-from fastapi import APIRouter, Depends, Query, HTTPException, status
+from typing import List, Dict, Optional, Tuple
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func, asc, or_
-from sqlalchemy.orm import selectinload
 
 try:
     from ...db.database import get_db
@@ -26,9 +24,9 @@ except (ImportError, ValueError):
     from app.services.snapshot_engine import calculate_account_snapshots
     from app.services import cache_service
     from app.api.deps import get_current_user, get_user_id
-    from app.core.timing import time_block
 
 import pyxirr
+from app.core.rate_limit import expensive_rate_limit
 
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
@@ -57,7 +55,7 @@ def _compute_asset_xirr_in_memory(
         return None
 
 
-@router.get("/summary", response_model=PortfolioSummaryResponse)
+@router.get("/summary", response_model=PortfolioSummaryResponse, dependencies=[Depends(expensive_rate_limit)])
 async def get_portfolio_summary(
     account_id: Optional[int] = Query(None),
     db: AsyncSession = Depends(get_db),
@@ -463,7 +461,7 @@ async def get_portfolio_summary(
     return resp
 
 
-@router.get("/holdings", response_model=List[HoldingSummary])
+@router.get("/holdings", response_model=List[HoldingSummary], dependencies=[Depends(expensive_rate_limit)])
 async def get_holdings(
     account_id: Optional[int] = Query(None),
     db: AsyncSession = Depends(get_db),
@@ -474,7 +472,7 @@ async def get_holdings(
     return summary.top_holdings
 
 
-@router.get("/closed-holdings", response_model=List[HoldingSummary])
+@router.get("/closed-holdings", response_model=List[HoldingSummary], dependencies=[Depends(expensive_rate_limit)])
 async def get_closed_holdings(
     account_id: Optional[int] = Query(None),
     db: AsyncSession = Depends(get_db),
@@ -485,7 +483,7 @@ async def get_closed_holdings(
     return summary.closed_holdings
 
 
-@router.get("/annual_snapshot", response_model=AnnualSnapshotResponse)
+@router.get("/annual_snapshot", response_model=AnnualSnapshotResponse, dependencies=[Depends(expensive_rate_limit)])
 async def get_annual_snapshot(
     fiscal_year_start: Optional[str] = Query("01-01"),
     master_currency: Optional[str] = Query("EUR"),
@@ -652,7 +650,7 @@ async def get_annual_snapshot(
     return resp
 
 
-@router.get("/realized-pnl", response_model=List[LotSaleResponse])
+@router.get("/realized-pnl", response_model=List[LotSaleResponse], dependencies=[Depends(expensive_rate_limit)])
 async def get_realized_pnl(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)

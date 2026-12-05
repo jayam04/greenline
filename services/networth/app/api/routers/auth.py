@@ -10,10 +10,11 @@ from app.db.models import User, ApiKey, MCPUsageLog
 from app.schemas.schemas import Token, UserResponse, UserLogin, ApiKeyCreate, ApiKeyResponse, ApiKeyCreateResponse, UserSyncRequest
 from app.services.auth_service import verify_password, create_access_token, get_or_sync_auth0_user
 from app.api.deps import get_current_user, hash_api_key
+from app.core.rate_limit import auth_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=Token, dependencies=[Depends(auth_rate_limit)])
 async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSession = Depends(get_db)):
     stmt = select(User).where(User.username == form_data.username)
     res = await db.execute(stmt)
@@ -29,7 +30,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSessi
     access_token = create_access_token(data={"sub": user.username})
     return {"access_token": access_token, "token_type": "bearer"}
 
-@router.post("/login/json", response_model=Token)
+@router.post("/login/json", response_model=Token, dependencies=[Depends(auth_rate_limit)])
 async def login_json(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
     stmt = select(User).where(User.username == user_in.username)
     res = await db.execute(stmt)

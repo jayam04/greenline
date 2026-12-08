@@ -186,8 +186,8 @@ async def generate_daily_snapshot(
     # Cashflow payments (normalized to EUR)
     cf_stmt = (
         select(CashflowPayment.amount, CashflowPayment.account_id, CashflowTransaction.transaction_kind, CashflowTransaction.currency)
-        .join(CashflowTransaction, CashflowPayment.cashflow_id == CashflowTransaction.cashflow_id)
-        .where(CashflowPayment.user_id == user_id, CashflowTransaction.transaction_date <= snapshot_date)
+        .outerjoin(CashflowTransaction, CashflowPayment.cashflow_id == CashflowTransaction.cashflow_id)
+        .where(CashflowPayment.user_id == user_id, func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date) <= snapshot_date)
     )
     for amt, acc_id, tkind, tx_curr in (await db.execute(cf_stmt)).all():
         acc = accounts_map.get(acc_id)
@@ -275,7 +275,10 @@ async def recalculate_past_snapshots(
             latest_date_candidates.append(max_tx)
 
         max_cf = (await db.execute(
-            select(func.max(CashflowTransaction.transaction_date)).where(CashflowTransaction.user_id == user_id)
+            select(func.max(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
+            .select_from(CashflowPayment)
+            .outerjoin(CashflowTransaction, CashflowPayment.cashflow_id == CashflowTransaction.cashflow_id)
+            .where(CashflowPayment.user_id == user_id)
         )).scalar_one_or_none()
         if max_cf:
             latest_date_candidates.append(max_cf)
@@ -374,10 +377,11 @@ async def recalculate_past_snapshots(
 
     # 8. Pre-fetch cashflow payments (normalized to EUR)
     cf_stmt = (
-        select(CashflowPayment.amount, CashflowTransaction.transaction_date, CashflowTransaction.transaction_kind, CashflowPayment.account_id, CashflowTransaction.currency)
-        .join(CashflowTransaction, CashflowPayment.cashflow_id == CashflowTransaction.cashflow_id)
-        .where(CashflowPayment.user_id == user_id, CashflowTransaction.transaction_date <= end_date)
-        .order_by(asc(CashflowTransaction.transaction_date))
+        select(CashflowPayment.amount, func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date), CashflowTransaction.transaction_kind, CashflowPayment.account_id, CashflowTransaction.currency)
+        .select_from(CashflowPayment)
+        .outerjoin(CashflowTransaction, CashflowPayment.cashflow_id == CashflowTransaction.cashflow_id)
+        .where(CashflowPayment.user_id == user_id, func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date) <= end_date)
+        .order_by(asc(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
     )
     cf_events: List[Tuple[datetime.date, float, bool]] = []
     for amt, cdate, tkind, p_acc_id, ctx_curr in (await db.execute(cf_stmt)).all():
@@ -533,8 +537,9 @@ async def calculate_account_snapshots(
     min_tx = (await db.execute(min_tx_stmt)).scalar_one_or_none()
 
     min_cf_stmt = (
-        select(func.min(CashflowTransaction.transaction_date))
-        .join(CashflowPayment, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
+        select(func.min(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
+        .select_from(CashflowPayment)
+        .outerjoin(CashflowTransaction, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
         .where(CashflowPayment.account_id == account_id)
     )
     min_cf = (await db.execute(min_cf_stmt)).scalar_one_or_none()
@@ -559,8 +564,9 @@ async def calculate_account_snapshots(
         )).scalar_one_or_none()
 
         max_cf = (await db.execute(
-            select(func.max(CashflowTransaction.transaction_date))
-            .join(CashflowPayment, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
+            select(func.max(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
+            .select_from(CashflowPayment)
+            .outerjoin(CashflowTransaction, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
             .where(CashflowPayment.account_id == account_id)
         )).scalar_one_or_none()
 
@@ -613,17 +619,20 @@ async def calculate_account_snapshots(
     # Fetch cashflow payments
     cf_stmt = (
         select(CashflowTransaction, CashflowPayment)
-        .join(CashflowPayment, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
+        .select_from(CashflowPayment)
+        .outerjoin(CashflowTransaction, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
         .where(CashflowPayment.account_id == account_id)
-        .order_by(asc(CashflowTransaction.transaction_date))
+        .order_by(asc(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
     )
     cf_records = (await db.execute(cf_stmt)).all()
     cf_events = []
     for ctx, pmt in cf_records:
-        tkind = resolve_transaction_kind(ctx)
+        tkind = resolve_transaction_kind(ctx) if ctx else None
         signed_amt = float(pmt.amount or 0.0)
         is_income = signed_amt > 0 and tkind == "INCOME"
-        cf_events.append((ctx.transaction_date, signed_amt, is_income))
+        cf_date = pmt.transaction_date or (ctx.transaction_date if ctx else None)
+        if cf_date is not None:
+            cf_events.append((cf_date, signed_amt, is_income))
 
     # 5. Iterate day by day from start_date to end_date
     snapshots_list = []
@@ -777,13 +786,14 @@ async def calculate_all_accounts_snapshots(
     # 5. Fetch all cashflow payments in a lightweight projection
     cf_stmt = (
         select(
-            CashflowTransaction.transaction_date,
+            func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date),
             CashflowTransaction.transaction_kind,
             CashflowPayment.account_id,
             CashflowPayment.amount
         )
-        .join(CashflowPayment, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
-        .order_by(asc(CashflowTransaction.transaction_date))
+        .select_from(CashflowPayment)
+        .outerjoin(CashflowTransaction, CashflowTransaction.cashflow_id == CashflowPayment.cashflow_id)
+        .order_by(asc(func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date)))
     )
     cf_records = (await db.execute(cf_stmt)).all()
     cf_events_by_account: Dict[int, List[Tuple[datetime.date, float, bool]]] = {}

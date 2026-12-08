@@ -447,6 +447,8 @@ def validate_backup_payload(data: dict) -> None:
 
     for cp in data.get("cashflow_payments", []):
         _parse_float(cp.get("amount"), "cashflow_payment.amount")
+        if cp.get("transaction_date"):
+            _parse_iso_date(cp.get("transaction_date"), "cashflow_payment.transaction_date")
 
     for ci in data.get("cashflow_items", []):
         _parse_float(ci.get("amount"), "cashflow_item.amount")
@@ -506,7 +508,7 @@ def validate_backup_payload(data: dict) -> None:
     for cp in data.get("cashflow_payments", []):
         cp_id = cp.get("payment_id", "?")
         cf_id = cp.get("cashflow_id")
-        if cf_id not in cashflow_ids:
+        if cf_id is not None and cf_id not in cashflow_ids:
             raise ValueError(f"Invalid foreign key: CashflowPayment {cp_id} refers to missing cashflow_id {cf_id}")
         acc_id = cp.get("account_id")
         if acc_id not in account_ids:
@@ -753,12 +755,19 @@ async def restore_from_json_data(data: dict, db: AsyncSession) -> Dict[str, Any]
 
             # 10. Insert Cashflow Payments and Items
             for cp in data.get("cashflow_payments", []):
-                mapped_cf_id = cashflow_map.get(cp["cashflow_id"])
+                old_cf_id = cp.get("cashflow_id")
+                mapped_cf_id = cashflow_map.get(old_cf_id) if old_cf_id is not None else None
                 mapped_acc_id = account_map.get(cp["account_id"])
-                if mapped_cf_id and mapped_acc_id:
+                parent_data = next((ct for ct in data.get("cashflow_transactions", []) if ct.get("cashflow_id") == old_cf_id), {})
+                if mapped_acc_id and (old_cf_id is None or mapped_cf_id):
+                    payment_date = _parse_optional_iso_date(cp.get("transaction_date"), "cashflow_payment.transaction_date")
+                    if payment_date is None and old_cf_id is not None:
+                        payment_date = _parse_iso_date(parent_data.get("transaction_date"), "cashflow_transaction.transaction_date")
                     db.add(CashflowPayment(
                         cashflow_id=mapped_cf_id,
                         account_id=mapped_acc_id,
+                        transaction_date=payment_date,
+                        description=cp.get("description") or parent_data.get("title"),
                         amount=float(cp["amount"])
                     ))
 

@@ -45,7 +45,9 @@ def _build_statement(tx: CashflowTransaction, lineage_map: dict) -> MCPCashflowS
             account_id=p.account_id,
             account_name=p.account.account_name if p.account else f"Account #{p.account_id}",
             amount=p.amount,
-            currency=p.account.currency if p.account and p.account.currency else "EUR"
+            currency=p.account.currency if p.account and p.account.currency else "EUR",
+            date=p.transaction_date or tx.transaction_date,
+            description=p.description or tx.title
         ))
 
     items = []
@@ -356,7 +358,9 @@ async def mutate_mcp_cashflow(
                     user_id=current_user.user_id,
                     cashflow_id=tx.cashflow_id,
                     account_id=acc_id,
-                    amount=amt
+                    amount=amt,
+                    transaction_date=tx.transaction_date,
+                    description=tx.title
                 ))
 
             for c_id, amt, desc_txt, lbl in resolved_items:
@@ -388,17 +392,26 @@ async def mutate_mcp_cashflow(
         elif action == "update":
             existing_tx.total_amount = abs_total
             existing_tx.transaction_kind = kind
+            old_payments = list(existing_tx.payments)
             existing_tx.payments.clear()
             existing_tx.items.clear()
-            await db.flush()
 
-            for acc_id, amt in resolved_payments:
-                db.add(CashflowPayment(
-                    user_id=current_user.user_id,
-                    cashflow_id=existing_tx.cashflow_id,
-                    account_id=acc_id,
-                    amount=amt
-                ))
+            for index, (acc_id, amt) in enumerate(resolved_payments):
+                if index < len(old_payments):
+                    payment = old_payments[index]
+                    payment.cashflow_id = existing_tx.cashflow_id
+                    payment.account_id = acc_id
+                    payment.account = acc_by_id[acc_id]
+                    payment.amount = amt
+                else:
+                    db.add(CashflowPayment(
+                        user_id=current_user.user_id,
+                        cashflow_id=existing_tx.cashflow_id,
+                        account_id=acc_id,
+                        amount=amt,
+                        transaction_date=existing_tx.transaction_date,
+                        description=existing_tx.title
+                    ))
 
             for c_id, amt, desc_txt, lbl in resolved_items:
                 db.add(CashflowItem(

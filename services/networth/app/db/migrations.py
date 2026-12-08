@@ -35,6 +35,7 @@ _VERSIONS = (
     ("v013_relax_password_hash_nullability", "Relax password_hash nullability on users table for Auth0 users"),
     ("v014_app_settings_composite_primary_key", "Migrate app_settings primary key to composite (user_id, key)"),
     ("v015_mcp_usage_history", "Create metadata-only MCP usage history"),
+    ("v016_bank_transactions", "Promote cashflow payments to dated, describable bank transactions"),
 )
 
 
@@ -128,6 +129,35 @@ async def _migrate_legacy_cashflow_signs(session: AsyncSession) -> None:
                 .where(CashflowPayment.payment_id == payment_id)
                 .values(amount=-abs(amount))
             )
+    await session.commit()
+
+
+async def _migrate_bank_transactions(session: AsyncSession) -> None:
+    """Backfill bank-ledger metadata from its former cashflow parent."""
+    await session.execute(text(
+        "UPDATE cashflow_payments p SET "
+        "transaction_date = (SELECT t.transaction_date FROM cashflow_transactions t WHERE t.cashflow_id = p.cashflow_id), "
+        "description = (SELECT t.title FROM cashflow_transactions t WHERE t.cashflow_id = p.cashflow_id) "
+        "WHERE p.cashflow_id IS NOT NULL AND (p.transaction_date IS NULL OR p.description IS NULL)"
+    ))
+    connection = await session.connection()
+    def make_cashflow_optional(sync_connection):
+        dialect = sync_connection.dialect.name
+        inspector = inspect(sync_connection)
+        constraints = inspector.get_foreign_keys("cashflow_payments")
+        for fk in constraints:
+            if fk.get("constrained_columns") == ["cashflow_id"] and fk.get("name"):
+                try:
+                    sync_connection.exec_driver_sql(f'ALTER TABLE cashflow_payments DROP CONSTRAINT "{fk["name"]}"')
+                except Exception:
+                    pass
+        if dialect == "oracle":
+            sync_connection.exec_driver_sql("ALTER TABLE cashflow_payments MODIFY (cashflow_id NULL)")
+            sync_connection.exec_driver_sql("ALTER TABLE cashflow_payments ADD CONSTRAINT fk_cashflow_payments_cashflow_id FOREIGN KEY (cashflow_id) REFERENCES cashflow_transactions (cashflow_id) ON DELETE SET NULL")
+        elif dialect == "postgresql":
+            sync_connection.exec_driver_sql("ALTER TABLE cashflow_payments ALTER COLUMN cashflow_id DROP NOT NULL")
+            sync_connection.exec_driver_sql("ALTER TABLE cashflow_payments ADD CONSTRAINT fk_cashflow_payments_cashflow_id FOREIGN KEY (cashflow_id) REFERENCES cashflow_transactions (cashflow_id) ON DELETE SET NULL")
+    await connection.run_sync(make_cashflow_optional)
     await session.commit()
 
 
@@ -309,6 +339,8 @@ async def run_db_migrations(session: AsyncSession) -> None:
                 await _migrate_relax_password_hash_nullability(session)
             elif version == "v014_app_settings_composite_primary_key":
                 await _migrate_app_settings_composite_pk(session)
+            elif version == "v016_bank_transactions":
+                await _migrate_bank_transactions(session)
             await mark_migration_applied(session, version, description)
             applied.add(version)
         except Exception as e:

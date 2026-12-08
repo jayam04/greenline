@@ -244,7 +244,9 @@ async def list_cashflow_transactions(
                 account_id=p.account_id,
                 account_name=p.account.account_name if p.account else f"Account #{p.account_id}",
                 account_currency=p.account.currency if p.account and p.account.currency else "EUR",
-                amount=p.amount
+                amount=p.amount,
+                date=p.transaction_date or tx.transaction_date,
+                description=p.description or tx.title
             )
             for p in tx.payments
         ]
@@ -385,7 +387,9 @@ async def get_cashflow_transaction(
             account_id=p.account_id,
             account_name=p.account.account_name if p.account else f"Account #{p.account_id}",
             account_currency=p.account.currency if p.account and p.account.currency else "EUR",
-            amount=p.amount
+            amount=p.amount,
+            date=p.transaction_date or tx.transaction_date,
+            description=p.description or tx.title
         )
         for p in tx.payments
     ]
@@ -547,7 +551,9 @@ async def create_cashflow_transaction(
             user_id=u_id,
             cashflow_id=tx.cashflow_id,
             account_id=p.account_id,
-            amount=p.amount
+            amount=p.amount,
+            transaction_date=p.date or tx.transaction_date,
+            description=p.description or tx.title
         )
         db.add(pmt)
 
@@ -566,7 +572,8 @@ async def create_cashflow_transaction(
     await db.commit()
     await cache_service.invalidate_user_snapshot_cache(u_id)
     await cache_service.invalidate_user_cashflow_cache(u_id)
-    await request_history_recalculation(u_id, tx.transaction_date, "cashflow_created")
+    activity_date = min([tx.transaction_date] + [p.date or tx.transaction_date for p in tx_in.payments])
+    await request_history_recalculation(u_id, activity_date, "cashflow_created")
     return await get_cashflow_transaction(tx.cashflow_id, db=db, current_user=current_user)
 
 @router.put("/{cashflow_id}", response_model=CashflowTransactionResponse)
@@ -586,6 +593,7 @@ async def update_cashflow_transaction(
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction not found")
     previous_date = tx.transaction_date
+    activity_dates = [previous_date, tx.transaction_date]
 
     update_data = tx_in.model_dump(exclude_unset=True)
 
@@ -696,19 +704,31 @@ async def update_cashflow_transaction(
         tx.currency = primary_currency
         tx.transaction_kind = resolved_kind
 
-        # Delete old payments
-        del_p_stmt = select(CashflowPayment).where(CashflowPayment.cashflow_id == cashflow_id)
+        # Preserve bank-ledger IDs and independently edited metadata where possible.
+        del_p_stmt = select(CashflowPayment).where(CashflowPayment.cashflow_id == cashflow_id).order_by(CashflowPayment.payment_id)
         p_res = await db.execute(del_p_stmt)
-        for old_p in p_res.scalars().all():
-            await db.delete(old_p)
-        # Insert new payments
-        for p in tx_in.payments:
-            db.add(CashflowPayment(
-                user_id=u_id,
-                cashflow_id=tx.cashflow_id,
-                account_id=p.account_id,
-                amount=p.amount
-            ))
+        old_payments = p_res.scalars().all()
+        activity_dates.extend([
+            p.transaction_date for p in old_payments if p.transaction_date is not None
+        ] + [p.date for p in tx_in.payments if p.date is not None])
+        for index, p in enumerate(tx_in.payments):
+            if index < len(old_payments):
+                old_p = old_payments[index]
+                old_p.account_id, old_p.amount, old_p.cashflow_id = p.account_id, p.amount, tx.cashflow_id
+                old_p.account = accounts[p.account_id]
+                old_p.account = accounts[p.account_id]
+                if p.date is not None:
+                    old_p.transaction_date = p.date
+                if p.description is not None:
+                    old_p.description = p.description
+            else:
+                db.add(CashflowPayment(
+                    user_id=u_id, cashflow_id=tx.cashflow_id, account_id=p.account_id,
+                    amount=p.amount, transaction_date=p.date or tx.transaction_date,
+                    description=p.description or tx.title
+                ))
+        for old_p in old_payments[len(tx_in.payments):]:
+            old_p.cashflow_id = None
 
         # Delete old items
         del_i_stmt = select(CashflowItem).where(CashflowItem.cashflow_id == cashflow_id)
@@ -729,17 +749,18 @@ async def update_cashflow_transaction(
     await db.commit()
     await cache_service.invalidate_user_snapshot_cache(u_id)
     await cache_service.invalidate_user_cashflow_cache(u_id)
-    await request_history_recalculation(u_id, min(previous_date, tx.transaction_date), "cashflow_updated")
+    await request_history_recalculation(u_id, min(activity_dates), "cashflow_updated")
     return await get_cashflow_transaction(tx.cashflow_id, db=db, current_user=current_user)
 
 @router.delete("/{cashflow_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_cashflow_transaction(
     cashflow_id: int,
+    bank_transactions: str = Query("keep", pattern="^(keep|delete)$", description="Keep and unlink bank transactions by default, or delete them"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     u_id = get_user_id(current_user)
-    stmt = select(CashflowTransaction).where(
+    stmt = select(CashflowTransaction).options(selectinload(CashflowTransaction.payments)).where(
         CashflowTransaction.cashflow_id == cashflow_id,
         CashflowTransaction.user_id == u_id
     )
@@ -748,7 +769,12 @@ async def delete_cashflow_transaction(
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction not found")
 
-    tx_date = tx.transaction_date
+    tx_date = min([tx.transaction_date] + [
+        p.transaction_date or tx.transaction_date for p in tx.payments
+    ])
+    if bank_transactions == "delete":
+        for payment in list(tx.payments):
+            await db.delete(payment)
     await db.delete(tx)
     await db.commit()
     await cache_service.invalidate_user_snapshot_cache(u_id)

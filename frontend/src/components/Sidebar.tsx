@@ -59,6 +59,7 @@ const groups: NavGroup[] = [
     items: [
       { href: "/cashflow", label: "Income & spend", icon: ArrowLeftRight },
       { href: "/cashflow/transactions", label: "Transactions", icon: List },
+      { href: "/cashflow/bank-transactions", label: "Bank transactions", icon: Landmark },
       { href: "/categories", label: "Categories", icon: Tags },
     ],
   },

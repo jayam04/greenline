@@ -187,9 +187,11 @@ export default function CashflowTransactionsPage() {
   }, []);
 
   const handleDeleteCashflow = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this transaction?")) return;
+    const choice = window.prompt("Delete cashflow and linked bank records? Type KEEP to keep and unlink the bank records, or DELETE to remove them too.", "KEEP");
+    if (!choice || !["KEEP", "DELETE"].includes(choice.trim().toUpperCase())) return;
+    const bankAction = choice.trim().toLowerCase();
     try {
-      await apiFetch(`/cashflow/${id}`, { method: "DELETE" });
+      await apiFetch(`/cashflow/${id}?bank_transactions=${bankAction}`, { method: "DELETE" });
       fetchChunk(1, true, selectedAccountIdRef.current);
     } catch (err: any) {
       alert(err.message || "Failed to delete transaction");

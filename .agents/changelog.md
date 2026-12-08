@@ -32,6 +32,60 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 18:22:16 UTC] feat(cashflow): add independent bank transaction ledger
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T18:22:16Z",
+  "type": "feat",
+  "scope": "cashflow",
+  "summary": "add independent bank transaction ledger",
+  "affected_files": [
+    "frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx",
+    "frontend/src/app/(cashflow)/cashflow/transactions/page.tsx",
+    "frontend/src/components/Sidebar.tsx",
+    "services/networth/app/api/routers/bank_transactions.py",
+    "services/networth/app/api/routers/backup.py",
+    "services/networth/app/api/routers/cashflow.py",
+    "services/networth/app/api/routers/discrepancies.py",
+    "services/networth/app/api/routers/mcp_router.py",
+    "services/networth/app/db/migrations.py",
+    "services/networth/app/db/models.py",
+    "services/networth/app/main.py",
+    "services/networth/app/mcp/http_server.py",
+    "services/networth/app/mcp/server.py",
+    "services/networth/app/schemas/mcp_schemas.py",
+    "services/networth/app/schemas/schemas.py",
+    "services/networth/app/services/backup_service.py",
+    "services/networth/app/services/snapshot_engine.py",
+    "services/networth/tests/test_bank_transactions.py",
+    "services/networth/tests/test_mcp_server.py",
+    "services/networth/tests/test_migrations.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Promote existing cashflow payments into bank transaction records with independent dates and descriptions, optional cashflow links, standalone account balance effects, MCP CRUD, user-facing management, backup preservation, and an upgrade migration that retains existing payment IDs.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "npx tsc --noEmit; npm run lint; PYENV_VERSION=3.12.13 python -m compileall -q services/networth/app services/networth/tests/test_bank_transactions.py services/networth/tests/test_mcp_server.py services/networth/tests/test_migrations.py; git diff --check; changelog JSON parser; PYENV_VERSION=3.12.13 python -m pytest services/networth/tests/test_bank_transactions.py -q",
+    "result": "PARTIAL: TypeScript, lint, Python compilation, and diff checks passed; pytest could not run because pytest is not installed and services/networth/.venv is absent."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(cashflow)`
+- **Summary**: Added first-class bank transaction CRUD with independent transaction dates and descriptions.
+- **Rationale**: Bank activity must retain its own booking date and description while remaining optionally connected to categorized cashflow records.
+- **Key Changes**:
+  - `services/networth/app/db/models.py`: Added bank transaction date and description, and made the cashflow relationship optional.
+  - `services/networth/app/api/routers/bank_transactions.py`: Added authenticated list, create, update, and delete endpoints.
+  - `services/networth/app/services/snapshot_engine.py`: Counted linked and unlinked account movements by bank transaction date in snapshots.
+  - `services/networth/app/mcp/http_server.py` and `services/networth/app/mcp/server.py`: Added MCP read and mutation tools; surfaced cashflow validation details to MCP clients.
+  - `frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx`: Added All and Unlinked views with create, edit, delete, and link controls.
+  - `services/networth/app/db/migrations.py` and backup files: Added legacy field backfill and preservation of independent fields in backup export and restore.
+- **Verification**:
+  - Command: `npx tsc --noEmit`; `npm run lint`; Python `compileall`; `git diff --check`; changelog JSON parser; targeted pytest.
+  - Output: TypeScript, Python compilation, diff checks, and all 104 changelog JSON entries passed. ESLint passed with 11 warnings. Pytest was unavailable because the configured environment lacks pytest.
+
 ### [2026-12-08 12:42:43 UTC] fix(history): declare matching RabbitMQ queue arguments
 
 <!-- changelog-entry-json

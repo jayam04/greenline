@@ -45,6 +45,10 @@ class MCPCashflowPaymentResponse(BaseModel):
     account_name: str
     amount: float
     currency: str = "EUR"
+    date: Optional[datetime.date] = None
+    description: Optional[str] = None
+    date: Optional[datetime.date] = None
+    description: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
 class MCPCashflowItemResponse(BaseModel):

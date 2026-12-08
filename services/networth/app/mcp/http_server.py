@@ -21,7 +21,8 @@ mcp = MCPServer(
     name="Greenline Finance",
     title="Greenline Finance",
     instructions=(
-        "Use read_categories before creating or changing cashflows. Use read_stocks before stock trades "
+        "Use read_categories before creating or changing cashflows. Use read_bank_transactions to inspect the account ledger "
+        "and mutate_bank_transactions for independent bank transaction CRUD. Use read_stocks before stock trades "
         "to find valid account and asset IDs. All data is scoped to the authenticated Greenline user."
     ),
     auth=AuthSettings(
@@ -116,7 +117,110 @@ async def mutate_cashflows(operations: list[dict[str, Any]]) -> dict[str, Any]:
     db, user = await _user_and_session("mcp:write")
     async with db:
         payload = MCPCashflowMutateRequest(operations=operations)
-        return _dump(await mutate_mcp_cashflow(payload=payload, db=db, current_user=user))
+        try:
+            return _dump(await mutate_mcp_cashflow(payload=payload, db=db, current_user=user))
+        except Exception as exc:
+            from fastapi import HTTPException
+            if isinstance(exc, HTTPException):
+                raise ToolError(str(exc.detail)) from exc
+            raise
+
+
+@mcp.tool(annotations=ToolAnnotations(title="Read bank transactions", readOnlyHint=True, openWorldHint=False))
+async def read_bank_transactions(unlinked_only: bool = False, limit: int = 100) -> dict[str, Any]:
+    """List account movements, optionally showing only records not linked to cashflow."""
+    from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
+    from app.db.models import CashflowPayment
+
+    db, user = await _user_and_session("mcp:read")
+    async with db:
+        stmt = select(CashflowPayment).options(
+            selectinload(CashflowPayment.account), selectinload(CashflowPayment.cashflow_transaction)
+        ).where(CashflowPayment.user_id == user.user_id)
+        if unlinked_only:
+            stmt = stmt.where(CashflowPayment.cashflow_id.is_(None))
+        rows = (await db.execute(stmt.order_by(CashflowPayment.transaction_date.desc(), CashflowPayment.payment_id.desc()).limit(max(1, min(int(limit), 500))))).scalars().all()
+        return {"transactions": [{
+            "payment_id": row.payment_id, "cashflow_id": row.cashflow_id,
+            "account_id": row.account_id, "account_name": row.account.account_name if row.account else None,
+            "date": str(row.transaction_date or (row.cashflow_transaction.transaction_date if row.cashflow_transaction else "")),
+            "description": row.description or (row.cashflow_transaction.title if row.cashflow_transaction else ""),
+            "amount": row.amount,
+        } for row in rows]}
+
+
+@mcp.tool(annotations=ToolAnnotations(title="Create, update, or delete bank transactions", destructiveHint=True, openWorldHint=False))
+async def mutate_bank_transactions(operations: list[dict[str, Any]]) -> dict[str, Any]:
+    """Create, update, or delete bank transactions and link or unlink cashflows."""
+    import datetime
+    from sqlalchemy import select
+    from app.db.models import Account, CashflowPayment, CashflowTransaction
+
+    db, user = await _user_and_session("mcp:write")
+    async with db:
+        results = []
+        recalculation_dates = []
+        for operation in operations:
+            action = (operation.get("action") or "create").lower()
+            if action not in {"create", "update", "delete"}:
+                raise ToolError("action must be create, update, or delete")
+            payment_id = operation.get("payment_id")
+            row = None
+            if action != "create":
+                row = await db.scalar(select(CashflowPayment).where(
+                    CashflowPayment.payment_id == payment_id, CashflowPayment.user_id == user.user_id
+                ))
+                if row is None:
+                    raise ToolError(f"Bank transaction {payment_id} not found")
+            if action == "delete":
+                await db.delete(row)
+                if row.transaction_date:
+                    recalculation_dates.append(row.transaction_date)
+                results.append({"payment_id": payment_id, "action": "deleted"})
+                continue
+            values = operation
+            account_id = values.get("account_id", row.account_id if row else None)
+            account = await db.scalar(select(Account).where(Account.account_id == account_id, Account.user_id == user.user_id))
+            if not account:
+                raise ToolError(f"Account {account_id} not found")
+            cashflow_id = values.get("cashflow_id", row.cashflow_id if row else None)
+            if cashflow_id is not None:
+                parent = await db.scalar(select(CashflowTransaction).where(CashflowTransaction.cashflow_id == cashflow_id, CashflowTransaction.user_id == user.user_id))
+                if not parent:
+                    raise ToolError(f"Cashflow transaction {cashflow_id} not found")
+            raw_date = values.get("date", row.transaction_date if row else None)
+            date = datetime.date.fromisoformat(raw_date) if isinstance(raw_date, str) else raw_date
+            if date is None:
+                raise ToolError("date is required when creating a bank transaction")
+            description = values.get("description", row.description if row else None)
+            if not isinstance(description, str) or not description.strip():
+                raise ToolError("description is required")
+            if row is None:
+                if "amount" not in values:
+                    raise ToolError("amount is required when creating a bank transaction")
+                row = CashflowPayment(user_id=user.user_id, account_id=account_id, cashflow_id=cashflow_id,
+                    transaction_date=date, description=description.strip(), amount=round(float(values["amount"]), 2))
+                db.add(row)
+                await db.flush()
+            else:
+                if row.transaction_date:
+                    recalculation_dates.append(row.transaction_date)
+                row.account_id, row.cashflow_id = account_id, cashflow_id
+                row.transaction_date, row.description = date, description.strip()
+                if "amount" in values:
+                    row.amount = round(float(values["amount"]), 2)
+            results.append({"payment_id": row.payment_id, "cashflow_id": row.cashflow_id, "account_id": row.account_id,
+                "date": str(row.transaction_date), "description": row.description, "amount": row.amount})
+            recalculation_dates.append(row.transaction_date)
+        await db.commit()
+        from app.services import cache_service
+        await cache_service.invalidate_user_snapshot_cache(user.user_id)
+        await cache_service.invalidate_user_cashflow_cache(user.user_id)
+        if recalculation_dates:
+            from app.services.networth_history_client import request_history_recalculation
+            await request_history_recalculation(user.user_id, min(recalculation_dates), "bank_transactions_mutated")
+        return {"results": results, "status": "success"}
 
 
 @mcp.tool(

@@ -152,7 +152,9 @@ async def read_cashflows(
                     {
                         "account_id": p.account_id,
                         "account_name": p.account.account_name if p.account else f"Account #{p.account_id}",
-                        "amount": p.amount
+                        "amount": p.amount,
+                        "date": str(p.transaction_date or tx.transaction_date),
+                        "description": p.description or tx.title
                     }
                     for p in tx.payments
                 ],
@@ -257,12 +259,90 @@ async def mutate_cashflow(
             await session.flush()
 
             for aid, amt in resolved_pmts:
-                session.add(CashflowPayment(cashflow_id=tx.cashflow_id, account_id=aid, amount=amt))
+                session.add(CashflowPayment(cashflow_id=tx.cashflow_id, account_id=aid, amount=amt,
+                    transaction_date=tx.transaction_date, description=tx.title))
             for cid, amt, desc, lbl in resolved_itms:
                 session.add(CashflowItem(cashflow_id=tx.cashflow_id, category_id=cid, amount=round(abs(amt), 2), description=desc, label=lbl))
 
             results.append({"cashflow_id": tx.cashflow_id, "merchant": merchant, "amount": sum_i, "kind": kind})
 
+        await session.commit()
+        return {"results": results, "status": "success"}
+
+
+@mcp.tool()
+async def read_bank_transactions(unlinked_only: bool = False, limit: int = 100) -> Dict[str, Any]:
+    """Lists dated bank movements, optionally filtering to those not linked to cashflow."""
+    from sqlalchemy.orm import selectinload
+    from app.db.models import CashflowPayment
+
+    async with AsyncSessionLocal() as session:
+        stmt = select(CashflowPayment).options(
+            selectinload(CashflowPayment.account), selectinload(CashflowPayment.cashflow_transaction)
+        )
+        if unlinked_only:
+            stmt = stmt.where(CashflowPayment.cashflow_id.is_(None))
+        rows = (await session.execute(
+            stmt.order_by(CashflowPayment.transaction_date.desc(), CashflowPayment.payment_id.desc())
+            .limit(max(1, min(int(limit), 500)))
+        )).scalars().all()
+        return {"transactions": [{
+            "payment_id": row.payment_id, "cashflow_id": row.cashflow_id,
+            "account_id": row.account_id, "account_name": row.account.account_name if row.account else None,
+            "date": str(row.transaction_date or (row.cashflow_transaction.transaction_date if row.cashflow_transaction else "")),
+            "description": row.description or (row.cashflow_transaction.title if row.cashflow_transaction else ""),
+            "amount": row.amount,
+        } for row in rows]}
+
+
+@mcp.tool()
+async def mutate_bank_transactions(operations: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Creates, updates, deletes, links, or unlinks bank transaction records."""
+    from app.db.models import CashflowPayment, CashflowTransaction
+
+    async with AsyncSessionLocal() as session:
+        results = []
+        for operation in operations:
+            action = (operation.get("action") or "create").lower()
+            if action not in {"create", "update", "delete"}:
+                raise ValueError("action must be create, update, or delete")
+            payment_id = operation.get("payment_id")
+            row = None
+            if action != "create":
+                row = await session.get(CashflowPayment, payment_id)
+                if row is None:
+                    raise ValueError(f"Bank transaction {payment_id} not found")
+            if action == "delete":
+                await session.delete(row)
+                results.append({"payment_id": payment_id, "action": "deleted"})
+                continue
+            account_id = operation.get("account_id", row.account_id if row else None)
+            account = await session.get(Account, account_id) if account_id is not None else None
+            if account is None:
+                raise ValueError(f"Account {account_id} not found")
+            cashflow_id = operation.get("cashflow_id", row.cashflow_id if row else None)
+            if cashflow_id is not None and await session.get(CashflowTransaction, cashflow_id) is None:
+                raise ValueError(f"Cashflow transaction {cashflow_id} not found")
+            raw_date = operation.get("date", row.transaction_date if row else None)
+            tx_date = datetime.date.fromisoformat(raw_date) if isinstance(raw_date, str) else raw_date
+            description = operation.get("description", row.description if row else None)
+            if tx_date is None or not isinstance(description, str) or not description.strip():
+                raise ValueError("date and description are required")
+            if row is None:
+                if "amount" not in operation:
+                    raise ValueError("amount is required when creating a bank transaction")
+                row = CashflowPayment(account_id=account_id, cashflow_id=cashflow_id,
+                    transaction_date=tx_date, description=description.strip(), amount=round(float(operation["amount"]), 2))
+                session.add(row)
+                await session.flush()
+            else:
+                row.account_id, row.cashflow_id = account_id, cashflow_id
+                row.transaction_date, row.description = tx_date, description.strip()
+                if "amount" in operation:
+                    row.amount = round(float(operation["amount"]), 2)
+            results.append({"payment_id": row.payment_id, "cashflow_id": row.cashflow_id,
+                "account_id": row.account_id, "date": str(row.transaction_date),
+                "description": row.description, "amount": row.amount})
         await session.commit()
         return {"results": results, "status": "success"}
 

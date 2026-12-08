@@ -308,7 +308,7 @@ class CashflowTransaction(Base):
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
-    payments = relationship("CashflowPayment", back_populates="cashflow_transaction", cascade="all, delete-orphan", lazy="selectin", order_by="CashflowPayment.payment_id")
+    payments = relationship("CashflowPayment", back_populates="cashflow_transaction", lazy="selectin", order_by="CashflowPayment.payment_id")
     items = relationship("CashflowItem", back_populates="cashflow_transaction", cascade="all, delete-orphan", lazy="selectin", order_by="CashflowItem.item_id")
 
 
@@ -317,8 +317,10 @@ class CashflowPayment(Base):
 
     payment_id = Column(Integer, Identity(), primary_key=True)
     user_id = Column(Integer, ForeignKey("users.user_id", ondelete="CASCADE"), default=0, server_default="0", nullable=False, index=True)
-    cashflow_id = Column(Integer, ForeignKey("cashflow_transactions.cashflow_id", ondelete="CASCADE"), nullable=False)
+    cashflow_id = Column(Integer, ForeignKey("cashflow_transactions.cashflow_id", ondelete="SET NULL"), nullable=True, index=True)
     account_id = Column(Integer, ForeignKey("accounts.account_id", ondelete="CASCADE"), nullable=False)
+    transaction_date = Column(Date, nullable=True, index=True)
+    description = Column(String, nullable=True)
     amount = Column(Float, nullable=False)
 
     cashflow_transaction = relationship("CashflowTransaction", back_populates="payments")

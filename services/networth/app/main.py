@@ -24,7 +24,7 @@ from app.mcp.http_server import mcp_http_app
 from app.api.routers import (
     auth, accounts, assets, transactions, portfolio,
     prices, benchmarks, backup,
-    categories, cashflow, settings as app_settings_router, discrepancies,
+    categories, cashflow, bank_transactions, settings as app_settings_router, discrepancies,
     mcp_router, community_proxy, networth_history_proxy
 )
 
@@ -129,6 +129,7 @@ app.include_router(prices.router, prefix=settings.API_V1_STR)
 app.include_router(benchmarks.router, prefix=settings.API_V1_STR)
 app.include_router(backup.router, prefix=settings.API_V1_STR)
 app.include_router(categories.router, prefix=settings.API_V1_STR)
+app.include_router(bank_transactions.router, prefix=settings.API_V1_STR)
 app.include_router(cashflow.router, prefix=settings.API_V1_STR)
 app.include_router(app_settings_router.router, prefix=settings.API_V1_STR)
 app.include_router(discrepancies.router, prefix=settings.API_V1_STR)

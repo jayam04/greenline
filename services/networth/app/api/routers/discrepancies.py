@@ -2,7 +2,7 @@ import datetime
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, func
 from sqlalchemy.orm import aliased
 from app.db.database import get_db
 from app.db.models import Transaction, Account, Asset, ExpectedDividend, CashflowTransaction, CashflowPayment, User
@@ -114,7 +114,7 @@ async def list_discrepancies(
         cf_stmt = (
             select(
                 CashflowTransaction.cashflow_id,
-                CashflowTransaction.transaction_date,
+                func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date),
                 CashflowTransaction.title,
                 CashflowTransaction.currency.label("cf_currency"),
                 CashflowPayment.account_id,
@@ -125,8 +125,8 @@ async def list_discrepancies(
                 CashflowTransaction.user_id == u_id,
                 CashflowPayment.account_id.in_(bank_ids),
                 CashflowPayment.amount > 0,
-                CashflowTransaction.transaction_date >= min_date,
-                CashflowTransaction.transaction_date <= max_date
+                func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date) >= min_date,
+                func.coalesce(CashflowPayment.transaction_date, CashflowTransaction.transaction_date) <= max_date
             )
         )
         cf_res = await db.execute(cf_stmt)

@@ -402,6 +402,8 @@ class CashflowPaymentCreate(BaseModel):
     account_id: int
     amount: float
     currency: Optional[str] = None
+    date: Optional[datetime.date] = None
+    description: Optional[str] = None
 
 class CashflowPaymentResponse(BaseModel):
     payment_id: int
@@ -410,6 +412,8 @@ class CashflowPaymentResponse(BaseModel):
     account_name: Optional[str] = None
     account_currency: Optional[str] = "EUR"
     amount: float
+    date: Optional[datetime.date] = None
+    description: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
 # Cashflow Item Schemas

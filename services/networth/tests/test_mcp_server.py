@@ -315,20 +315,22 @@ async def test_mcp_server_decoupled_from_staging():
     assert not hasattr(mcp_server, "stage_transactions"), "stage_transactions should be removed"
     assert not hasattr(mcp_server, "commit_batch"), "commit_batch should be removed"
 
-    # Assert remaining 7 tools exist on module
+    # Assert the direct MCP tool set includes bank transaction CRUD.
     expected_tools = [
         "get_ledger_context",
         "search_existing_transactions",
         "read_categories",
         "read_cashflows",
         "mutate_cashflow",
+        "read_bank_transactions",
+        "mutate_bank_transactions",
         "read_stock_transactions",
         "mutate_stock_transactions",
     ]
     for tool_name in expected_tools:
         assert hasattr(mcp_server, tool_name), f"Expected tool {tool_name} to exist on mcp_server"
 
-    # Assert FastMCP tool manager has exactly the 7 expected direct tools
+    # Assert FastMCP tool manager has exactly the expected direct tools
     assert hasattr(mcp_server.mcp, "_tool_manager")
     registered_tools = list(mcp_server.mcp._tool_manager._tools.keys())
     assert set(registered_tools) == set(expected_tools)

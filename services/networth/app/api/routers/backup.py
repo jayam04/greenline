@@ -262,6 +262,8 @@ async def export_all_portfolio_data(
                 "payment_id": cp.payment_id,
                 "cashflow_id": cp.cashflow_id,
                 "account_id": cp.account_id,
+                "transaction_date": cp.transaction_date.isoformat() if cp.transaction_date else None,
+                "description": cp.description,
                 "amount": cp.amount
             } for cp in c_pmts
         ],

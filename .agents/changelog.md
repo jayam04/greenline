@@ -32,6 +32,34 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 12:42:43 UTC] fix(history): declare matching RabbitMQ queue arguments
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T12:42:43Z",
+  "type": "fix",
+  "scope": "history",
+  "summary": "declare matching RabbitMQ queue arguments",
+  "affected_files": ["services/networth/app/services/networth_history_client.py", "services/networth_history/tests/test_deployment_contract.py", ".agents/changelog.md"],
+  "rationale": "RabbitMQ rejects redeclaring an existing queue when the publisher omits dead-letter and quorum arguments declared by the consumer.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "PYTHONPATH=services/networth:services/networth_history backend/.venv/bin/pytest services/networth_history/tests/test_deployment_contract.py -q --confcutdir=services/networth_history/tests; backend/.venv/bin/ruff check affected files; python3 -m py_compile affected files; git diff --check",
+    "result": "PASSED: 5 deployment contract tests, Ruff, Python compilation, and diff checks passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(history)`
+- **Summary**: Declare matching RabbitMQ queue arguments.
+- **Rationale**: RabbitMQ requires every declaration of an existing queue to use equivalent arguments.
+- **Key Changes**:
+  - `services/networth/app/services/networth_history_client.py`: Declare the dead-letter queue and the durable quorum recalculation queue with the same delivery limit and dead-letter arguments as the consumer.
+  - `services/networth_history/tests/test_deployment_contract.py`: Assert that producer queue declarations include dead-letter and bounded-redelivery settings.
+- **Verification**:
+  - Command: `PYTHONPATH=services/networth:services/networth_history backend/.venv/bin/pytest services/networth_history/tests/test_deployment_contract.py -q --confcutdir=services/networth_history/tests`
+  - Output: 5 passed; Ruff, compilation, and diff checks passed.
+
 ### [2026-12-08 12:37:03 UTC] fix(history): load RabbitMQ settings from shared config
 
 <!-- changelog-entry-json

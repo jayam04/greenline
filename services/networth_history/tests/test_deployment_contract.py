@@ -45,6 +45,8 @@ def test_rabbitmq_is_configured_for_durable_history_recalculation_delivery():
     assert "rabbitmq_data:/var/lib/rabbitmq" in compose
     assert compose.count("RABBITMQ_URL:") >= 2
     assert "DeliveryMode.PERSISTENT" in publisher
+    assert '"x-dead-letter-exchange": ""' in publisher
+    assert 'MAX_DELIVERIES = 5' in publisher
     assert '"x-delivery-limit": MAX_DELIVERIES' in consumer
     assert '"x-dead-letter-routing-key": DEAD_LETTER_QUEUE' in consumer
     assert "await message.ack()" in consumer

@@ -32,6 +32,40 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 18:59:45 UTC] fix(mcp): expose typed transaction mutation inputs
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T18:59:45Z",
+  "type": "fix",
+  "scope": "mcp",
+  "summary": "expose typed transaction mutation inputs",
+  "affected_files": [
+    "services/networth/app/mcp/http_server.py",
+    "services/networth/app/schemas/mcp_schemas.py",
+    "services/networth/tests/test_mcp_tool_schemas.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Generic dictionary arguments hid transaction fields from ChatGPT's MCP tool schema, while the bank transaction handler did not resolve account names despite documenting them. Publish typed input schemas and resolve account names within the authenticated user's accounts.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "PYTHONPATH=services/networth backend/.venv/bin/pytest --noconftest services/networth/tests/test_mcp_tool_schemas.py -q; python3 -m compileall -q services/networth/app/mcp/http_server.py services/networth/app/schemas/mcp_schemas.py; git diff --check; changelog JSON parser",
+    "result": "PASSED: 2 focused MCP schema tests, Python compile check, diff check, and changelog JSON parsing passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(mcp)`
+- **Summary**: Made cashflow and bank transaction mutation inputs explicit to MCP clients.
+- **Rationale**: ChatGPT could not reliably construct bank movements because the tools advertised opaque object inputs; standalone creation also needs a usable account selector.
+- **Key Changes**:
+  - `services/networth/app/mcp/http_server.py`: Published typed mutation arguments, added clear tool instructions about balanced cashflow payments/items and standalone bank movements, and resolved account names for create/update operations.
+  - `services/networth/app/schemas/mcp_schemas.py`: Added structured bank transaction fields and signed amount guidance; documented the matching payments/items contract.
+  - `services/networth/tests/test_mcp_tool_schemas.py`: Added schema assertions for cashflow and standalone bank transaction tools.
+- **Verification**:
+  - Command: Focused MCP schema pytest, Python compile check, `git diff --check`, and changelog JSON parsing.
+  - Output: All checks passed.
+
 ### [2026-12-08 18:51:52 UTC] feat(ui): filter bank transactions by account
 
 <!-- changelog-entry-json

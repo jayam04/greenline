@@ -1,5 +1,5 @@
 import datetime
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Literal
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 
 class MCPCashflowPaymentInput(BaseModel):
@@ -21,8 +21,34 @@ class MCPCashflowOperation(BaseModel):
     merchant: Optional[str] = Field(None, description="Counterparty or merchant name only (e.g. 'Tesco', 'Employer Ltd'). Generic titles like 'Expense' are rejected")
     currency: str = Field("EUR", description="Currency code")
     notes: Optional[str] = Field(None, description="Optional transaction notes")
-    payments: Optional[List[MCPCashflowPaymentInput]] = Field(None, description="List of payment methods and amounts")
-    items: Optional[List[MCPCashflowItemInput]] = Field(None, description="List of category items and amounts")
+    payments: Optional[List[MCPCashflowPaymentInput]] = Field(
+        None,
+        description="Required for categorized create or full update: include every bank or wallet account movement. Signed payment amounts must sum exactly to the signed items amounts. Include a payment even for a single-account transaction.",
+    )
+    items: Optional[List[MCPCashflowItemInput]] = Field(
+        None,
+        description="Required with payments for categorized create or full update. Signed item amounts must sum exactly to signed payment amounts.",
+    )
+
+
+class MCPBankTransactionOperation(BaseModel):
+    action: Literal["create", "update", "delete"] = Field(
+        "create", description="Create a standalone bank movement, update one, or delete one."
+    )
+    payment_id: Optional[int] = Field(None, description="Existing bank transaction ID, required for update or delete.")
+    account_id: Optional[int] = Field(None, description="Account ID from read_categories; provide this or account_name.")
+    account_name: Optional[str] = Field(None, description="Exact account name from read_categories; provide this or account_id.")
+    date: Optional[datetime.date] = Field(None, description="Bank transaction date in YYYY-MM-DD format; required on create.")
+    description: Optional[str] = Field(None, description="Bank statement description; required on create.")
+    amount: Optional[float] = Field(
+        None,
+        allow_inf_nan=False,
+        description="Signed account movement; negative is money out and positive is money in. Required on create.",
+    )
+    cashflow_id: Optional[int] = Field(
+        None,
+        description="Optional categorized cashflow ID to link. Omit or set null to create an independent standalone bank transaction.",
+    )
 
 class MCPCashflowMutateRequest(BaseModel):
     operations: List[MCPCashflowOperation] = Field(
@@ -45,8 +71,6 @@ class MCPCashflowPaymentResponse(BaseModel):
     account_name: str
     amount: float
     currency: str = "EUR"
-    date: Optional[datetime.date] = None
-    description: Optional[str] = None
     date: Optional[datetime.date] = None
     description: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)

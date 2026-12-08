@@ -10,6 +10,7 @@ from mcp_types import ToolAnnotations
 
 from app.config import settings
 from app.db.database import AsyncSessionLocal
+from app.schemas.mcp_schemas import MCPBankTransactionOperation, MCPCashflowOperation
 from app.services.auth_service import get_or_sync_auth0_user
 from app.services.mcp_auth import Auth0MCPTokenVerifier, MCPUsageAuditMiddleware
 
@@ -21,9 +22,11 @@ mcp = MCPServer(
     name="Greenline Finance",
     title="Greenline Finance",
     instructions=(
-        "Use read_categories before creating or changing cashflows. Use read_bank_transactions to inspect the account ledger "
-        "and mutate_bank_transactions for independent bank transaction CRUD. Use read_stocks before stock trades "
-        "to find valid account and asset IDs. All data is scoped to the authenticated Greenline user."
+        "Use read_categories before creating or changing cashflows or bank transactions. For categorized cashflows, "
+        "mutate_cashflows requires BOTH payments and items with matching signed totals; every expense or income needs "
+        "its account movement in payments. For a bank-ledger transaction without a category allocation, use "
+        "mutate_bank_transactions and omit cashflow_id to keep it standalone. Use read_bank_transactions to inspect "
+        "the account ledger and read_stocks before stock trades. All data is scoped to the authenticated Greenline user."
     ),
     auth=AuthSettings(
         issuer_url=AUTH0_ISSUER,
@@ -109,8 +112,17 @@ async def read_cashflows(
 @mcp.tool(
     annotations=ToolAnnotations(title="Create, update, or delete cashflows", destructiveHint=True, openWorldHint=False)
 )
-async def mutate_cashflows(operations: list[dict[str, Any]]) -> dict[str, Any]:
-    """Create, update, or delete cashflows. Amounts must balance between payments and items."""
+async def mutate_cashflows(operations: list[MCPCashflowOperation]) -> dict[str, Any]:
+    """Create, update, or delete categorized cashflows.
+
+    Every categorized create or full update must include both payments and items.
+    Payments describe each affected bank or wallet account, including single-account
+    expenses. Their signed amounts must sum to the signed category item amounts:
+    expenses are negative and income is positive. For example, an €8.95 expense
+    paid from Splitwise needs a Splitwise payment of -8.95 and category item(s)
+    totaling -8.95. Use mutate_bank_transactions for an uncategorized standalone
+    account movement instead.
+    """
     from app.api.routers.mcp_router import mutate_mcp_cashflow
     from app.schemas.mcp_schemas import MCPCashflowMutateRequest
 
@@ -151,17 +163,23 @@ async def read_bank_transactions(unlinked_only: bool = False, limit: int = 100) 
 
 
 @mcp.tool(annotations=ToolAnnotations(title="Create, update, or delete bank transactions", destructiveHint=True, openWorldHint=False))
-async def mutate_bank_transactions(operations: list[dict[str, Any]]) -> dict[str, Any]:
-    """Create, update, or delete bank transactions and link or unlink cashflows."""
+async def mutate_bank_transactions(operations: list[MCPBankTransactionOperation]) -> dict[str, Any]:
+    """Create, update, or delete bank transactions, including standalone account movements.
+
+    Provide account_id or account_name, date, description, and signed amount on create.
+    Omit cashflow_id to keep a movement independent of categorized cashflow reports.
+    Supply cashflow_id only when linking the bank movement to an existing cashflow.
+    """
     import datetime
-    from sqlalchemy import select
+    from sqlalchemy import func, select
     from app.db.models import Account, CashflowPayment, CashflowTransaction
 
     db, user = await _user_and_session("mcp:write")
     async with db:
         results = []
         recalculation_dates = []
-        for operation in operations:
+        for operation_model in operations:
+            operation = operation_model.model_dump(exclude_unset=True)
             action = (operation.get("action") or "create").lower()
             if action not in {"create", "update", "delete"}:
                 raise ToolError("action must be create, update, or delete")
@@ -180,10 +198,22 @@ async def mutate_bank_transactions(operations: list[dict[str, Any]]) -> dict[str
                 results.append({"payment_id": payment_id, "action": "deleted"})
                 continue
             values = operation
-            account_id = values.get("account_id", row.account_id if row else None)
-            account = await db.scalar(select(Account).where(Account.account_id == account_id, Account.user_id == user.user_id))
+            account_name = values.get("account_name")
+            if "account_id" in values:
+                account_id = values["account_id"]
+            elif account_name:
+                named_account = await db.scalar(select(Account).where(
+                    func.lower(Account.account_name) == account_name.strip().lower(),
+                    Account.user_id == user.user_id,
+                ))
+                account_id = named_account.account_id if named_account else None
+            else:
+                account_id = row.account_id if row else None
+            account = await db.scalar(select(Account).where(
+                Account.account_id == account_id, Account.user_id == user.user_id
+            ))
             if not account:
-                raise ToolError(f"Account {account_id} not found")
+                raise ToolError(f"Account {account_id or account_name} not found")
             cashflow_id = values.get("cashflow_id", row.cashflow_id if row else None)
             if cashflow_id is not None:
                 parent = await db.scalar(select(CashflowTransaction).where(CashflowTransaction.cashflow_id == cashflow_id, CashflowTransaction.user_id == user.user_id))

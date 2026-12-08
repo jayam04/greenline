@@ -32,6 +32,42 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 18:28:53 UTC] perf(build): shrink networth history build context
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T18:28:53Z",
+  "type": "perf",
+  "scope": "build",
+  "summary": "shrink networth history build context",
+  "affected_files": [
+    "docker-compose.yml",
+    "services/networth_history/Dockerfile",
+    "services/.dockerignore",
+    "services/networth_history/tests/test_deployment_contract.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The history service used the repository root as its build context, making Podman transfer unrelated frontend, documentation, agent, and local artifact files. Restricting the context to services and excluding tests, caches, data, and scripts makes context transfer smaller and more predictable.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "custom static check of all Dockerfile COPY sources against services context and approximate included bytes; docker compose config --quiet; git diff --check; PYENV_VERSION=3.12.13 python -m pytest services/networth_history/tests/test_deployment_contract.py -q",
+    "result": "PARTIAL: all COPY sources exist, static context estimate is 0.55 MiB, Compose config and diff checks passed; pytest and Podman build unavailable in this environment."
+  }
+}
+-->
+
+- **Type / Scope**: `perf(build)`
+- **Summary**: Reduced the networth-history image build context from the repository root to the services directory.
+- **Rationale**: Avoid transferring unrelated repository files and local artifacts to the build daemon.
+- **Key Changes**:
+  - `docker-compose.yml`: Set the networth-history build context to `./services`.
+  - `services/networth_history/Dockerfile`: Updated copy sources to use the narrower context.
+  - `services/.dockerignore`: Excluded community files, tests, caches, local data, and scripts.
+  - `services/networth_history/tests/test_deployment_contract.py`: Checked context paths and ignore rules.
+- **Verification**:
+  - Command: Static Dockerfile source/context check; `git diff --check`; targeted deployment contract pytest.
+  - Output: All copy sources exist; estimated included payload is 0.55 MiB. Compose config and diff checks passed. Pytest and an actual Podman build could not run in this environment.
+
 ### [2026-12-08 18:22:16 UTC] feat(cashflow): add independent bank transaction ledger
 
 <!-- changelog-entry-json

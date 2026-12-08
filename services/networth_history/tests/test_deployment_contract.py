@@ -27,13 +27,27 @@ def test_legacy_snapshot_paths_are_proxied_to_the_history_service():
 
 def test_dockerfile_copy_sources_exist_in_build_context():
     dockerfile = (ROOT / "services/networth_history/Dockerfile").read_text(encoding="utf-8")
+    context = ROOT / "services"
     sources = [
         line.split()[1]
         for line in dockerfile.splitlines()
         if line.startswith("COPY ") and "--from=" not in line
     ]
 
-    assert all((ROOT / source).exists() for source in sources)
+    assert all((context / source).exists() for source in sources)
+
+
+def test_networth_history_uses_narrow_services_build_context():
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "services/networth_history/Dockerfile").read_text(encoding="utf-8")
+    ignore = (ROOT / "services/.dockerignore").read_text(encoding="utf-8")
+
+    history = compose.split("  networth-history:", 1)[1]
+    assert "context: ./services" in history
+    assert "dockerfile: networth_history/Dockerfile" in history
+    assert "**/__pycache__" in ignore
+    assert "**/tests" in ignore
+    assert "COPY networth/requirements.txt" in dockerfile
 
 
 def test_rabbitmq_is_configured_for_durable_history_recalculation_delivery():

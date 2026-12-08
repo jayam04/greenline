@@ -1,0 +1,9 @@
+community
+**/__pycache__
+**/*.py[cod]
+**/tests
+**/.pytest_cache
+**/.ruff_cache
+networth/data
+networth/scripts
+networth_history/scripts

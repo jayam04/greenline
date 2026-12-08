@@ -16,6 +16,7 @@ export default function BankTransactionsPage() {
   const [tab, setTab] = useState<"all" | "unlinked">("all");
   const [rows, setRows] = useState<BankTransaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [filterAccountId, setFilterAccountId] = useState("ALL");
   const [accountId, setAccountId] = useState("");
   const [date, setDate] = useState(today());
   const [description, setDescription] = useState("");
@@ -27,18 +28,30 @@ export default function BankTransactionsPage() {
 
   const load = useCallback(async () => {
     try {
-      const [transactions, accountRows] = await Promise.all([
-        apiFetch<BankTransaction[]>("/cashflow/bank-transactions?status=" + tab + "&limit=500"),
-        apiFetch<Account[]>("/accounts"),
-      ]);
+      const params = new URLSearchParams({ status: tab, limit: "500" });
+      if (filterAccountId !== "ALL") params.set("account_id", filterAccountId);
+      const transactions = await apiFetch<BankTransaction[]>("/cashflow/bank-transactions?" + params.toString());
       setRows(transactions || []);
-      setAccounts(accountRows || []);
-      if (!accountId && accountRows?.length) setAccountId(String(accountRows[0].account_id));
       setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load bank transactions"); }
-  }, [tab, accountId]);
+  }, [tab, filterAccountId]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch<Account[]>("/accounts")
+      .then((accountRows) => {
+        if (!active) return;
+        const availableAccounts = accountRows || [];
+        setAccounts(availableAccounts);
+        if (availableAccounts.length) setAccountId((current) => current || String(availableAccounts[0].account_id));
+      })
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : "Unable to load accounts");
+      });
+    return () => { active = false; };
+  }, []);
 
   const clearForm = () => {
     setEditingId(null); setDescription(""); setAmount(""); setCashflowId(""); setDate(today());
@@ -78,6 +91,13 @@ export default function BankTransactionsPage() {
         {value === "all" ? "All transactions" : "Unlinked"}
       </button>)}
     </div>
+    <label className="block w-full max-w-sm text-sm">Filter by account
+      <select aria-label="Filter by account" className="mt-1 w-full rounded-control border border-border bg-background p-2"
+        value={filterAccountId} onChange={(e) => setFilterAccountId(e.target.value)}>
+        <option value="ALL">All accounts</option>
+        {accounts.map((a) => <option key={a.account_id} value={a.account_id}>{a.account_name}</option>)}
+      </select>
+    </label>
     {error && <p role="alert" className="rounded-control bg-loss-soft p-3 text-sm text-loss">{error}</p>}
     <form onSubmit={save} className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-6">
       <label className="text-sm">Account<select className="mt-1 w-full rounded-control border border-border bg-background p-2" value={accountId} onChange={(e) => setAccountId(e.target.value)} required>

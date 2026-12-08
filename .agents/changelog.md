@@ -32,6 +32,38 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 18:51:52 UTC] feat(ui): filter bank transactions by account
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T18:51:52Z",
+  "type": "feat",
+  "scope": "ui",
+  "summary": "filter bank transactions by account",
+  "affected_files": [
+    "frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx",
+    "frontend/src/__tests__/BankTransactionsPage.test.tsx",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Let users narrow the Bank Transactions list to a single account while keeping the form's account choice independent of the list filter.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "npx vitest run src/__tests__/BankTransactionsPage.test.tsx; npx tsc --noEmit; npx eslint 'src/app/(cashflow)/cashflow/bank-transactions/page.tsx' src/__tests__/BankTransactionsPage.test.tsx; git diff --check",
+    "result": "PASSED: focused Vitest test, TypeScript check, targeted ESLint, and diff check passed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(ui)`
+- **Summary**: Added account filtering to the Bank Transactions list.
+- **Rationale**: Users can focus the transaction list on movements for one account without changing the account selected in the create/edit form.
+- **Key Changes**:
+  - `frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx`: Added an All accounts/account selector and applied its value to both tabs through the existing API filter.
+  - `frontend/src/__tests__/BankTransactionsPage.test.tsx`: Covered account filtering, tab persistence, and separation from the form account.
+- **Verification**:
+  - Command: Targeted Vitest, TypeScript, ESLint, and `git diff --check`.
+  - Output: All checks passed.
+
 ### [2026-12-08 18:28:53 UTC] perf(build): shrink networth history build context
 
 <!-- changelog-entry-json

@@ -49,3 +49,9 @@ def test_rabbitmq_is_configured_for_durable_history_recalculation_delivery():
     assert '"x-dead-letter-routing-key": DEAD_LETTER_QUEUE' in consumer
     assert "await message.ack()" in consumer
     assert "await message.nack(requeue=True)" in consumer
+
+
+def test_history_messaging_uses_shared_service_settings_module():
+    messaging = (ROOT / "services/networth_history/app/messaging.py").read_text(encoding="utf-8")
+    assert "from app.config import settings" in messaging
+    assert "from .config import settings" not in messaging

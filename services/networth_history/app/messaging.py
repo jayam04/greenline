@@ -94,4 +94,7 @@ async def run_recalculation_consumer(stop_event: asyncio.Event) -> None:
                 pass
 
 
-from .config import settings
+try:
+    from app.config import settings
+except (ImportError, ValueError):
+    from services.networth.app.config import settings

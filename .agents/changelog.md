@@ -32,6 +32,34 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 12:37:03 UTC] fix(history): load RabbitMQ settings from shared config
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T12:37:03Z",
+  "type": "fix",
+  "scope": "history",
+  "summary": "load RabbitMQ settings from shared config",
+  "affected_files": ["services/networth_history/app/messaging.py", "services/networth_history/tests/test_deployment_contract.py", ".agents/changelog.md"],
+  "rationale": "The history service shares the networth app configuration module; importing a nonexistent history-local config module prevented application startup.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "PYTHONPATH=services/networth:services/networth_history backend/.venv/bin/pytest services/networth_history/tests/test_deployment_contract.py -q --confcutdir=services/networth_history/tests; backend/.venv/bin/ruff check affected files; python3 -m py_compile affected files; git diff --check",
+    "result": "PASSED: 5 deployment contract tests, Ruff, Python compilation, and diff checks passed. Docker logs could not be collected because Docker socket access is denied in this environment."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(history)`
+- **Summary**: Load RabbitMQ settings from shared config.
+- **Rationale**: The history service shares the networth app configuration module; a history-local config import prevented startup.
+- **Key Changes**:
+  - `services/networth_history/app/messaging.py`: Resolve settings from the shared app config with a repository import fallback.
+  - `services/networth_history/tests/test_deployment_contract.py`: Guard the configuration import contract.
+- **Verification**:
+  - Command: `PYTHONPATH=services/networth:services/networth_history backend/.venv/bin/pytest services/networth_history/tests/test_deployment_contract.py -q --confcutdir=services/networth_history/tests`
+  - Output: 5 passed; lint, compilation, and diff checks passed.
+
 ### [2026-12-08 12:16:28 UTC] feat(history): publish snapshot recalculations through RabbitMQ
 
 <!-- changelog-entry-json

@@ -32,6 +32,35 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-08 12:16:28 UTC] feat(history): publish snapshot recalculations through RabbitMQ
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-08T12:16:28Z",
+  "type": "feat",
+  "scope": "history",
+  "summary": "publish snapshot recalculations through RabbitMQ",
+  "affected_files": ["services/networth/app/services/networth_history_client.py", "services/networth/app/config.py", "services/networth/requirements.txt", "services/networth/tests/test_history_publisher.py", "services/networth_history/app/messaging.py", "services/networth_history/app/main.py", "services/networth_history/tests/test_messaging.py", "services/networth_history/tests/test_deployment_contract.py", "docker-compose.yml", ".env.example", "README.md", ".agents/changelog.md"],
+  "rationale": "Decouple post-commit snapshot recalculation from the HTTP request path and durably queue accepted work for the history service, with bounded redelivery and dead-letter handling.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "backend/.venv/bin/ruff check affected Python files; python3 -m py_compile affected Python files; git diff --check; parse docker-compose.yml and assert RabbitMQ service wiring; targeted pytest for producer and consumer",
+    "result": "Static checks, Python compilation, diff check, and Compose YAML/service wiring passed. Targeted pytest was blocked by the Oracle fixture's denied network connection; aio-pika is declared but unavailable in the test environment."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(history)`
+- **Summary**: Publish snapshot recalculation requests through RabbitMQ.
+- **Rationale**: Decouple post-commit recalculation requests from the history API and retain accepted messages through consumer outages.
+- **Key Changes**:
+  - `services/networth/app/services/networth_history_client.py`: Publish persistent recalculation messages with publisher confirms.
+  - `services/networth_history/app/messaging.py`: Consume and validate requests, rebuild before acknowledgement, and reject or retry failures through quorum queue dead-letter behavior.
+  - `docker-compose.yml`, `.env.example`, and `README.md`: Configure the broker, persistent storage, environment, and operational behavior.
+- **Verification**:
+  - Command: `backend/.venv/bin/ruff check ...; python3 -m py_compile ...; git diff --check; Compose YAML parse and RabbitMQ wiring assertions`
+  - Output: Static checks, compilation, whitespace validation, and Compose assertions passed. Pytest was blocked by Oracle networking in the test bootstrap; aio-pika is not installed in the available environment.
+
 ### [2026-12-02 17:13:22 UTC] feat(auth): protect expensive networth API routes with Redis limits
 
 <!-- changelog-entry-json

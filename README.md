@@ -230,6 +230,8 @@ Then recreate the history container with `docker compose up -d --force-recreate 
 
 The current API authenticates snapshot requests and proxies them to the private history service. Cashflow, trade, account, asset, and price mutations enqueue recalculations after commit; the history service also rebuilds every user's daily history nightly.
 
+Recalculation requests are published to the durable RabbitMQ queue `networth.history.recalculations` after the financial transaction commits. The history service consumes and rebuilds snapshots before acknowledging each message. Failed deliveries are retried by RabbitMQ up to the quorum queue delivery limit and then routed to `networth.history.recalculations.dead`. Because publishing occurs after the database commit without a transactional outbox, broker outages can defer a recalculation until the nightly rebuild. Configure `RABBITMQ_URL`, `RABBITMQ_DEFAULT_USER`, and `RABBITMQ_DEFAULT_PASS` for the deployment.
+
 ---
 
 ## 🧪 Running Automated Tests

@@ -1,7 +1,10 @@
+"""Publish net-worth recalculation requests to RabbitMQ."""
+
 import datetime
+import json
 import logging
 
-import httpx
+import aio_pika
 
 try:
     from ..config import settings
@@ -11,29 +14,42 @@ except (ImportError, ValueError):
 logger = logging.getLogger(__name__)
 
 
+async def publish_recalculation(message: dict) -> bool:
+    """Publish one durable request and wait for RabbitMQ's publisher confirm."""
+    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL, timeout=3)
+    try:
+        channel = await connection.channel(publisher_confirms=True)
+        queue = await channel.declare_queue(settings.NETWORTH_HISTORY_QUEUE, durable=True)
+        await channel.default_exchange.publish(
+            aio_pika.Message(
+                body=json.dumps(message).encode("utf-8"),
+                content_type="application/json",
+                delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
+            ),
+            routing_key=queue.name,
+            mandatory=True,
+        )
+        return True
+    finally:
+        await connection.close()
+
+
 async def request_history_recalculation(
     user_id: int,
     start_date: datetime.date | None = None,
     reason: str = "financial_change",
 ) -> bool:
-    """Ask networth-history to queue a recalculation after the source commit."""
-    token = settings.NETWORTH_HISTORY_SERVICE_TOKEN
-    if not token:
-        logger.error("Networth history enqueue skipped: service token is not configured")
-        return False
+    """Publish a recalculation request after the source financial commit."""
+    message = {
+        "user_id": user_id,
+        "start_date": start_date.isoformat() if start_date else None,
+        "reason": reason,
+    }
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            response = await client.post(
-                f"{settings.NETWORTH_HISTORY_URL.rstrip('/')}/api/v1/internal/recalculations",
-                headers={"X-Service-Token": token},
-                json={
-                    "user_id": user_id,
-                    "start_date": start_date.isoformat() if start_date else None,
-                    "reason": reason,
-                },
-            )
-            response.raise_for_status()
-        return True
+        return await publish_recalculation(message)
     except Exception:
-        logger.exception("Networth history enqueue failed for user=%s; nightly rebuild will repair it", user_id)
+        logger.exception(
+            "Networth history publish failed for user=%s; nightly rebuild will repair it",
+            user_id,
+        )
         return False

@@ -34,3 +34,18 @@ def test_dockerfile_copy_sources_exist_in_build_context():
     ]
 
     assert all((ROOT / source).exists() for source in sources)
+
+
+def test_rabbitmq_is_configured_for_durable_history_recalculation_delivery():
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    publisher = (ROOT / "services/networth/app/services/networth_history_client.py").read_text(encoding="utf-8")
+    consumer = (ROOT / "services/networth_history/app/messaging.py").read_text(encoding="utf-8")
+
+    assert "  rabbitmq:" in compose
+    assert "rabbitmq_data:/var/lib/rabbitmq" in compose
+    assert compose.count("RABBITMQ_URL:") >= 2
+    assert "DeliveryMode.PERSISTENT" in publisher
+    assert '"x-delivery-limit": MAX_DELIVERIES' in consumer
+    assert '"x-dead-letter-routing-key": DEAD_LETTER_QUEUE' in consumer
+    assert "await message.ack()" in consumer
+    assert "await message.nack(requeue=True)" in consumer

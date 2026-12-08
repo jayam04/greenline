@@ -34,6 +34,24 @@ services:
       - "6379:6379"
     restart: always
 
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: greenline-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-greenline}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-greenline-local-password}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   networth:
     build:
       context: ./services/networth
@@ -85,6 +103,8 @@ services:
       RATE_LIMIT_TRUSTED_PROXIES: ${RATE_LIMIT_TRUSTED_PROXIES:-10.89.0.0/16,172.16.0.0/12}
       NETWORTH_HISTORY_URL: ${NETWORTH_HISTORY_URL:-http://networth-history:8003}
       NETWORTH_HISTORY_SERVICE_TOKEN: ${NETWORTH_HISTORY_SERVICE_TOKEN:-local-networth-history-token-change-in-prod}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://greenline:greenline-local-password@rabbitmq:5672/}
+      NETWORTH_HISTORY_QUEUE: ${NETWORTH_HISTORY_QUEUE:-networth.history.recalculations}
       PYTHONPATH: /app
     depends_on:
       oracle:
@@ -94,6 +114,8 @@ services:
         condition: service_started
         required: false
       networth-history:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -117,6 +139,8 @@ services:
       NETWORTH_HISTORY_DAILY: "true"
       NETWORTH_HISTORY_SCHEMA: GREENLINE_NW_HISTORY
       NETWORTH_HISTORY_SERVICE_TOKEN: ${NETWORTH_HISTORY_SERVICE_TOKEN:-local-networth-history-token-change-in-prod}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://greenline:greenline-local-password@rabbitmq:5672/}
+      NETWORTH_HISTORY_QUEUE: ${NETWORTH_HISTORY_QUEUE:-networth.history.recalculations}
       DATABASE_URL: ""
       DATABASE_URL_NETWORTH_HISTORY: ${DATABASE_URL_NETWORTH_HISTORY:-}
       ORACLE_NETWORTH_HISTORY_USER: ${ORACLE_NETWORTH_HISTORY_USER:-GREENLINE_NW_HISTORY}
@@ -137,6 +161,8 @@ services:
       redis:
         condition: service_started
         required: false
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8003/health"]
       interval: 15s
@@ -268,3 +294,4 @@ services:
 
 volumes:
   oracle_data:
+  rabbitmq_data:

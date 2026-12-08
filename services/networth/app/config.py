@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_TRUSTED_PROXIES: str = os.getenv("RATE_LIMIT_TRUSTED_PROXIES", "")
     NETWORTH_HISTORY_URL: str = os.getenv("NETWORTH_HISTORY_URL", "http://localhost:8003")
     NETWORTH_HISTORY_SERVICE_TOKEN: str = os.getenv("NETWORTH_HISTORY_SERVICE_TOKEN", "")
+    RABBITMQ_URL: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+    NETWORTH_HISTORY_QUEUE: str = os.getenv(
+        "NETWORTH_HISTORY_QUEUE", "networth.history.recalculations"
+    )
 
     # Database connection URL
     DATABASE_URL: str = ""

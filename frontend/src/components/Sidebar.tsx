@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -95,15 +95,65 @@ export function Sidebar() {
 
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const wasMobileOpen = useRef(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Close mobile sidebar on navigation
+  // Close mobile sidebar on navigation.
   useEffect(() => {
     setIsMobileOpen(false);
   }, [pathname]);
+
+  // Treat the mobile drawer as a modal: move focus inside, make page content inert,
+  // and return focus to the trigger when the drawer closes.
+  useEffect(() => {
+    if (!isMobileOpen) {
+      if (wasMobileOpen.current) {
+        wasMobileOpen.current = false;
+        menuButtonRef.current?.focus();
+      }
+      return;
+    }
+
+    wasMobileOpen.current = true;
+    closeButtonRef.current?.focus();
+    const pageMain = document.querySelector<HTMLElement>("main:not(.print-layout)");
+    const wasInert = pageMain?.inert ?? false;
+    if (pageMain) pageMain.inert = true;
+
+    return () => {
+      if (pageMain) pageMain.inert = wasInert;
+    };
+  }, [isMobileOpen]);
+
+  const handleMobileDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setIsMobileOpen(false);
+      return;
+    }
+    if (event.key !== "Tab" || !drawerRef.current) return;
+
+    const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) {
+      event.preventDefault();
+    } else if (event.shiftKey && (document.activeElement === first || !drawerRef.current.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !drawerRef.current.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   const handleLogout = () => {
     removeAuthToken();
@@ -129,6 +179,7 @@ export function Sidebar() {
         <Link
           href="/"
           onClick={onNavigate}
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           {...stylex.props(sidebarStyles.brandBadge)}
         >
           greenline
@@ -154,6 +205,7 @@ export function Sidebar() {
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
+                    className="hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                     {...stylex.props(sidebarStyles.navItem, active && sidebarStyles.navItemActive)}
                   >
                     <Icon size={16} active={active} className="shrink-0" />
@@ -179,7 +231,7 @@ export function Sidebar() {
             <img
               src={user.picture}
               alt={displayName}
-              className="w-8 h-8 rounded-full object-cover border border-slate-300 dark:border-slate-600 shrink-0"
+              className="w-8 h-8 rounded-full object-cover border border-border shrink-0"
             />
           ) : (
             <div {...stylex.props(sidebarStyles.userAvatar)}>
@@ -187,10 +239,10 @@ export function Sidebar() {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+            <div className="truncate text-xs font-semibold text-foreground">
               {displayName}
             </div>
-            <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+            <div className="truncate text-[10px] text-muted">
               {displayEmail}
             </div>
           </div>
@@ -199,7 +251,7 @@ export function Sidebar() {
             onClick={onNavigate}
             aria-label="Settings"
             title="Settings"
-            className="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+            className="shrink-0 rounded-control p-1.5 text-subtle transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <SettingsIcon size={16} />
           </Link>
@@ -247,7 +299,7 @@ export function Sidebar() {
             onClick={handleLogout}
             aria-label="Log out"
             title="Log out"
-            className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+            className="text-loss hover:bg-loss-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             {...stylex.props(sidebarStyles.logoutButton)}
           >
             <LogOutIcon size={14} />
@@ -262,13 +314,17 @@ export function Sidebar() {
     <>
       {/* Mobile Top Header */}
       <div className="flex lg:!hidden items-center justify-between" {...stylex.props(sidebarStyles.mobileHeader)}>
-        <Link href="/" {...stylex.props(sidebarStyles.brandBadge)}>
+        <Link href="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface" {...stylex.props(sidebarStyles.brandBadge)}>
           greenline
         </Link>
         <button
+          ref={menuButtonRef}
           onClick={() => setIsMobileOpen(true)}
           aria-label="Open navigation menu"
-          className="p-2 -mr-2 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+          aria-haspopup="dialog"
+          aria-expanded={isMobileOpen}
+          aria-controls="mobile-navigation-dialog"
+          className="-mr-2 rounded-control p-2 text-muted hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <MenuIcon size={20} />
         </button>
@@ -278,14 +334,25 @@ export function Sidebar() {
       {isMobileOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 transition-opacity"
+            aria-hidden="true"
+            data-testid="sidebar-backdrop"
+            className="fixed inset-0 bg-black/50 transition-opacity motion-reduce:transition-none"
             onClick={() => setIsMobileOpen(false)}
           />
-          <aside className="relative flex flex-col w-72 max-w-[calc(100%-3rem)] h-full z-10 shadow-2xl">
+          <aside
+            ref={drawerRef}
+            id="mobile-navigation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            onKeyDown={handleMobileDialogKeyDown}
+            className="relative z-10 flex h-full w-72 max-w-[calc(100%-3rem)] flex-col shadow-2xl"
+          >
             <button
+              ref={closeButtonRef}
               onClick={() => setIsMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute top-3 -right-12 p-2 text-white/80 hover:text-white"
+              className="absolute right-3 top-3 z-10 rounded-control p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <XIcon size={24} />
             </button>

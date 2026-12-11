@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Sidebar } from '@/components/Sidebar';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
@@ -18,6 +18,81 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 describe('Sidebar Component', () => {
+  it('opens an accessible mobile dialog, closes on Escape, and restores focus to its trigger', () => {
+    currentPath = '/';
+    render(
+      <ThemeProvider>
+        <Sidebar />
+      </ThemeProvider>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+
+    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveFocus();
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes from the dialog close control and restores focus', () => {
+    currentPath = '/';
+    render(<ThemeProvider><Sidebar /></ThemeProvider>);
+    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('button', { name: 'Close navigation menu' }));
+    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('keeps keyboard focus inside the open mobile dialog', () => {
+    currentPath = '/';
+    render(
+      <ThemeProvider>
+        <Sidebar />
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
+    const close = within(dialog).getByRole('button', { name: 'Close navigation menu' });
+    const lastAction = within(dialog).getByRole('button', { name: 'Log out' });
+    expect(close).toHaveFocus();
+
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
+    expect(lastAction).toHaveFocus();
+    fireEvent.keyDown(lastAction, { key: 'Tab' });
+    expect(close).toHaveFocus();
+  });
+
+  it('closes the mobile dialog on backdrop and navigation selection', () => {
+    currentPath = '/';
+    render(
+      <ThemeProvider>
+        <Sidebar />
+      </ThemeProvider>
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId('sidebar-backdrop'));
+    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
+    fireEvent.click(within(dialog).getByRole('link', { name: /Portfolio/i }));
+    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
   it('uses 16px decorative Hairline icons and fills the active navigation icon', () => {
     currentPath = '/investments/holdings';
     render(
@@ -34,6 +109,14 @@ describe('Sidebar Component', () => {
     expect(activeIcon).toHaveAttribute('aria-hidden', 'true');
     expect(activeIcon).toHaveAttribute('data-active');
     expect(inactiveIcon).not.toHaveAttribute('data-active');
+  });
+
+  it('provides token-based hover and visible keyboard focus for navigation links', () => {
+    currentPath = '/';
+    render(<ThemeProvider><Sidebar /></ThemeProvider>);
+    const home = screen.getAllByRole('link', { name: /Home/i })[0];
+    expect(home.className).toContain('hover:bg-surface-2');
+    expect(home.className).toContain('focus-visible:ring-2');
   });
 
   it('renders flat grouped navigation: Home, Investing, Cashflow, Manage', () => {
@@ -113,7 +196,7 @@ describe('Sidebar Component', () => {
     const logoutBtn = screen.getByRole('button', { name: /log out/i });
     expect(logoutBtn).toBeInTheDocument();
     // Must have red styling
-    expect(logoutBtn.className).toMatch(/rose|red/);
+    expect(logoutBtn.className).toContain('text-loss');
   });
 
   it('marks active link matching pathname with active indicator', () => {

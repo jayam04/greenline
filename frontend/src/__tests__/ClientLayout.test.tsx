@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { ClientLayout } from '@/components/ClientLayout';
+import { PageHeader } from '@/components/PageHeader';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 let mockPathname = '/';
@@ -38,9 +39,37 @@ describe('ClientLayout Component', () => {
     const mainWrapper = rootWrapper.querySelector('.flex-1.flex.flex-col.w-full');
     expect(mainWrapper).toBeInTheDocument();
     expect(mainWrapper?.className).toContain('lg:pl-64');
+    expect(mainWrapper?.className).toContain('min-w-0');
 
     // Main content itself is rendered
     expect(screen.getByText('Dashboard Content')).toBeInTheDocument();
+  });
+
+  it('keeps the cashflow transactions route in the bounded desktop viewport layout', () => {
+    mockPathname = '/cashflow/transactions';
+    const { container } = render(
+      <ThemeProvider>
+        <ClientLayout><div>Ledger</div></ClientLayout>
+      </ThemeProvider>
+    );
+
+    const root = container.firstElementChild as HTMLElement;
+    const content = root.querySelector('.flex-1.flex.flex-col.w-full');
+    const main = content?.querySelector('main');
+    expect(root.className).toContain('lg:h-dvh');
+    expect(root.className).toContain('lg:overflow-hidden');
+    expect(content?.className).toContain('lg:overflow-hidden');
+    expect(main?.className).toContain('lg:min-h-0');
+    expect(main?.className).toContain('lg:overflow-hidden');
+  });
+
+  it('keeps PageHeader title, description, and actions in a responsive hierarchy', () => {
+    render(<PageHeader title="Accounts" description="Your current accounts" actions={<button>New account</button>} />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument();
+    expect(screen.getByText('Your current accounts')).toBeInTheDocument();
+    const action = screen.getByRole('button', { name: 'New account' });
+    expect(action.parentElement?.className).toContain('flex-wrap');
+    expect(action.parentElement?.className).toContain('shrink-0');
   });
 
   it('renders login page without sidebar or desktop padding', () => {

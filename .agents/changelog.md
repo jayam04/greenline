@@ -143,6 +143,44 @@
 
 # Project Changelog
 
+### [2026-12-11 19:11:46 UTC] feat(frontend): refine responsive app shell and drawer accessibility
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:11:46Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "refine responsive app shell and accessible mobile navigation",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/complete/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/blocked/0020-redesign-shared-app-shell.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/styles/common.ts",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/PageHeader.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/__tests__/ClientLayout.test.tsx"
+  ],
+  "rationale": "Complete the approved app-shell redesign after the user confirmed its Hairline icon dependency, with accessible mobile modal navigation, theme-token styling, responsive layout safeguards, and a consistent shared page header.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot; visual review of 5 palettes × light/dark × desktop/mobile drawer",
+    "result": "PASSED: focused tests 21/21; TypeScript passed; lint 0 errors and 11 unrelated warnings; full Vitest 46 files and 285 tests passed; visual review completed across all requested palette/mode/layout combinations."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Added a modal, keyboard-accessible mobile drawer and refined theme-aware sidebar, responsive content sizing, and shared page headers.
+- **Rationale**: Make navigation predictable across screen sizes and themes while preserving current destinations, active behavior, and special page layouts.
+- **Verification**: Focused tests 21/21; TypeScript passed; lint had 0 errors with 11 unrelated warnings; full suite 285/285 passed; visual review covered five palettes in light and dark at desktop and mobile widths.
+
+---
+
+
 ### [2026-12-11 18:47:17 UTC] feat(frontend): adopt Hairline icons in sidebar
 
 <!-- changelog-entry-json

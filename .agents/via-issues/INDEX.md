@@ -20,5 +20,5 @@
 | 0016 | Redesign settings | Drafting | 0002 | 2026-12-11 |
 | 0017 | Redesign login | Drafting | 0002 | 2026-12-11 |
 | 0018 | Redesign print transactions view | Drafting | 0002 | 2026-12-11 |
-| 0019 | Adopt Hairline icons in the app sidebar | Implementing | 0004 | 2026-12-11 |
-| 0020 | Redesign the shared app shell | Blocked | 0004 | 2026-12-11 |
+| 0019 | Adopt Hairline icons in the app sidebar | Complete | 0004 | 2026-12-11 |
+| 0020 | Redesign the shared app shell | Implementing | 0004 | 2026-12-11 |

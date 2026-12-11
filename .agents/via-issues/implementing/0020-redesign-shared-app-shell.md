@@ -1,6 +1,6 @@
 # 0020: Redesign the shared app shell
 
-**Status:** Blocked  
+**Status:** Implementing  
 **Created:** 2026-12-11   **Last updated:** 2026-12-11  
 **Parent issue:** 0004   **Sub-issues:** N/A  
 **Depends on:** 0003, 0019
@@ -13,12 +13,12 @@ The shared navigation and page frame need a consistent, theme-aware visual hiera
 - Out of scope: New routes, changing navigation labels or destinations, sidebar collapse/resize/workspace features, authentication changes, and route-specific page redesigns.
 
 ## Acceptance criteria
-- [ ] The desktop sidebar retains its 256px width and all current route destinations and active-route behavior.
-- [ ] The mobile brand header and drawer remain usable; Escape, backdrop, navigation, and close controls behave accessibly with focus returned appropriately.
-- [ ] Sidebar surfaces, borders, hover, active, focus, profile, and theme controls use semantic theme tokens across all five palettes and both modes.
-- [ ] PageHeader retains its existing props and exposes a consistent title/description/actions hierarchy.
-- [ ] ClientLayout preserves login, print, and cashflow transaction special cases and uses the dynamic viewport minimum-height contract.
-- [ ] Sidebar and ClientLayout tests, typecheck, lint, and full frontend tests pass.
+- [x] The desktop sidebar retains its 256px width and all current route destinations and active-route behavior.
+- [x] The mobile brand header and drawer remain usable; Escape, backdrop, navigation, and close controls behave accessibly with focus returned appropriately.
+- [x] Sidebar surfaces, borders, hover, active, focus, profile, and theme controls use semantic theme tokens across all five palettes and both modes.
+- [x] PageHeader retains its existing props and exposes a consistent title/description/actions hierarchy.
+- [x] ClientLayout preserves login, print, and cashflow transaction special cases and uses the dynamic viewport minimum-height contract.
+- [x] Sidebar and ClientLayout tests, typecheck, lint, and full frontend tests pass.
 
 ## Files to change
 | File | Action (add / edit / delete) | Reason |
@@ -40,10 +40,13 @@ The shared navigation and page frame need a consistent, theme-aware visual hiera
 
 ## Progress log
 - 2026-12-11 — User approved the Issue 0004 plan. This shell sub-issue follows 0019 to avoid overlapping Sidebar edits.
-- 2026-12-11 — Blocked until dependencies 0003 and 0019 are Complete.
+- 2026-12-11 — Dependencies 0003 and 0019 are Complete; moved to Implementing under the previously approved plan.
+- 2026-12-11 — Added regression coverage for modal semantics, Escape/backdrop/navigation/close dismissal, focus trapping/restoration, responsive layout contracts, token-based focus/hover, and PageHeader hierarchy; confirmed the new behavior fails before implementation.
+- 2026-12-11 — Implemented the accessible mobile drawer, semantic sidebar styling, responsive content sizing, and PageHeader hierarchy while preserving route and 256px desktop contracts.
+- 2026-12-11 — Focused Sidebar/ClientLayout tests pass (21/21); TypeScript passes; lint reports 0 errors and 11 unrelated warnings; full Vitest passes (46 files, 285 tests). Visual review completed across five palettes, light/dark, desktop, and open mobile drawer. Awaiting user confirmation before moving to Complete.
 
 ## Proof of changes
-Pending implementation.
+All acceptance criteria are satisfied, pending user confirmation. Focused `Sidebar.test.tsx` and `ClientLayout.test.tsx`: 21 passed. `npx tsc --noEmit`: passed. `npm run lint`: 0 errors and 11 warnings in unrelated files. Full `npx vitest run --reporter=dot`: 46 files and 285 tests passed. Captured and reviewed desktop and open mobile drawer views across lime, indigo, paper, graphite, and amber palettes in light and dark modes; temporary screenshots were stored under `/tmp`. Hairline Sidebar MCP reference informed modal drawer semantics; the component itself was not installed.
 
 ## Notes / Decisions
 - Keep fixed 256px desktop navigation and the existing mobile header/drawer. Use Hairline Sidebar only as a reference for modal drawer semantics and keyboard behavior; do not install it or add its resizing and collapse features.

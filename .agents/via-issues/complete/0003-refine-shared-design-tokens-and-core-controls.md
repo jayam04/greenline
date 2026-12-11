@@ -1,6 +1,6 @@
 # 0003: Refine shared design tokens and core controls
 
-**Status:** Implementing  
+**Status:** Complete  
 **Created:** 2026-12-11   **Last updated:** 2026-12-11  
 **Parent issue:** 0002   **Sub-issues:** N/A  
 **Depends on:** N/A
@@ -50,7 +50,7 @@ Greenline already has five theme palettes, dark variants, semantic financial col
 - 2026-12-11 — Updated the approved ClientLayout assertion to expect the existing `min-h-dvh`; focused test passes. Full Vitest passes (277/277), TypeScript passes, and lint has 0 errors with 11 unrelated warnings. Awaiting user confirmation before moving to Complete.
 
 ## Proof of changes
-Focused design-token tests: 25 passed. Focused `ClientLayout.test.tsx`: 3 passed. Full `npx vitest run`: 46 files and 277 tests passed. `npx tsc --noEmit`: passed. `npm run lint`: 0 errors and 11 warnings in unrelated files. Automated contrast matrix passes text (4.5:1) and focus (3:1) thresholds across all ten theme/mode combinations. User confirmed the visual result looks good.
+User confirmed the visual review. Acceptance criteria were satisfied. Focused design-token tests: 25 passed. Focused `ClientLayout.test.tsx`: 3 passed. Full `npx vitest run`: 46 files and 277 tests passed. `npx tsc --noEmit`: passed. `npm run lint`: 0 errors and 11 warnings in unrelated files. Automated contrast matrix passes text (4.5:1) and focus (3:1) thresholds across all ten theme/mode combinations. User confirmed the visual result looks good.
 
 ## Notes / Decisions
 - Hairline references: [Button](https://hairlineui.com/ui/button), [Theming](https://hairlineui.com/ui/theming), and [MCP setup/tools](https://hairlineui.com/ui/mcp). Hairline documents a public no-key MCP endpoint, React 19/Tailwind v4 compatibility, and standard shadcn CSS variables. This project uses React 19, Tailwind v4, and shadcn-compatible variables.

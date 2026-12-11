@@ -1,9 +1,9 @@
 # 0019: Adopt Hairline icons in the app sidebar
 
-**Status:** Blocked  
+**Status:** Implementing  
 **Created:** 2026-12-11   **Last updated:** 2026-12-11  
 **Parent issue:** 0004   **Sub-issues:** N/A  
-**Depends on:** 0003
+**Depends on:** 0003 (Complete)
 
 ## Problem / Goal
 The application sidebar currently uses Lucide icons, while the approved Greenline redesign specifies Hairline icons for the app shell. Replacing the icon modules will give navigation, theme controls, and mobile menu actions a consistent icon style while preserving their labels and behavior.
@@ -13,11 +13,11 @@ The application sidebar currently uses Lucide icons, while the approved Greenlin
 - Out of scope: Navigation layout/styling redesign, new menu actions, changing destinations, new icon dependencies, or installing Hairline UI components.
 
 ## Acceptance criteria
-- [ ] Sidebar uses the Hairline matches for all 17 existing icons: home, pie-chart, briefcase, receipt, scale, alert, arrow-left-right, list, tags, landmark, settings, log-out, sun, moon, laptop, menu, and x.
-- [ ] Navigation icons render at 16px and the active route uses the selected icon state.
-- [ ] Decorative icons remain hidden from assistive technology while visible link/button text and existing aria labels remain accessible.
-- [ ] All navigation destinations, active state, theme controls, and mobile menu actions continue to work.
-- [ ] Sidebar tests and full frontend checks pass.
+- [x] Sidebar uses the Hairline matches for all 17 existing icons: home, pie-chart, briefcase, receipt, scale, alert, arrow-left-right, list, tags, landmark, settings, log-out, sun, moon, laptop, menu, and x.
+- [x] Navigation icons render at 16px and the active route uses the selected icon state.
+- [x] Decorative icons remain hidden from assistive technology while visible link/button text and existing aria labels remain accessible.
+- [x] All navigation destinations, active state, theme controls, and mobile menu actions continue to work.
+- [x] Sidebar tests and full frontend checks pass.
 
 ## Files to change
 | File | Action (add / edit / delete) | Reason |
@@ -51,10 +51,12 @@ The application sidebar currently uses Lucide icons, while the approved Greenlin
 
 ## Progress log
 - 2026-12-11 — Hairline MCP matched all 17 current Sidebar icons. User approved the Issue 0004 implementation plan including this adoption sub-issue.
-- 2026-12-11 — Blocked until dependency 0003 is Complete.
+- 2026-12-11 — Dependency 0003 was confirmed Complete; moved to Implementing to begin the approved icon work.
+- 2026-12-11 — Installed all 17 exact icon modules returned by Hairline MCP; replaced Sidebar Lucide icons with Hairline icons while preserving labels, routes, accessibility, and active states. Added a 16px/decorative/active-state regression test.
+- 2026-12-11 — Focused Sidebar tests pass (11/11); TypeScript passes; lint reports 0 errors and 11 unrelated warnings; full Vitest passes (46 files, 278 tests). Ready for user review before moving to Complete.
 
 ## Proof of changes
-Pending implementation.
+The Hairline MCP icon search matched all 17 requested icons; the official shadcn registry install created the 17 icon modules and shared helper. Sidebar now uses the Hairline modules for navigation, Settings, theme controls, logout, and mobile menu controls. Focused Sidebar tests: 11 passed. `npx tsc --noEmit`: passed. `npm run lint`: 0 errors and 11 warnings in unrelated files. Full `npx vitest run --reporter=dot`: 46 files and 278 tests passed. A first full run had one transient TransactionsLedger timeout; the test passed in isolation and the subsequent full run passed.
 
 ## Notes / Decisions
 - Source: Hairline icons at https://hairlineui.com/icons and exact MCP search results. The modules are MIT-licensed, React components, and use currentColor. Do not install the Hairline Sidebar component or change package dependencies.

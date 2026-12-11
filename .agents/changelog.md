@@ -143,6 +143,54 @@
 
 # Project Changelog
 
+### [2026-12-11 18:47:17 UTC] feat(frontend): adopt Hairline icons in sidebar
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T18:47:17Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "adopt Hairline icons throughout the application sidebar",
+  "affected_files": [
+    ".agents/changelog.md",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/components/icons/icon-base.tsx",
+    "frontend/src/components/icons/home.tsx",
+    "frontend/src/components/icons/pie-chart.tsx",
+    "frontend/src/components/icons/briefcase.tsx",
+    "frontend/src/components/icons/receipt.tsx",
+    "frontend/src/components/icons/scale.tsx",
+    "frontend/src/components/icons/alert.tsx",
+    "frontend/src/components/icons/arrow-left-right.tsx",
+    "frontend/src/components/icons/list.tsx",
+    "frontend/src/components/icons/tags.tsx",
+    "frontend/src/components/icons/landmark.tsx",
+    "frontend/src/components/icons/settings.tsx",
+    "frontend/src/components/icons/log-out.tsx",
+    "frontend/src/components/icons/sun.tsx",
+    "frontend/src/components/icons/moon.tsx",
+    "frontend/src/components/icons/laptop.tsx",
+    "frontend/src/components/icons/menu.tsx",
+    "frontend/src/components/icons/x.tsx"
+  ],
+  "rationale": "Use the exact MIT Hairline icons found through Hairline UI MCP for all sidebar navigation and controls, including selected fill states, without changing destinations or behavior.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot",
+    "result": "PASSED: Sidebar 11/11; TypeScript passed; lint 0 errors with 11 unrelated warnings; full Vitest 46 files and 278 tests passed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Replaced Lucide sidebar controls with the 17 exact Hairline icons from MCP and added selected-state/accessibility regression coverage.
+- **Rationale**: Bring app-shell icons in line with the approved Hairline visual system while preserving navigation and accessible labels.
+- **Verification**: Sidebar tests 11/11; TypeScript passed; lint 0 errors with 11 unrelated warnings; all 278 frontend tests passed.
+
+---
+
+
 This document maintains an automated, continuous, and machine-parseable log of all engineering changes made to the Greenline repository by AI agents and developers.
 
 ---

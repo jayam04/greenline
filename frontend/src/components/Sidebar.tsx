@@ -8,25 +8,23 @@ import { removeAuthToken } from "@/lib/api";
 import { useTheme } from "@/components/ThemeProvider";
 import * as stylex from "@/lib/stylex";
 import { sidebarStyles } from "@/styles/common";
-import {
-  Home,
-  PieChart,
-  Briefcase,
-  Receipt,
-  Scale,
-  AlertCircle,
-  ArrowLeftRight,
-  List,
-  Tags,
-  Landmark,
-  Settings,
-  LogOut,
-  Sun,
-  Moon,
-  Laptop,
-  Menu,
-  X,
-} from "lucide-react";
+import { HomeIcon } from "@/components/icons/home";
+import { PieChartIcon } from "@/components/icons/pie-chart";
+import { BriefcaseIcon } from "@/components/icons/briefcase";
+import { ReceiptIcon } from "@/components/icons/receipt";
+import { ScaleIcon } from "@/components/icons/scale";
+import { AlertIcon } from "@/components/icons/alert";
+import { ArrowLeftRightIcon } from "@/components/icons/arrow-left-right";
+import { ListIcon } from "@/components/icons/list";
+import { TagsIcon } from "@/components/icons/tags";
+import { LandmarkIcon } from "@/components/icons/landmark";
+import { SettingsIcon } from "@/components/icons/settings";
+import { LogOutIcon } from "@/components/icons/log-out";
+import { SunIcon } from "@/components/icons/sun";
+import { MoonIcon } from "@/components/icons/moon";
+import { LaptopIcon } from "@/components/icons/laptop";
+import { MenuIcon } from "@/components/icons/menu";
+import { XIcon } from "@/components/icons/x";
 
 interface NavItem {
   href: string;
@@ -42,31 +40,31 @@ interface NavGroup {
 
 const groups: NavGroup[] = [
   {
-    items: [{ href: "/", label: "Home", icon: Home }],
+    items: [{ href: "/", label: "Home", icon: HomeIcon }],
   },
   {
     label: "Investing",
     items: [
-      { href: "/investments", label: "Portfolio", icon: PieChart },
-      { href: "/investments/holdings", label: "Holdings", icon: Briefcase },
-      { href: "/investments/transactions", label: "Trades", icon: Receipt },
-      { href: "/investments/valuations", label: "Valuations", icon: Scale },
-      { href: "/investments/discrepancies", label: "Reconcile", icon: AlertCircle },
+      { href: "/investments", label: "Portfolio", icon: PieChartIcon },
+      { href: "/investments/holdings", label: "Holdings", icon: BriefcaseIcon },
+      { href: "/investments/transactions", label: "Trades", icon: ReceiptIcon },
+      { href: "/investments/valuations", label: "Valuations", icon: ScaleIcon },
+      { href: "/investments/discrepancies", label: "Reconcile", icon: AlertIcon },
     ],
   },
   {
     label: "Cashflow",
     items: [
-      { href: "/cashflow", label: "Income & spend", icon: ArrowLeftRight },
-      { href: "/cashflow/transactions", label: "Transactions", icon: List },
-      { href: "/cashflow/bank-transactions", label: "Bank transactions", icon: Landmark },
-      { href: "/categories", label: "Categories", icon: Tags },
+      { href: "/cashflow", label: "Income & spend", icon: ArrowLeftRightIcon },
+      { href: "/cashflow/transactions", label: "Transactions", icon: ListIcon },
+      { href: "/cashflow/bank-transactions", label: "Bank transactions", icon: LandmarkIcon },
+      { href: "/categories", label: "Categories", icon: TagsIcon },
     ],
   },
   {
     label: "Manage",
     items: [
-      { href: "/accounts", label: "Accounts", icon: Landmark },
+      { href: "/accounts", label: "Accounts", icon: LandmarkIcon },
     ],
   },
 ];
@@ -158,7 +156,7 @@ export function Sidebar() {
                     aria-current={active ? "page" : undefined}
                     {...stylex.props(sidebarStyles.navItem, active && sidebarStyles.navItemActive)}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon size={16} active={active} className="shrink-0" />
                     <span className="flex-1">{item.label}</span>
                     {item.count !== undefined && (
                       <span {...stylex.props(sidebarStyles.countBadge)}>
@@ -203,7 +201,7 @@ export function Sidebar() {
             title="Settings"
             className="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
-            <Settings className="w-4 h-4" />
+            <SettingsIcon size={16} />
           </Link>
         </div>
 
@@ -219,7 +217,7 @@ export function Sidebar() {
                 mounted && theme === "light" && sidebarStyles.themeToggleButtonActive
               )}
             >
-              <Sun className="w-3.5 h-3.5" />
+              <SunIcon size={14} />
             </button>
             <button
               aria-label="Dark mode"
@@ -230,7 +228,7 @@ export function Sidebar() {
                 mounted && theme === "dark" && sidebarStyles.themeToggleButtonActive
               )}
             >
-              <Moon className="w-3.5 h-3.5" />
+              <MoonIcon size={14} />
             </button>
             <button
               aria-label="System mode"
@@ -241,7 +239,7 @@ export function Sidebar() {
                 mounted && theme === "system" && sidebarStyles.themeToggleButtonActive
               )}
             >
-              <Laptop className="w-3.5 h-3.5" />
+              <LaptopIcon size={14} />
             </button>
           </div>
 
@@ -252,7 +250,7 @@ export function Sidebar() {
             className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
             {...stylex.props(sidebarStyles.logoutButton)}
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOutIcon size={14} />
             <span>Log out</span>
           </button>
         </div>
@@ -272,7 +270,7 @@ export function Sidebar() {
           aria-label="Open navigation menu"
           className="p-2 -mr-2 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
         >
-          <Menu className="w-5 h-5" />
+          <MenuIcon size={20} />
         </button>
       </div>
 
@@ -289,7 +287,7 @@ export function Sidebar() {
               aria-label="Close navigation menu"
               className="absolute top-3 -right-12 p-2 text-white/80 hover:text-white"
             >
-              <X className="w-6 h-6" />
+              <XIcon size={24} />
             </button>
             {sidebarBody(() => setIsMobileOpen(false))}
           </aside>

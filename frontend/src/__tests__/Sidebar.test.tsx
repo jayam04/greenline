@@ -18,6 +18,24 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 describe('Sidebar Component', () => {
+  it('uses 16px decorative Hairline icons and fills the active navigation icon', () => {
+    currentPath = '/investments/holdings';
+    render(
+      <ThemeProvider>
+        <Sidebar />
+      </ThemeProvider>
+    );
+
+    const activeIcon = screen.getAllByRole('link', { name: /Holdings/i })[0].querySelector('svg');
+    const inactiveIcon = screen.getAllByRole('link', { name: /Portfolio/i })[0].querySelector('svg');
+
+    expect(activeIcon).toHaveAttribute('width', '16');
+    expect(activeIcon).toHaveAttribute('height', '16');
+    expect(activeIcon).toHaveAttribute('aria-hidden', 'true');
+    expect(activeIcon).toHaveAttribute('data-active');
+    expect(inactiveIcon).not.toHaveAttribute('data-active');
+  });
+
   it('renders flat grouped navigation: Home, Investing, Cashflow, Manage', () => {
     currentPath = '/';
     render(

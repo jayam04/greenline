@@ -17,7 +17,7 @@ vi.mock('@/lib/auth', () => ({
 }));
 
 describe('ClientLayout Component', () => {
-  it('renders responsive layout with flex-col on mobile and lg:flex-row on desktop', () => {
+  it('renders the Hairline frame around responsive page content', () => {
     mockPathname = '/';
     const { container } = render(
       <ThemeProvider>
@@ -31,15 +31,10 @@ describe('ClientLayout Component', () => {
     const rootWrapper = container.firstElementChild as HTMLElement;
     expect(rootWrapper).toBeInTheDocument();
     expect(rootWrapper.className).toContain('min-h-dvh');
-    expect(rootWrapper.className).toContain('flex');
-    expect(rootWrapper.className).toContain('flex-col');
-    expect(rootWrapper.className).toContain('lg:flex-row');
-
-    // Main content container has lg:pl-64 to clear the 256px fixed sidebar on desktop
-    const mainWrapper = rootWrapper.querySelector('.flex-1.flex.flex-col.w-full');
-    expect(mainWrapper).toBeInTheDocument();
-    expect(mainWrapper?.className).toContain('lg:pl-64');
-    expect(mainWrapper?.className).toContain('min-w-0');
+    expect(container.querySelector('aside')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open sidebar' })).not.toBeInTheDocument();
+    expect(rootWrapper.querySelector('main')?.className).toContain('min-w-0');
+    expect(rootWrapper.querySelector('main')?.className).not.toContain('lg:pl-64');
 
     // Main content itself is rendered
     expect(screen.getByText('Dashboard Content')).toBeInTheDocument();
@@ -54,11 +49,9 @@ describe('ClientLayout Component', () => {
     );
 
     const root = container.firstElementChild as HTMLElement;
-    const content = root.querySelector('.flex-1.flex.flex-col.w-full');
-    const main = content?.querySelector('main');
+    const main = root.querySelector('main');
     expect(root.className).toContain('lg:h-dvh');
     expect(root.className).toContain('lg:overflow-hidden');
-    expect(content?.className).toContain('lg:overflow-hidden');
     expect(main?.className).toContain('lg:min-h-0');
     expect(main?.className).toContain('lg:overflow-hidden');
   });
@@ -83,9 +76,9 @@ describe('ClientLayout Component', () => {
     );
 
     const rootWrapper = container.firstElementChild as HTMLElement;
-    const mainWrapper = rootWrapper.querySelector('.flex-1.flex.flex-col.w-full');
-    expect(mainWrapper?.className).not.toContain('lg:pl-64');
+    expect(rootWrapper.querySelector('main')).toBeInTheDocument();
     expect(container.querySelector('aside')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open sidebar' })).not.toBeInTheDocument();
   });
 
   it('renders print page with print-layout class and no sidebar', () => {

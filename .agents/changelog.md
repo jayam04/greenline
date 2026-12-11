@@ -1,3 +1,47 @@
+### [2026-12-11 19:42:44 UTC] feat(frontend): integrate Hairline Sidebar into the shared app shell
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:42:44Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "integrate Hairline Sidebar into the shared application shell",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/components.json",
+    "frontend/src/__tests__/ClientLayout.test.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/app/globals.css",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/components/avatar.tsx",
+    "frontend/src/components/dropdown-menu.tsx",
+    "frontend/src/components/floating.ts",
+    "frontend/src/components/menu-list.tsx",
+    "frontend/src/components/modal.ts",
+    "frontend/src/components/number-roll.tsx",
+    "frontend/src/components/sidebar.tsx",
+    "frontend/src/components/text-morph.tsx",
+    "frontend/src/components/ui-interaction-motion.ts"
+  ],
+  "rationale": "Use the official Hairline Sidebar implementation for Greenline navigation and the mobile drawer, while preserving the approved route, account, theme, logout, and responsive layout behavior.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot",
+    "result": "Focused tests passed (2 files, 11 tests). Lint exited 0 with 11 pre-existing warnings. Typecheck stopped on a Sidebar.tsx/sidebar.tsx case-only module collision plus component callers without children. Full Vitest reported 4 legacy sidebar/account assertions failing against the new interaction contract; approval is needed to revise the issue file list before those corrections."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Installed Hairline Sidebar and connected Greenline routes, account actions, and the responsive page frame.
+- **Rationale**: Replace duplicated sidebar drawer behavior with the approved Hairline component while retaining existing Greenline navigation and authentication flows.
+- **Verification**:
+  - Focused shell tests: 11 passed.
+  - Lint: 0 errors, 11 existing warnings.
+  - Typecheck and full frontend suite surfaced issues requiring a case-safe component module path and updates to existing Sidebar integration assertions; Issue 0020 file-list amendment is pending.
+
 ### [2026-12-11 17:15:17 UTC] fix(agents): unblock frontend verification and stage shell issues
 
 <!-- changelog-entry-json

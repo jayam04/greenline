@@ -1,297 +1,153 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { Sidebar } from '@/components/Sidebar';
+import { ClientLayout } from '@/components/ClientLayout';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
-let currentPath = '/investments';
+const mocks = vi.hoisted(() => ({
+  pathname: '/',
+  viewportWidth: 1280,
+  push: vi.fn(),
+  logout: vi.fn(),
+  removeAuthToken: vi.fn(),
+  isAuthenticated: false,
+  user: null as { name?: string; email?: string; picture?: string } | null,
+}));
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => currentPath,
-  useRouter: () => ({
-    push: vi.fn(),
+  usePathname: () => mocks.pathname,
+  useRouter: () => ({ push: mocks.push }),
+}));
+
+vi.mock('@auth0/auth0-react', () => ({
+  useAuth0: () => ({
+    user: mocks.user,
+    isAuthenticated: mocks.isAuthenticated,
+    logout: mocks.logout,
   }),
 }));
 
-vi.mock('@/lib/auth', () => ({
-  removeAuthToken: vi.fn(),
-}));
+vi.mock('@/lib/api', () => ({ removeAuthToken: mocks.removeAuthToken }));
 
-describe('Sidebar Component', () => {
-  it('opens an accessible mobile dialog, closes on Escape, and restores focus to its trigger', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
+function renderShell() {
+  return render(
+    <ThemeProvider>
+      <ClientLayout><div>Shell test page</div></ClientLayout>
+    </ThemeProvider>
+  );
+}
 
-    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+describe('Hairline Sidebar integration', () => {
+  beforeEach(() => {
+    mocks.pathname = '/';
+    mocks.viewportWidth = 1280;
+    mocks.push.mockReset();
+    mocks.logout.mockReset();
+    mocks.removeAuthToken.mockReset();
+    mocks.isAuthenticated = false;
+    mocks.user = null;
+    localStorage.clear();
+
+    class TestResizeObserver {
+      private callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) { this.callback = callback; }
+      observe(target: Element) {
+        const width = mocks.viewportWidth;
+        const rect = { width, height: 800, top: 0, right: width, bottom: 800, left: 0, x: 0, y: 0, toJSON: () => ({}) };
+        this.callback([{ target, contentRect: rect } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', TestResizeObserver);
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('retains the Greenline brand, route destinations, and exact active route', () => {
+    mocks.pathname = '/investments/holdings';
+    renderShell();
+
+    expect(screen.getAllByRole('link', { name: /greenline/i }).length).toBeGreaterThan(0);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(within(nav).getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', '/investments');
+    expect(within(nav).getByRole('link', { name: 'Holdings' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Trades' })).toHaveAttribute('href', '/investments/transactions');
+    expect(within(nav).getByRole('link', { name: 'Bank transactions' })).toHaveAttribute('href', '/cashflow/bank-transactions');
+    expect(within(nav).getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/accounts');
+  });
+
+  it('keeps the desktop sidebar fixed at 256px without collapse or resize controls', () => {
+    renderShell();
+    const sidebar = document.querySelector('aside');
+    expect(sidebar).toHaveStyle({ width: '256px' });
+    expect(screen.queryByRole('separator', { name: 'Resize sidebar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /collapse sidebar/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps Settings in navigation and exposes theme modes and local logout in the account menu', () => {
+    renderShell();
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+
+    fireEvent.click(screen.getByRole('button', { name: /Account: Admin/i }));
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Dark mode' }));
+    expect(localStorage.getItem('greenline_theme')).toBe('dark');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'System mode' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
+    expect(mocks.removeAuthToken).toHaveBeenCalledOnce();
+    expect(mocks.push).toHaveBeenCalledWith('/login');
+  });
+
+  it('preserves Auth0 logout from the Hairline account menu', () => {
+    mocks.isAuthenticated = true;
+    mocks.user = { name: 'Jayam Patel', email: 'jayam@example.com' };
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: /Account: Jayam Patel/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Log out' }));
+
+    expect(mocks.removeAuthToken).toHaveBeenCalledOnce();
+    expect(mocks.logout).toHaveBeenCalledWith({
+      logoutParams: { returnTo: window.location.origin },
+    });
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
+  it('opens the Hairline mobile modal and restores focus after Escape', () => {
+    mocks.viewportWidth = 390;
+    renderShell();
+    const trigger = screen.getByRole('button', { name: 'Open sidebar' });
     fireEvent.click(trigger);
 
-    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
+    const dialog = screen.getByRole('dialog', { name: 'Main navigation' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: 'Close navigation menu' })).toHaveFocus();
+    expect(document.querySelector('main')?.closest('[inert]')).toBeInTheDocument();
 
     fireEvent.keyDown(dialog, { key: 'Escape' });
-
-    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true');
+    expect(dialog.parentElement?.closest('aside')).toHaveAttribute('inert');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
   });
 
-  it('closes from the dialog close control and restores focus', () => {
-    currentPath = '/';
-    render(<ThemeProvider><Sidebar /></ThemeProvider>);
-    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
+  it('closes the mobile drawer from its scrim or a selected route', () => {
+    mocks.viewportWidth = 390;
+    const { container } = renderShell();
+    const trigger = screen.getByRole('button', { name: 'Open sidebar' });
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Close navigation menu' }));
-    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
-  });
-
-  it('keeps keyboard focus inside the open mobile dialog', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open navigation menu' }));
-    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
-    const close = within(dialog).getByRole('button', { name: 'Close navigation menu' });
-    const lastAction = within(dialog).getByRole('button', { name: 'Log out' });
-    expect(close).toHaveFocus();
-
-    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
-    expect(lastAction).toHaveFocus();
-    fireEvent.keyDown(lastAction, { key: 'Tab' });
-    expect(close).toHaveFocus();
-  });
-
-  it('closes the mobile dialog on backdrop and navigation selection', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    const trigger = screen.getByRole('button', { name: 'Open navigation menu' });
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByTestId('sidebar-backdrop'));
-    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Main navigation' });
+    const scrim = container.querySelector('[aria-hidden="true"].absolute.inset-0');
+    expect(scrim).not.toBeNull();
+    fireEvent.click(scrim!);
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true');
     expect(trigger).toHaveFocus();
 
     fireEvent.click(trigger);
-    const dialog = screen.getByRole('dialog', { name: 'Navigation menu' });
-    fireEvent.click(within(dialog).getByRole('link', { name: /Portfolio/i }));
-    expect(screen.queryByRole('dialog', { name: 'Navigation menu' })).not.toBeInTheDocument();
+    const reopened = screen.getByRole('dialog', { name: 'Main navigation' });
+    fireEvent.click(within(reopened).getByRole('link', { name: 'Portfolio' }));
+    expect(reopened).not.toHaveAttribute('aria-modal', 'true');
     expect(trigger).toHaveFocus();
-  });
-
-  it('uses 16px decorative Hairline icons and fills the active navigation icon', () => {
-    currentPath = '/investments/holdings';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    const activeIcon = screen.getAllByRole('link', { name: /Holdings/i })[0].querySelector('svg');
-    const inactiveIcon = screen.getAllByRole('link', { name: /Portfolio/i })[0].querySelector('svg');
-
-    expect(activeIcon).toHaveAttribute('width', '16');
-    expect(activeIcon).toHaveAttribute('height', '16');
-    expect(activeIcon).toHaveAttribute('aria-hidden', 'true');
-    expect(activeIcon).toHaveAttribute('data-active');
-    expect(inactiveIcon).not.toHaveAttribute('data-active');
-  });
-
-  it('provides token-based hover and visible keyboard focus for navigation links', () => {
-    currentPath = '/';
-    render(<ThemeProvider><Sidebar /></ThemeProvider>);
-    const home = screen.getAllByRole('link', { name: /Home/i })[0];
-    expect(home.className).toContain('hover:bg-surface-2');
-    expect(home.className).toContain('focus-visible:ring-2');
-  });
-
-  it('renders flat grouped navigation: Home, Investing, Cashflow, Manage', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    // Section group headers
-    expect(screen.getByText('Investing')).toBeInTheDocument();
-    expect(screen.getByText('Cashflow')).toBeInTheDocument();
-    expect(screen.getByText('Manage')).toBeInTheDocument();
-
-    // Home link
-    const homeLinks = screen.getAllByRole('link', { name: /Home/i });
-    expect(homeLinks[0]).toHaveAttribute('href', '/');
-
-    // Investing items: Portfolio, Holdings, Trades, Valuations, Reconcile
-    const portfolioLinks = screen.getAllByRole('link', { name: /Portfolio/i });
-    expect(portfolioLinks[0]).toHaveAttribute('href', '/investments');
-
-    const holdingsLinks = screen.getAllByRole('link', { name: /Holdings/i });
-    expect(holdingsLinks[0]).toHaveAttribute('href', '/investments/holdings');
-
-    const tradesLinks = screen.getAllByRole('link', { name: /Trades/i });
-    expect(tradesLinks[0]).toHaveAttribute('href', '/investments/transactions');
-
-    const valuationsLinks = screen.getAllByRole('link', { name: /Valuations/i });
-    expect(valuationsLinks[0]).toHaveAttribute('href', '/investments/valuations');
-
-    const reconcileLinks = screen.getAllByRole('link', { name: /Reconcile/i });
-    expect(reconcileLinks[0]).toHaveAttribute('href', '/investments/discrepancies');
-
-    // Cashflow items: Income & spend, Transactions, Categories
-    const cashflowOverviewLinks = screen.getAllByRole('link', { name: /Income & spend/i });
-    expect(cashflowOverviewLinks[0]).toHaveAttribute('href', '/cashflow');
-
-    const cashflowTxLinks = screen.getAllByRole('link', { name: /Transactions/i });
-    expect(cashflowTxLinks[0]).toHaveAttribute('href', '/cashflow/transactions');
-
-    const categoriesLinks = screen.getAllByRole('link', { name: /Categories/i });
-    expect(categoriesLinks[0]).toHaveAttribute('href', '/categories');
-
-    // Manage items: Accounts
-    const accountsLinks = screen.getAllByRole('link', { name: /Accounts/i });
-    expect(accountsLinks[0]).toHaveAttribute('href', '/accounts');
-
-    // Settings icon link in user profile row
-    const settingsLink = screen.getByRole('link', { name: /Settings/i });
-    expect(settingsLink).toHaveAttribute('href', '/settings');
-  });
-
-  it('renders settings icon in user profile row and removes large settings button', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    // Should have exactly 1 settings link (the icon button in user profile row)
-    const settingsLinks = screen.getAllByRole('link', { name: /Settings/i });
-    expect(settingsLinks.length).toBe(1);
-    expect(settingsLinks[0]).toHaveAttribute('aria-label', 'Settings');
-  });
-
-  it('renders logout button next to theme toggle in same row with red styling', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    const logoutBtn = screen.getByRole('button', { name: /log out/i });
-    expect(logoutBtn).toBeInTheDocument();
-    // Must have red styling
-    expect(logoutBtn.className).toContain('text-loss');
-  });
-
-  it('marks active link matching pathname with active indicator', () => {
-    currentPath = '/investments/holdings';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    const holdingsLink = screen.getAllByRole('link', { name: /Holdings/i })[0];
-    expect(holdingsLink).toHaveAttribute('aria-current', 'page');
-
-    const portfolioLink = screen.getAllByRole('link', { name: /Portfolio/i })[0];
-    expect(portfolioLink).not.toHaveAttribute('aria-current', 'page');
-  });
-
-  it('removes non-functional search box per design-1 specification', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    expect(screen.queryByPlaceholderText(/Search\.\.\./i)).not.toBeInTheDocument();
-  });
-
-  it('renders user profile section and logout button in footer', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    expect(screen.getByRole('button', { name: /log out/i })).toBeInTheDocument();
-  });
-
-  it('renders theme mode controls', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    expect(screen.getByRole('button', { name: /light mode/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /dark mode/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /system mode/i })).toBeInTheDocument();
-  });
-
-  it('does not violate hook order when navigating to /login', () => {
-    currentPath = '/investments';
-    const { rerender } = render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    // Change path to /login, which previously caused a hook order violation
-    // because of an early return before a useEffect.
-    currentPath = '/login';
-    
-    expect(() => {
-      rerender(
-        <ThemeProvider>
-          <Sidebar />
-        </ThemeProvider>
-      );
-    }).not.toThrow();
-  });
-
-  it('does not render AI Import link', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    expect(screen.queryByText(/AI Import/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /AI Import/i })).not.toBeInTheDocument();
-  });
-
-  it('renders Home navigation link pointing to /', () => {
-    currentPath = '/';
-    render(
-      <ThemeProvider>
-        <Sidebar />
-      </ThemeProvider>
-    );
-
-    const homeLinks = screen.getAllByRole('link', { name: /Home/i });
-    expect(homeLinks.length).toBeGreaterThan(0);
-    expect(homeLinks[0]).toHaveAttribute('href', '/');
   });
 });

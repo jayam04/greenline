@@ -6,48 +6,68 @@
 **Depends on:** 0003, 0019
 
 ## Problem / Goal
-The shared navigation and page frame need a consistent, theme-aware visual hierarchy and reliable keyboard behavior across desktop and mobile. The current frame uses a fixed desktop sidebar and a mobile drawer; those familiar navigation patterns should remain while their styling, focus treatment, and layout tests are brought in line with the approved design foundation.
+The custom Greenline sidebar duplicates responsive navigation and drawer behavior that Hairline UI provides. Integrating Hairline Sidebar will use the shared design system while retaining Greenline routes, authentication, theme settings, and route-specific layout behavior.
 
 ## Scope
-- In scope: Existing sidebar presentation and interaction states, shared responsive frame, and page header styling.
-- Out of scope: New routes, changing navigation labels or destinations, sidebar collapse/resize/workspace features, authentication changes, and route-specific page redesigns.
+- In scope: Install and integrate Hairline Sidebar, add a static Greenline brand header slot, configure existing routes and account actions, preserve fixed 256px desktop navigation, refine the responsive app frame, and retain the shared page header styling.
+- Out of scope: New routes, changing labels/destinations, enabling sidebar collapse/resizing/shortcut behavior, workspace switching, authentication changes, or route-specific page redesigns.
 
 ## Acceptance criteria
-- [x] The desktop sidebar retains its 256px width and all current route destinations and active-route behavior.
-- [x] The mobile brand header and drawer remain usable; Escape, backdrop, navigation, and close controls behave accessibly with focus returned appropriately.
-- [x] Sidebar surfaces, borders, hover, active, focus, profile, and theme controls use semantic theme tokens across all five palettes and both modes.
-- [x] PageHeader retains its existing props and exposes a consistent title/description/actions hierarchy.
-- [x] ClientLayout preserves login, print, and cashflow transaction special cases and uses the dynamic viewport minimum-height contract.
-- [x] Sidebar and ClientLayout tests, typecheck, lint, and full frontend tests pass.
+- [ ] Hairline Sidebar is installed using its registry and wraps the shared application frame.
+- [ ] The sidebar shows the static Greenline brand, retains all current route destinations and exact-path active behavior, and remains 256px wide on desktop without collapse/resize controls.
+- [ ] Settings remains in navigation; light/dark/system theme choices and logout remain available from the Hairline account menu, with both Auth0 and local logout paths preserved.
+- [ ] The Hairline mobile drawer opens from the app header and closes accessibly on Escape, scrim, and navigation; focus restoration and page inert behavior work.
+- [ ] Login and print routes bypass the sidebar, and the cashflow transactions route retains its bounded dynamic-viewport layout.
+- [ ] PageHeader retains its existing props and responsive title/description/actions hierarchy.
+- [ ] Focused shell tests, typecheck, lint, full frontend tests, and visual review across five palettes and both modes pass.
 
 ## Files to change
 | File | Action (add / edit / delete) | Reason |
 |---|---|---|
-| `frontend/src/components/Sidebar.tsx` | edit | Refine the layout, focus, and mobile drawer interaction after icon adoption. |
-| `frontend/src/styles/common.ts` | edit | Replace hardcoded sidebar colors and dimensions with consistent theme-aware styles. |
-| `frontend/src/components/ClientLayout.tsx` | edit | Refine responsive shell spacing while preserving fixed-sidebar and special-route behavior. |
-| `frontend/src/components/PageHeader.tsx` | edit | Align shared title, description, and actions styling without changing props. |
-| `frontend/src/__tests__/Sidebar.test.tsx` | edit | Verify keyboard focus and mobile open/close behavior. |
-| `frontend/src/__tests__/ClientLayout.test.tsx` | edit | Verify viewport sizing, responsive layout, login, print, and transaction special cases. |
+| `frontend/src/components/sidebar.tsx` | add | Hairline Sidebar registry component; add a static header slot while retaining built-in drawer semantics. |
+| `frontend/src/components/avatar.tsx` | add | Hairline Sidebar account avatar dependency. |
+| `frontend/src/components/number-roll.tsx` | add | Hairline Sidebar badge/avatar animation dependency. |
+| `frontend/src/components/dropdown-menu.tsx` | add | Hairline Sidebar account menu implementation. |
+| `frontend/src/components/floating.ts` | add | Hairline dropdown positioning and dismissal dependency. |
+| `frontend/src/components/menu-list.tsx` | add | Hairline account menu item rendering. |
+| `frontend/src/components/text-morph.tsx` | add | Hairline Sidebar label animation dependency. |
+| `frontend/src/components/modal.tsx` | add | Hairline Sidebar mobile modal helpers. |
+| `frontend/src/components/ui-interaction-motion.ts` | add | Hairline Sidebar shared motion helpers. |
+| `frontend/src/app/globals.css` | edit | Include registry-provided keyframe styles. |
+| `frontend/components.json` | edit | Register the Hairline shadcn registry. |
+| `frontend/src/components/Sidebar.tsx` | edit | Adapt Greenline route, brand, theme, Settings, profile, and logout configuration to Hairline Sidebar. |
+| `frontend/src/styles/common.ts` | edit | Remove obsolete custom sidebar styles. |
+| `frontend/src/components/ClientLayout.tsx` | edit | Compose Hairline Sidebar and mobile trigger while preserving route exceptions. |
+| `frontend/src/components/PageHeader.tsx` | edit | Retain and verify the approved shared header hierarchy. |
+| `frontend/src/__tests__/Sidebar.test.tsx` | edit | Verify Hairline navigation, active route, account actions, desktop contract, and mobile drawer behavior. |
+| `frontend/src/__tests__/ClientLayout.test.tsx` | edit | Verify mobile trigger and login, print, and cashflow transaction layout contracts. |
+| `.agents/changelog.md` | edit | Record the implementation and verification metadata required by repository guidelines. |
 
 ## Implementation plan
-1. Add failing Sidebar tests for keyboard focus visibility, Escape/backdrop/navigation close behavior, and focus restoration.
-2. Refine `styles/common.ts` to use semantic tokens for the sidebar, nav groups, active/hover/focus states, user profile, theme toggle, and logout control.
-3. Update `Sidebar.tsx` to expose accessible mobile drawer semantics, close on Escape and navigation, and restore focus to the menu trigger; preserve existing labels and theme/auth actions.
-4. Refine `ClientLayout.tsx` responsive spacing and preserve route-specific branches. Keep the existing `min-h-dvh` behavior and `lg:pl-64` desktop offset.
-5. Refine `PageHeader.tsx` title/description/action hierarchy without changing its public props.
-6. Run focused Sidebar and ClientLayout tests, `npx tsc --noEmit`, `npm run lint`, full `npx vitest run`, and visual review on desktop/mobile across five palettes and both modes.
+1. Update Sidebar and ClientLayout tests first for Hairline route/active behavior, fixed desktop width, static brand, theme/account actions, mobile drawer close/focus behavior, and route-specific layout; run them to confirm the new integration assertions fail.
+2. Run the exact registry command `npx shadcn@latest add @hairline/sidebar`; inspect its generated source and CSS. Keep all generated files within this approved list and do not add npm dependencies because React, Tailwind v4, and lucide-react are already installed.
+3. Add an optional static header slot to the generated Hairline Sidebar so Greenline remains branded without presenting a fake workspace selector. Use Hairline's built-in dialog/drawer, trigger, scrim, focus handling, and inert content behavior.
+4. Adapt the Greenline wrapper to supply route sections, Hairline icons, Next.js Link, current pathname, user profile, Settings footer item, and account-menu theme/logout actions. Set width to 256, keep collapsed false, and disable resize and shortcut features.
+5. Compose the sidebar and mobile SidebarTrigger in ClientLayout. Keep login and print outside the frame and preserve the cashflow transaction `lg:h-dvh`, `lg:min-h-0`, and overflow behavior. Remove obsolete custom sidebar styles; retain PageHeader's existing public API and responsive hierarchy.
+6. Run focused shell tests, `npx tsc --noEmit`, `npm run lint`, full `npx vitest run`, and visual review on desktop/mobile across five palettes and both modes.
 
 ## Progress log
 - 2026-12-11 — User approved the Issue 0004 plan. This shell sub-issue follows 0019 to avoid overlapping Sidebar edits.
 - 2026-12-11 — Dependencies 0003 and 0019 are Complete; moved to Implementing under the previously approved plan.
 - 2026-12-11 — Added regression coverage for modal semantics, Escape/backdrop/navigation/close dismissal, focus trapping/restoration, responsive layout contracts, token-based focus/hover, and PageHeader hierarchy; confirmed the new behavior fails before implementation.
 - 2026-12-11 — Implemented the accessible mobile drawer, semantic sidebar styling, responsive content sizing, and PageHeader hierarchy while preserving route and 256px desktop contracts.
-- 2026-12-11 — Focused Sidebar/ClientLayout tests pass (21/21); TypeScript passes; lint reports 0 errors and 11 unrelated warnings; full Vitest passes (46 files, 285 tests). Visual review completed across five palettes, light/dark, desktop, and open mobile drawer. Awaiting user confirmation before moving to Complete.
+- 2026-12-11 — The custom sidebar implementation passed focused/full tests and visual review. Its mobile drawer code is superseded by the user-requested Hairline Sidebar integration; the route/layout and PageHeader refinements remain part of this issue.
+- 2026-12-11 — User approved the revised Hairline Sidebar integration plan. Issue scope and file list expanded before implementation.
+- 2026-12-11 — Installed Hairline Sidebar and integrated route, account, and responsive shell behavior; focused suite passed (11 tests). Lint passed with 11 existing warnings. Full suite exposed four legacy sidebar/auth assertions, and typecheck exposed a case-only Sidebar module collision. Requested an issue file-list amendment before proceeding with the required module rename and affected legacy test updates.
 
 ## Proof of changes
-All acceptance criteria are satisfied, pending user confirmation. Focused `Sidebar.test.tsx` and `ClientLayout.test.tsx`: 21 passed. `npx tsc --noEmit`: passed. `npm run lint`: 0 errors and 11 warnings in unrelated files. Full `npx vitest run --reporter=dot`: 46 files and 285 tests passed. Captured and reviewed desktop and open mobile drawer views across lime, indigo, paper, graphite, and amber palettes in light and dark modes; temporary screenshots were stored under `/tmp`. Hairline Sidebar MCP reference informed modal drawer semantics; the component itself was not installed.
+Hairline integration and verification pending. Previous custom sidebar focused/full tests and theme review passed; repeat all checks after replacing its drawer implementation.
 
 ## Notes / Decisions
-- Keep fixed 256px desktop navigation and the existing mobile header/drawer. Use Hairline Sidebar only as a reference for modal drawer semantics and keyboard behavior; do not install it or add its resizing and collapse features.
-- Keep navigation labels and route matching unchanged. The dynamic viewport test expectation was corrected in Issue 0003; this issue may extend that test only for the shell contracts listed above.
+- Use Hairline Sidebar from the registry via `npx shadcn@latest add @hairline/sidebar`; preserve the Hairline license headers and record the registry files in this issue.
+- Keep Greenline's static brand in a small header slot added to the local registry component. Do not model Greenline as a workspace.
+- Preserve the existing fixed 256px desktop panel and disable collapse, resizing, and keyboard shortcuts. Hairline's responsive mobile drawer remains enabled.
+- Keep Settings in navigation. Put light/dark/system checkable menu choices and the existing Auth0/local logout action in the Hairline account menu.
+- Hairline's dropdown menu is installed as `frontend/src/components/dropdown-menu.tsx`; it does not overwrite Greenline's existing `components/ui/dropdown-menu.tsx`.
+- `lucide-react` is already installed. No package manifest or lockfile change is expected from the registry install.
+- User explicitly requested the Hairline component after the original shell implementation was ready for review; that implementation's custom drawer and sidebar styling are superseded by this approved scope update.

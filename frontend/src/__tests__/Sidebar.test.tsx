@@ -82,6 +82,7 @@ describe('Hairline Sidebar integration', () => {
     renderShell();
     const sidebar = document.querySelector('aside');
     expect(sidebar).toHaveStyle({ width: '256px' });
+    expect(sidebar).toHaveClass('lg:sticky', 'lg:top-0', 'lg:h-dvh');
     expect(screen.queryByRole('separator', { name: 'Resize sidebar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /collapse sidebar/i })).not.toBeInTheDocument();
   });

@@ -1,3 +1,33 @@
+### [2026-12-11 20:01:34 UTC] fix(frontend): keep desktop sidebar full-height while scrolling
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T20:01:34Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "keep desktop sidebar full-height while scrolling",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/components/hairline-sidebar.tsx"
+  ],
+  "rationale": "Keep the desktop navigation visible across the full viewport height on long pages by sticking it to the top of the viewport, while leaving Hairline's mobile drawer behavior intact.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot && npx tsc --noEmit && npm run lint && npx vitest run --reporter=dot",
+    "result": "Focused shell tests: 2 files / 11 tests passed. TypeScript passed. Lint exited 0 with 11 existing warnings. Full Vitest: 46 files / 275 tests passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Made the desktop Hairline sidebar sticky and viewport-height, and added a regression assertion.
+- **Rationale**: Keep navigation full-height and visible as users scroll long pages without changing the mobile drawer.
+- **Verification**:
+  - Focused shell tests: 11 passed; full frontend suite: 275 passed across 46 files.
+  - TypeScript passed; lint had zero errors and 11 existing warnings.
+
 ### [2026-12-11 19:57:45 UTC] fix(frontend): resolve Hairline Sidebar filename casing conflict
 
 <!-- changelog-entry-json

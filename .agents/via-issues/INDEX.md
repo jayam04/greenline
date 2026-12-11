@@ -3,3 +3,20 @@
 | Number | Title | Status | Parent issue | Last updated |
 |---|---|---|---|---|
 | 0001 | Establish issue-only workflow | Drafting | N/A | 2026-12-11 |
+| 0002 | Redesign Greenline frontend | Drafting | N/A | 2026-12-11 |
+| 0003 | Establish shared design tokens and UI foundations | Drafting | 0002 | 2026-12-11 |
+| 0004 | Redesign app shell and navigation with Hairline icons | Drafting | 0002 | 2026-12-11 |
+| 0005 | Redesign overview dashboard | Drafting | 0002 | 2026-12-11 |
+| 0006 | Redesign investment portfolio page | Drafting | 0002 | 2026-12-11 |
+| 0007 | Redesign investment holdings | Drafting | 0002 | 2026-12-11 |
+| 0008 | Redesign investment transactions | Drafting | 0002 | 2026-12-11 |
+| 0009 | Redesign investment valuations | Drafting | 0002 | 2026-12-11 |
+| 0010 | Redesign investment discrepancies and reconciliation | Drafting | 0002 | 2026-12-11 |
+| 0011 | Redesign cashflow overview | Drafting | 0002 | 2026-12-11 |
+| 0012 | Redesign cashflow transactions | Drafting | 0002 | 2026-12-11 |
+| 0013 | Redesign bank transactions | Drafting | 0002 | 2026-12-11 |
+| 0014 | Redesign categories | Drafting | 0002 | 2026-12-11 |
+| 0015 | Redesign account management | Drafting | 0002 | 2026-12-11 |
+| 0016 | Redesign settings | Drafting | 0002 | 2026-12-11 |
+| 0017 | Redesign login | Drafting | 0002 | 2026-12-11 |
+| 0018 | Redesign print transactions view | Drafting | 0002 | 2026-12-11 |

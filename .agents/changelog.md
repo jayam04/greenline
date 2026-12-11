@@ -32,6 +32,54 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-11 15:09:33 UTC] docs(agents): draft full frontend redesign issue tree
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T15:09:33Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft full frontend redesign issue tree",
+  "affected_files": [
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0002-redesign-greenline-frontend.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/drafting/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/drafting/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/drafting/0006-redesign-investment-portfolio.md",
+    ".agents/via-issues/drafting/0007-redesign-investment-holdings.md",
+    ".agents/via-issues/drafting/0008-redesign-investment-transactions.md",
+    ".agents/via-issues/drafting/0009-redesign-investment-valuations.md",
+    ".agents/via-issues/drafting/0010-redesign-investment-reconciliation.md",
+    ".agents/via-issues/drafting/0011-redesign-cashflow-overview.md",
+    ".agents/via-issues/drafting/0012-redesign-cashflow-transactions.md",
+    ".agents/via-issues/drafting/0013-redesign-bank-transactions.md",
+    ".agents/via-issues/drafting/0014-redesign-categories.md",
+    ".agents/via-issues/drafting/0015-redesign-account-management.md",
+    ".agents/via-issues/drafting/0016-redesign-settings.md",
+    ".agents/via-issues/drafting/0017-redesign-login.md",
+    ".agents/via-issues/drafting/0018-redesign-print-transactions.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Break the full frontend redesign into reviewable, route-focused issues under an umbrella issue before any implementation begins.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue template sections, numbering, parent references, index rows, and changelog JSON metadata",
+    "result": "PASSED: 17 new issue files validated for template sections, Drafting status, parent links, index rows, changelog JSON paths, and git diff whitespace."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Drafted the parent redesign issue and 16 route/foundation sub-issues.
+- **Rationale**: Keep a whole-site visual redesign small enough to review, plan, approve, and implement incrementally.
+- **Key Changes**:
+  - `.agents/via-issues/drafting/`: Added issues 0002–0018, all in Drafting, with scope, acceptance criteria, and likely files.
+  - `.agents/via-issues/INDEX.md`: Added parent and sub-issue entries.
+- **Verification**:
+  - Command: Validate issue template sections, numbering, parent references, index rows, and changelog JSON metadata.
+  - Output: 17 new issue files validated for template sections, Drafting status, parent links, index rows, changelog JSON paths, and `git diff --check`.
+
 ### [2026-12-11 14:36:23 UTC] docs(agents): add issue-only workflow skill
 
 <!-- changelog-entry-json

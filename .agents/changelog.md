@@ -1,3 +1,38 @@
+### [2026-12-11 19:57:45 UTC] fix(frontend): resolve Hairline Sidebar filename casing conflict
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:57:45Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "resolve Hairline Sidebar filename casing conflict",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/Auth0Integration.test.tsx",
+    "frontend/src/__tests__/SidebarThemeStylex.test.tsx",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/components/sidebar.tsx",
+    "frontend/src/components/hairline-sidebar.tsx"
+  ],
+  "rationale": "TypeScript treats the generated lowercase sidebar module and Greenline's uppercase Sidebar wrapper as a case-only filename conflict. The user approved renaming the Hairline module and adding the affected legacy integration tests to Issue 0020.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx tsc --noEmit && npm run lint && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx src/__tests__/Auth0Integration.test.tsx src/__tests__/SidebarThemeStylex.test.tsx --reporter=dot && npx vitest run --reporter=dot",
+    "result": "TypeScript passed. Lint exited 0 with 11 existing warnings. Focused integration suite: 4 files / 28 tests passed. Full Vitest: 46 files / 275 tests passed. Browser visual review unavailable because no browser is connected. `npm run build` was interrupted after remaining at optimized-build startup without output."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Renamed Hairline Sidebar to a case-safe module path and updated the shell consumers and existing integration assertions.
+- **Rationale**: TypeScript rejected the registry `sidebar.tsx` alongside Greenline `Sidebar.tsx`; the user approved the Issue 0020 file-list expansion.
+- **Verification**:
+  - TypeScript passed; focused tests: 28 passed; full frontend tests: 275 passed across 46 files.
+  - Lint: 0 errors, 11 existing warnings.
+  - Visual review was unavailable because no browser connection was present. The production build attempt stalled at optimized-build startup and was interrupted.
+
 ### [2026-12-11 19:42:44 UTC] feat(frontend): integrate Hairline Sidebar into the shared app shell
 
 <!-- changelog-entry-json

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Sidebar as HairlineSidebar, type SidebarSection } from "@/components/sidebar";
+import { Sidebar as HairlineSidebar, type SidebarSection } from "@/components/hairline-sidebar";
 import { removeAuthToken } from "@/lib/api";
 import { useTheme } from "@/components/ThemeProvider";
 import { HomeIcon } from "@/components/icons/home";

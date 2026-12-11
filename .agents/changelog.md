@@ -1,3 +1,105 @@
+### [2026-12-11 17:15:17 UTC] fix(agents): unblock frontend verification and stage shell issues
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T17:15:17Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "correct stale ClientLayout test expectation and stage approved shell sub-issues",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/via-issues/drafting/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/blocked/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/blocked/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/blocked/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/ClientLayout.test.tsx"
+  ],
+  "rationale": "Issue 0003 requires full frontend verification, while the existing ClientLayout test expected the obsolete min-h-screen class. Correct the test expectation within the user-approved scope update, then stage the approved Issue 0004 plan as two reviewable child issues.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/ClientLayout.test.tsx && npx vitest run && npx tsc --noEmit && npm run lint; validate issue templates, changelog JSON, and git diff --check",
+    "result": "ClientLayout: 3 passed; full Vitest: 46 files / 277 tests passed; TypeScript passed; lint: 0 errors, 11 unrelated warnings. All 114 changelog JSON blocks parse; issue templates and index statuses verified; `git diff --check` passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Corrected the stale ClientLayout expectation and staged Issue 0004 under two child issues.
+- **Rationale**: Restore full frontend test verification and keep the shared shell/icon work within the issue workflow’s file-size guidance.
+- **Key Changes**:
+  - Added `ClientLayout.test.tsx` to Issue 0003’s approved file list and changed its expectation to `min-h-dvh`.
+  - Reorganized Issue 0004 as a blocked parent and created blocked issues 0019 and 0020 with the approved file lists and plans.
+  - Updated the issue index; no Issue 0004 implementation files were changed.
+- **Verification**:
+  - ClientLayout tests: 3 passed; full Vitest: 277 passed.
+  - TypeScript passed; lint had 0 errors and 11 unrelated warnings.
+  - All 114 changelog JSON blocks parse; issue templates and index statuses verified; `git diff --check` passed.
+
+### [2026-12-11 17:00:54 UTC] docs(agents): record Issue 0003 visual review
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T17:00:54Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "record user visual review for Issue 0003",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md"
+  ],
+  "rationale": "Keep the issue proof current with the user's visual-review confirmation while preserving the outstanding full-suite verification criterion.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue status and changelog JSON; git diff --check",
+    "result": "PASSED: user visual review recorded; Issue 0003 remains Implementing because full Vitest has one unrelated failure."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Recorded the user’s visual review of Issue 0003.
+- **Rationale**: Update the issue proof after the user confirmed the design looks good while retaining the unresolved automated verification result.
+- **Key Changes**:
+  - Marked the visual review acceptance criterion complete in Issue 0003.
+  - Kept Issue 0003 Implementing because the full Vitest suite still has one unrelated failure.
+- **Verification**:
+  - All 113 changelog JSON blocks parse; issue status and visual review record verified; `git diff --check` passed.
+
+### [2026-12-11 16:29:03 UTC] docs(agents): approve and block overview dashboard plan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T16:29:03Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "record approved overview dashboard plan and dependency block",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/blocked/0005-redesign-overview-dashboard.md"
+  ],
+  "rationale": "Record the user-approved finance-first dashboard plan, include the required CommunityPanel file in its approved scope, and prevent implementation while its declared dependencies remain incomplete.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "python3 JSON-parse all changelog metadata blocks; git diff --check",
+    "result": "PASSED: all 112 changelog metadata blocks parse as JSON; issue template, phase move, index, and git diff --check verified."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Recorded the approved dashboard redesign plan and its dependency block.
+- **Rationale**: Keep Issue 0005’s approved file scope and detailed plan reviewable while enforcing its dependencies on Issues 0003 and 0004.
+- **Key Changes**:
+  - Moved Issue 0005 from Drafting to Blocked and added the approved implementation plan.
+  - Added `CommunityPanel.tsx` to the issue’s file list for its bounded overview presentation.
+  - Updated the issue index.
+- **Verification**:
+  - All 112 changelog metadata blocks parse as JSON; issue template, phase move, index, and `git diff --check` verified.
+
 ### [2026-12-11 16:09:54 UTC] style(frontend): refine shared design tokens and core controls
 
 <!-- changelog-entry-json

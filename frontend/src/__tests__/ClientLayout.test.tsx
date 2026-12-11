@@ -29,7 +29,7 @@ describe('ClientLayout Component', () => {
     // Root wrapper must have flex-col and lg:flex-row to properly stack mobile header above content
     const rootWrapper = container.firstElementChild as HTMLElement;
     expect(rootWrapper).toBeInTheDocument();
-    expect(rootWrapper.className).toContain('min-h-screen');
+    expect(rootWrapper.className).toContain('min-h-dvh');
     expect(rootWrapper.className).toContain('flex');
     expect(rootWrapper.className).toContain('flex-col');
     expect(rootWrapper.className).toContain('lg:flex-row');

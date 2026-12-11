@@ -5,8 +5,8 @@
 | 0001 | Establish issue-only workflow | Drafting | N/A | 2026-12-11 |
 | 0002 | Redesign Greenline frontend | Drafting | N/A | 2026-12-11 |
 | 0003 | Refine shared design tokens and core controls | Implementing | 0002 | 2026-12-11 |
-| 0004 | Redesign app shell and navigation with Hairline icons | Drafting | 0002 | 2026-12-11 |
-| 0005 | Redesign overview dashboard | Drafting | 0002 | 2026-12-11 |
+| 0004 | Redesign app shell and navigation with Hairline icons | Blocked | 0002 | 2026-12-11 |
+| 0005 | Redesign overview dashboard | Blocked | 0002 | 2026-12-11 |
 | 0006 | Redesign investment portfolio page | Drafting | 0002 | 2026-12-11 |
 | 0007 | Redesign investment holdings | Drafting | 0002 | 2026-12-11 |
 | 0008 | Redesign investment transactions | Drafting | 0002 | 2026-12-11 |
@@ -20,3 +20,5 @@
 | 0016 | Redesign settings | Drafting | 0002 | 2026-12-11 |
 | 0017 | Redesign login | Drafting | 0002 | 2026-12-11 |
 | 0018 | Redesign print transactions view | Drafting | 0002 | 2026-12-11 |
+| 0019 | Adopt Hairline icons in the app sidebar | Blocked | 0004 | 2026-12-11 |
+| 0020 | Redesign the shared app shell | Blocked | 0004 | 2026-12-11 |

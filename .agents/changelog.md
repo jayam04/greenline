@@ -1,3 +1,44 @@
+### [2026-12-11 16:09:54 UTC] style(frontend): refine shared design tokens and core controls
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T16:09:54Z",
+  "type": "style",
+  "scope": "frontend",
+  "summary": "refine shared design tokens and core controls",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md",
+    "frontend/src/__tests__/OliveTheme.test.tsx",
+    "frontend/src/__tests__/DesignTokens.test.tsx",
+    "frontend/src/app/globals.css",
+    "frontend/src/components/ui/button.tsx",
+    "frontend/src/components/ui/card.tsx"
+  ],
+  "rationale": "Make card and popover surfaces follow active palette tokens, improve cross-theme contrast, and align shared controls with the approved issue plan and Hairline design guidance.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/DesignTokens.test.tsx && npx tsc --noEmit && npm run lint && npx vitest run",
+    "result": "Focused tests passed (25/25); TypeScript passed; lint completed with 0 errors and 11 unrelated warnings; full Vitest 276/277 passed with one unrelated ClientLayout assertion failure (expected min-h-screen, received min-h-dvh)."
+  }
+}
+-->
+
+- **Type / Scope**: `style(frontend)`
+- **Summary**: Refined shared design tokens, buttons, and cards under Issue 0003.
+- **Rationale**: Correct surface aliases, verify color contrast in all themes, and give shared controls consistent semantic styling.
+- **Key Changes**:
+  - Updated theme card/popover aliases and semantic color contrast values.
+  - Updated Button and Card base classes while preserving Base UI and CVA APIs.
+  - Replaced the narrow OliveTheme test with DesignTokens coverage.
+  - Recorded Issue 0003 progress and its verification blocker.
+- **Verification**:
+  - Focused DesignTokens suite: 25 passed.
+  - TypeScript passed; lint had 0 errors and 11 unrelated warnings.
+  - Full Vitest: 276 passed, 1 unrelated ClientLayout assertion failed.
+
 # Project Changelog
 
 This document maintains an automated, continuous, and machine-parseable log of all engineering changes made to the Greenline repository by AI agents and developers.
@@ -31,6 +72,39 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 ---
 
 ## Log of Changes
+
+### [2026-12-11 15:48:53 UTC] docs(agents): complete design foundation issue plan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T15:48:53Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "complete design foundation issue plan",
+  "affected_files": [
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/blocked/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Make issue 0003 implementation-ready with a scoped file list, acceptance criteria, test plan, and recorded Hairline MCP prerequisite while respecting the issue workflow.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue template sections, blocked status/index consistency, affected paths, changelog JSON, and git diff whitespace",
+    "result": "PASSED: issue template sections, blocked status/index consistency, issue rename, changelog JSON parsing, affected paths, and git diff whitespace."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Completed the shared design foundation plan for issue 0003.
+- **Rationale**: Specify a finance-focused token and core-control refinement, including correction of fixed light card surfaces in dark palettes, before implementation.
+- **Key Changes**:
+  - `.agents/via-issues/blocked/0003-refine-shared-design-tokens-and-core-controls.md`: Added full scope, file list, acceptance criteria, ordered implementation and test plan, and Hairline MCP blocker.
+  - `.agents/via-issues/INDEX.md`: Updated issue 0003 title and status.
+- **Verification**:
+  - Command: Validate issue template sections, blocked status/index consistency, affected paths, changelog JSON, and `git diff --check`.
+  - Output: Issue template sections, blocked status/index consistency, issue rename, changelog JSON parsing, affected paths, and `git diff --check` passed.
 
 ### [2026-12-11 15:09:33 UTC] docs(agents): draft full frontend redesign issue tree
 

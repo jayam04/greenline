@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 0001 | Establish issue-only workflow | Drafting | N/A | 2026-12-11 |
 | 0002 | Redesign Greenline frontend | Drafting | N/A | 2026-12-11 |
-| 0003 | Establish shared design tokens and UI foundations | Drafting | 0002 | 2026-12-11 |
+| 0003 | Refine shared design tokens and core controls | Implementing | 0002 | 2026-12-11 |
 | 0004 | Redesign app shell and navigation with Hairline icons | Drafting | 0002 | 2026-12-11 |
 | 0005 | Redesign overview dashboard | Drafting | 0002 | 2026-12-11 |
 | 0006 | Redesign investment portfolio page | Drafting | 0002 | 2026-12-11 |

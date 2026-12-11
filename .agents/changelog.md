@@ -32,6 +32,45 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 
 ## Log of Changes
 
+### [2026-12-11 14:36:23 UTC] docs(agents): add issue-only workflow skill
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T14:36:23Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "add issue-only workflow skill",
+  "affected_files": [
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/TEMPLATE.md",
+    ".agents/via-issues/drafting/0001-establish-issue-only-workflow.md",
+    ".agents/via-issues/planning/.gitkeep",
+    ".agents/via-issues/implementing/.gitkeep",
+    ".agents/via-issues/blocked/.gitkeep",
+    ".agents/via-issues/complete/.gitkeep",
+    ".agents/via-issues/skipped/.gitkeep",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Require Greenline agents to track work and obtain explicit issue and plan approvals before implementation, while recording issue lifecycle and verification consistently.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue/template structure, index entry, and changelog JSON metadata",
+    "result": "PASSED: six phase folders, template headings, issue/index consistency, changelog JSON parsing, affected paths, and git diff check."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Added the `via-issues-only` skill and initialized its issue tracker.
+- **Rationale**: Establish a consistent, approval-gated issue workflow for all agent work in Greenline.
+- **Key Changes**:
+  - `.agents/skills/via-issues-only/SKILL.md`: Documented issue-only enforcement, approval gates, phase roles, and session-start checks.
+  - `.agents/via-issues/`: Added the phase folders, index, template, and initial Drafting issue.
+- **Verification**:
+  - Command: Validate issue/template structure, index entry, and changelog JSON metadata.
+  - Output: Six phase folders, template headings, issue/index consistency, changelog JSON parsing, affected paths, and `git diff --check` passed.
+
 ### [2026-12-08 18:59:45 UTC] fix(mcp): expose typed transaction mutation inputs
 
 <!-- changelog-entry-json

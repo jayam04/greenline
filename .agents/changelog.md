@@ -1,3 +1,95 @@
+### [2026-12-14 13:06:59 UTC] docs(agents): move selected-bank cashflow issue to implementation
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T13:06:59Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "move approved selected-bank cashflow issue to implementation",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/planning/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/implementing/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "The user approved the completed Issue 0021 implementation plan, authorizing the scoped files listed by the issue to be changed.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Verify issue phase file, Status field, INDEX status, changelog JSON, and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved approved Issue 0021 from Planning to Implementing.
+- **Rationale**: The user approved the plan and the issue's listed frontend, API, and test files are now authorized for implementation.
+- **Verification**:
+  - Phase file, Status field, index row, changelog JSON, and diff whitespace verified.
+
+### [2026-12-14 12:50:15 UTC] docs(agents): approve and plan selected-bank cashflow issue
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T12:50:15Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "approve and plan selected-bank cashflow issue",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/planning/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "The user approved Drafting issue 0021. Move it to Planning and specify a frontend/backend implementation that links existing payment records atomically instead of duplicating account movements.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate Issue 0021 template sections, Planning status and implementation steps; verify INDEX status, changelog JSON, and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved approved Issue 0021 to Planning and detailed its cross-layer implementation and validation plan.
+- **Rationale**: Specify atomic linking of existing bank payments before code work so the feature cannot duplicate account movements or bypass cashflow balance validation.
+- **Key Changes**:
+  - Moved the issue from `drafting/` to `planning/`, updated its Status, and completed the implementation plan and risk notes.
+  - Updated the index status to Planning.
+- **Verification**:
+  - Issue template, status, plan, index row, changelog JSON, and diff whitespace verified.
+
+### [2026-12-14 10:43:04 UTC] docs(agents): draft selected-bank cashflow issue
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T10:43:04Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft issue for creating cashflow from selected bank transactions",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "Track the feature as a standalone drafting issue because the existing frontend redesign parent excludes backend/API changes.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate Issue 0021 template sections and INDEX entry; parse every .agents/changelog.md JSON block; git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Added Drafting issue 0021 for grouping selected unlinked bank payments into one cashflow transaction.
+- **Rationale**: Specify the frontend flow and atomic backend linking needed to avoid duplicate payment rows while keeping this feature outside the redesign parent’s API scope.
+- **Key Changes**:
+  - `.agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md`: Added goal, scope, acceptance criteria, implementation file list, and user-confirmed interaction decisions.
+  - `.agents/via-issues/INDEX.md`: Added issue 0021 as Drafting.
+- **Verification**:
+  - Template structure, index entry, changelog JSON, and diff whitespace verified.
+
 ### [2026-12-11 20:01:34 UTC] fix(frontend): keep desktop sidebar full-height while scrolling
 
 <!-- changelog-entry-json
@@ -4542,3 +4634,43 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - Configured `conftest.py` with multi-session safety, table truncations, and User 0 persistence.
 - **Verification**:
   - All 118 backend tests passed against Oracle 23ai.
+
+### [2026-12-14 13:17:47 UTC] feat(cashflow): link selected bank transactions to cashflow
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T13:17:47Z",
+  "type": "feat",
+  "scope": "cashflow",
+  "summary": "create a categorized cashflow from selected existing bank transactions",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0021-create-cashflow-from-selected-bank-transactions.md",
+    "frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx",
+    "frontend/src/components/CashflowModal.tsx",
+    "frontend/src/__tests__/BankTransactionsPage.test.tsx",
+    "services/networth/app/schemas/schemas.py",
+    "services/networth/app/api/routers/cashflow.py",
+    "services/networth/tests/test_bank_transactions.py"
+  ],
+  "rationale": "Allow users to group selected unlinked bank payment records under one categorized cashflow without creating duplicate payment rows, while preserving the existing cashflow creation contract.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run && npx tsc --noEmit && npm run lint; cd ../services/networth && pytest -q tests/test_bank_transactions.py && python -m compileall -q app/api/routers/cashflow.py app/schemas/schemas.py tests/test_bank_transactions.py; git diff --check",
+    "result": "PARTIAL: frontend 46 files and 278 tests passed; TypeScript and lint passed (11 warnings); Python compileall and diff checks passed; backend pytest could not collect because aio_pika is not installed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(cashflow)`
+- **Summary**: Added a reviewed flow that links selected unlinked bank payments to one categorized cashflow.
+- **Rationale**: Reuse the selected source payments so categorization does not duplicate account activity.
+- **Key Changes**:
+  - Added selection, filter reset, selected count, and cashflow form handoff to the bank transactions page.
+  - Prefilled and locked source payment details in the existing cashflow modal; submitted source IDs without payment creation data.
+  - Added API locking, ownership/link-state validation, stored-payment balancing, and atomic linking while retaining ordinary payment creation.
+  - Added frontend and backend regression coverage; documented execution limits in Issue 0021.
+- **Verification**:
+  - Frontend: 46 test files and 278 tests passed; TypeScript passed; lint passed with 11 warnings.
+  - Backend: source files compile; pytest was blocked during collection by missing `aio_pika`.
+  - `git diff --check` passed.

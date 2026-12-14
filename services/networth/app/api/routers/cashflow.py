@@ -1,6 +1,7 @@
 import datetime
 import json
 import math
+from types import SimpleNamespace
 from typing import List, Optional, Union
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -433,13 +434,43 @@ async def create_cashflow_transaction(
     current_user: User = Depends(get_current_user)
 ):
     u_id = get_user_id(current_user)
-    if not tx_in.payments:
+    has_bank_transactions = tx_in.bank_transaction_ids is not None
+    if has_bank_transactions == bool(tx_in.payments):
+        raise HTTPException(status_code=400, detail="Provide either payments or bank_transaction_ids")
+    bank_payments = []
+    if has_bank_transactions:
+        requested_ids = tx_in.bank_transaction_ids or []
+        if not requested_ids or len(requested_ids) != len(set(requested_ids)):
+            raise HTTPException(status_code=400, detail="Bank transaction selection is empty or contains duplicates")
+        locked_result = await db.execute(
+            select(CashflowPayment)
+            .where(
+                CashflowPayment.payment_id.in_(requested_ids),
+                CashflowPayment.user_id == u_id,
+                CashflowPayment.cashflow_id.is_(None),
+            )
+            .with_for_update()
+        )
+        bank_payments = list(locked_result.scalars().all())
+        if len(bank_payments) != len(requested_ids):
+            raise HTTPException(status_code=409, detail="One or more bank transactions are unavailable or already linked")
+        payments_by_id = {row.payment_id: row for row in bank_payments}
+        bank_payments = [payments_by_id[payment_id] for payment_id in requested_ids]
+        payments = [SimpleNamespace(
+            account_id=row.account_id,
+            amount=row.amount,
+            date=row.transaction_date,
+            description=row.description,
+        ) for row in bank_payments]
+    else:
+        payments = tx_in.payments or []
+    if not payments:
         raise HTTPException(status_code=400, detail="At least one funding payment method is required")
     if not tx_in.items:
         raise HTTPException(status_code=400, detail="At least one category line item is required")
 
     # 1. Fetch accounts to verify currencies and ownership
-    acc_ids = [p.account_id for p in tx_in.payments]
+    acc_ids = [p.account_id for p in payments]
     acc_stmt = select(Account).where(Account.account_id.in_(acc_ids), Account.user_id == u_id)
     acc_res = await db.execute(acc_stmt)
     accounts = {a.account_id: a for a in acc_res.scalars().all()}
@@ -461,7 +492,7 @@ async def create_cashflow_transaction(
         categories_map = {}
 
     # 3. Determine primary currency
-    currencies = set(accounts[p.account_id].currency or "EUR" for p in tx_in.payments if p.account_id in accounts)
+    currencies = set(accounts[p.account_id].currency or "EUR" for p in payments if p.account_id in accounts)
     if len(currencies) > 1:
         primary_currency = "EUR"
     elif tx_in.currency:
@@ -475,13 +506,13 @@ async def create_cashflow_transaction(
     has_income_cat = any(categories_map.get(i.category_id) and categories_map[i.category_id].category_type == "INCOME" for i in tx_in.items)
     has_expense_cat = any(categories_map.get(i.category_id) and categories_map[i.category_id].category_type in ["EXPENSE", "SPEND"] for i in tx_in.items)
 
-    has_outflow = any(p.amount < 0 for p in tx_in.payments)
-    has_inflow = any(p.amount > 0 for p in tx_in.payments)
-    is_multi_payment = len(tx_in.payments) > 1
+    has_outflow = any(p.amount < 0 for p in payments)
+    has_inflow = any(p.amount > 0 for p in payments)
+    is_multi_payment = len(payments) > 1
 
     net_payments_tx_curr = sum(
         convert_currency(p.amount, accounts[p.account_id].currency if p.account_id in accounts else primary_currency, primary_currency)
-        for p in tx_in.payments
+        for p in payments
     )
     total_items_tx_curr = sum(
         i.amount for i in tx_in.items
@@ -497,11 +528,11 @@ async def create_cashflow_transaction(
     if is_transfer:
         outflow_eur = sum(
             convert_currency_to_eur(abs(p.amount), accounts[p.account_id].currency if p.account_id in accounts else "EUR")
-            for p in tx_in.payments if p.amount < 0
+            for p in payments if p.amount < 0
         )
         inflow_eur = sum(
             convert_currency_to_eur(abs(p.amount), accounts[p.account_id].currency if p.account_id in accounts else "EUR")
-            for p in tx_in.payments if p.amount > 0
+            for p in payments if p.amount > 0
         )
         if outflow_eur > 0 and inflow_eur > 0:
             diff_pct = abs(outflow_eur - inflow_eur) / max(outflow_eur, inflow_eur)
@@ -510,8 +541,8 @@ async def create_cashflow_transaction(
                     status_code=400,
                     detail=f"Transfer outflow ({outflow_eur:.2f} EUR) and inflow ({inflow_eur:.2f} EUR) differ by more than 5% FX tolerance."
                 )
-        dest_pmt = next((p for p in tx_in.payments if p.amount > 0), None)
-        final_total = dest_pmt.amount if dest_pmt else max(abs(p.amount) for p in tx_in.payments)
+        dest_pmt = next((p for p in payments if p.amount > 0), None)
+        final_total = dest_pmt.amount if dest_pmt else max(abs(p.amount) for p in payments)
         resolved_kind = "TRANSFER"
     else:
         diff = abs(abs(net_payments_tx_curr) - total_items_tx_curr)
@@ -546,16 +577,20 @@ async def create_cashflow_transaction(
     await db.refresh(tx)
 
     # Create payments
-    for p in tx_in.payments:
-        pmt = CashflowPayment(
-            user_id=u_id,
-            cashflow_id=tx.cashflow_id,
-            account_id=p.account_id,
-            amount=p.amount,
-            transaction_date=p.date or tx.transaction_date,
-            description=p.description or tx.title
-        )
-        db.add(pmt)
+    if bank_payments:
+        for pmt in bank_payments:
+            pmt.cashflow_id = tx.cashflow_id
+    else:
+        for p in payments:
+            pmt = CashflowPayment(
+                user_id=u_id,
+                cashflow_id=tx.cashflow_id,
+                account_id=p.account_id,
+                amount=p.amount,
+                transaction_date=p.date or tx.transaction_date,
+                description=p.description or tx.title
+            )
+            db.add(pmt)
 
     # Create items
     for i in tx_in.items:
@@ -572,7 +607,7 @@ async def create_cashflow_transaction(
     await db.commit()
     await cache_service.invalidate_user_snapshot_cache(u_id)
     await cache_service.invalidate_user_cashflow_cache(u_id)
-    activity_date = min([tx.transaction_date] + [p.date or tx.transaction_date for p in tx_in.payments])
+    activity_date = min([tx.transaction_date] + [p.date or tx.transaction_date for p in payments])
     await request_history_recalculation(u_id, activity_date, "cashflow_created")
     return await get_cashflow_transaction(tx.cashflow_id, db=db, current_user=current_user)
 

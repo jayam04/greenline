@@ -443,7 +443,8 @@ class CashflowTransactionCreate(BaseModel):
     currency: Optional[str] = None
     transaction_kind: Optional[str] = None # EXPENSE, INCOME, TRANSFER
     notes: Optional[str] = None
-    payments: List[CashflowPaymentCreate]
+    payments: Optional[List[CashflowPaymentCreate]] = None
+    bank_transaction_ids: Optional[List[int]] = None
     items: List[CashflowItemCreate]
 
 class CashflowTransactionUpdate(BaseModel):

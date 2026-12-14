@@ -22,3 +22,4 @@
 | 0018 | Redesign print transactions view | Drafting | 0002 | 2026-12-11 |
 | 0019 | Adopt Hairline icons in the app sidebar | Complete | 0004 | 2026-12-11 |
 | 0020 | Redesign the shared app shell | Implementing | 0004 | 2026-12-11 |
+| 0021 | Create a cashflow transaction from selected bank transactions | Implementing | N/A | 2026-12-14 |

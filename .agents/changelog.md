@@ -1,3 +1,29 @@
+### [2026-12-29 15:04:09 UTC] feat(agents): track new Greenline work with native GitHub issue statuses
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T15:04:09Z",
+  "type": "feat",
+  "scope": "agents",
+  "summary": "track new Greenline work with native GitHub issue statuses",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".github/ISSUE_TEMPLATE/agentic-issue.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md"
+  ],
+  "rationale": "Use GitHub approvals and one implementation PR for new work while preserving existing local records.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Parse YAML, check fields, approval examples and PR references, run GitHub discovery and verify status transitions",
+    "result": "Passed local checks. GitHub returned issues 43\u201345 in progress. Form rendering requires deployment to the default branch."
+  }
+}
+-->
+
+- Added the issue form and PR template for GitHub issues 43–45.
+- Passed local checks. GitHub returned issues 43–45 in progress. Form rendering requires deployment to the default branch.
+
 ### [2026-12-29 14:37:51 UTC] docs(agents): move approved workflow issues to implemented
 
 <!-- changelog-entry-json

@@ -1,0 +1,55 @@
+name: Greenline change request
+description: Request a bug fix, feature or workflow change. Set the issue status to Draft after submission.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problem / Goal
+      description: Describe the current behavior, how to reproduce it and the expected outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: State what belongs in this change and what should stay unchanged.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes as a Markdown checklist.
+      placeholder: "- [ ] A user can reproduce the expected outcome."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and related issues
+      description: Link prerequisites, parent and sub-issues. Add native relationships after submission.
+  - type: textarea
+    id: files
+    attributes:
+      label: Files to change
+      value: Pending requirements approval. List exact paths, actions and reasons during planning.
+  - type: textarea
+    id: plan
+    attributes:
+      label: Implementation plan
+      value: Pending requirements approval. Include risks, tests and a separate plan approval link.
+  - type: textarea
+    id: progress
+    attributes:
+      label: Progress log
+      value: Record approvals, updates, blockers and resumption decisions in issue comments.
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof of changes
+      value: Pending verification. Include PR, commit, test results and completion confirmation.
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Notes / Decisions
+      description: Record scope changes, tradeoffs and reasons for abandoned work.

@@ -1,4 +1,4 @@
-# 0032: Adopt GitHub Issues for the five-stage workflow
+# 0032: Adopt native GitHub issue statuses for new work
 
 **Status:** Inbox
 **Created:** 2026-12-29   **Last updated:** 2026-12-29
@@ -14,7 +14,7 @@ Use [GitHub issue 43](https://github.com/jayam04/greenline/issues/43) to coordin
 
 ## Acceptance criteria
 - [ ] Verify explicit requirements approval before planning and file-specific plan approval before coding. Reapprove scope changes.
-- [ ] Apply exactly one phase label among inbox, planned, blocked, skipped and implemented. Check both trackers for active and blocked work.
+- [ ] Use Draft through requirements and plan review, Todo after explicit plan approval, In progress during implementation and Done after verified user confirmation. Add the `blocked` label without changing status and remove it when work resumes. Check both trackers for active and blocked work.
 - [ ] Verify duplicate detection, blocked work recovery, GitHub access failures and native parent-child tracking.
 - [ ] Validate issue and PR templates, non-closing references, proof and user confirmation before completion.
 
@@ -27,6 +27,7 @@ Use [GitHub issue 43](https://github.com/jayam04/greenline/issues/43) to coordin
 Pending requirements approval.
 
 ## Progress log
+- 2026-12-29 — Verified GitHub issues 43–45 in Draft, removed their phase labels and created the blocked label.
 - 2026-12-29 — Created five GitHub labels and verified open Inbox issues 43–45 and both sub-issue links.
 
 ## Proof of changes

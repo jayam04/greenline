@@ -1,3 +1,27 @@
+### [2026-12-29 14:58:38 UTC] docs(agents): use native issue statuses and a blocked label in proposal 0032
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:58:38Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "use native issue statuses and a blocked label in proposal 0032",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/01-inbox/0032-use-github-issues.md"
+  ],
+  "rationale": "Track blockers independently of progress.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Read GitHub issues 43\u201345 and compare proposal and index",
+    "result": "PASSED"
+  }
+}
+-->
+
+- Verified Draft status and preserved classification labels on all three issues.
+
 ### [2026-12-29 14:43:23 UTC] docs(agents): link proposal 0032 to GitHub issues 43–45
 
 <!-- changelog-entry-json

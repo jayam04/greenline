@@ -1,3 +1,107 @@
+### [2026-12-29 14:00:25 UTC] docs(agents): mark issue 0027 complete
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:00:25Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "mark issue 0027 complete",
+  "affected_files": [
+    ".agents/via-issues/implementing/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/complete/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "User confirmed the Oracle migration fix in 6168b7b.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Check tracker phase, acceptance criteria, changelog JSON and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- User confirmed issue 0027. All four acceptance criteria are checked and the index matches the completed issue.
+
+### [2026-12-29 13:57:57 UTC] fix(db): make Oracle bank migration v016 safe to retry
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:57:57Z",
+  "type": "fix",
+  "scope": "db",
+  "summary": "make Oracle bank migration v016 safe to retry",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/planning/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/implementing/0027-stabilize-oracle-bank-migration.md",
+    "services/networth/app/db/migrations.py",
+    "services/networth/tests/test_migrations.py"
+  ],
+  "rationale": "Prevent ORA-01451 and preserve existing bank payment metadata during retries.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "pytest services/networth/tests, focused Oracle retries, Ruff, git diff --check",
+    "result": "7 migration/layout tests passed. Backend 334 passed, 119 failed. 117 reproduced on baseline and two passed on isolated rerun."
+  }
+}
+-->
+
+- **Summary**: Issue 0027 checks Oracle nullability and foreign keys before changing them and fills only missing payment fields.
+- **Verification**: 7 migration/layout tests passed. Backend 334 passed, 119 failed. 117 reproduced on baseline and two passed on isolated rerun.
+
+### [2026-12-29 13:43:47 UTC] docs(agents): plan Oracle migration retries for issue 0027
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:43:47Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "plan Oracle migration retries for issue 0027",
+  "affected_files": [
+    ".agents/via-issues/drafting/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/planning/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Define recovery and metadata preservation checks before implementing v016 changes.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Read Oracle catalog and version table, check issue phase and changelog JSON, git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Summary**: Moved 0027 to Planning and recorded the Oracle test strategy.
+- **Verification**: Confirmed local schema state and tracker consistency.
+
+### [2026-12-29 13:18:51 UTC] docs(agents): draft issue 0027 for Oracle migration retries
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:18:51Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft issue 0027 for Oracle migration retries",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0027-stabilize-oracle-bank-migration.md"
+  ],
+  "rationale": "Track ORA-01451 during v016 and define recovery checks.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Check draft status, index, JSON and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Summary**: Drafted and indexed issue 0027 for review.
+- **Verification**: Checked tracker consistency, JSON and whitespace.
+
 ### [2026-12-29 13:31:00 UTC] feat(dev-workflow): simplify Greenline environment setup with one CLI
 
 <!-- changelog-entry-json

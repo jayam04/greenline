@@ -8,91 +8,83 @@ description: >-
 
 # Via Issues Only
 
-Every agent working in Greenline must use the issue workflow in
-`.agents/via-issues/`. No code file may be created, edited, or deleted unless an
-approved issue covering that file is in the Implementing phase. Changes to this
-skill or the issue workflow itself also require an issue. The only issue-free
-changes are those explicitly allowed in the enforcement rules below.
+Every agent working in Greenline must use `.agents/via-issues/`. No code file
+may be created, edited, or deleted unless an approved issue in `02-planned/`
+lists that file and its implementation plan has explicit user approval. The
+issue remains Planned while implementation is underway. Workflow and skill
+changes also require an approved Planned issue.
 
 ## Start of each session
 
-Check `.agents/via-issues/implementing/` and `.agents/via-issues/blocked/` and
-briefly tell the user which issues are in progress or blocked. Read the relevant
-issue before doing work. If neither folder has issues, say that there are no
-active or blocked issues.
+Check `.agents/via-issues/02-planned/` and `.agents/via-issues/03-blocked/`.
+Briefly tell the user which issues are planned/in progress or blocked, and read
+the relevant issue before work. If neither folder has issues, say so.
 
-## Issue files and index
+## Folders, statuses, and transitions
 
-- Keep issues in exactly one phase folder. Moving an issue means moving its file
-  and changing its Status field; never keep duplicate copies.
+- `01-inbox/` — Status `Inbox`; issue request is being drafted and has not been
+  approved for planning.
+- `02-planned/` — Status `Planned`; issue and implementation plan are approved.
+  Code changes are authorized only when the issue lists the files and the
+  Progress log records explicit user approval of the plan.
+- `03-blocked/` — Status `Blocked`; waiting on a dependency, decision, or input.
+- `04-skipped/` — Status `Skipped`; rejected, abandoned, or superseded. Keep
+  the reason in Notes / Decisions.
+- `05-implemented/` — Status `Implemented`; acceptance criteria are verified,
+  proof is recorded, and the user confirmed completion.
+
+Keep each issue in exactly one folder. Moving an issue means moving its file,
+updating Status and Last updated, and updating INDEX.md in the same PR. Never
+keep duplicate copies. A planned issue can be moved to Blocked while waiting;
+move it back to Planned once unblocked and record the reason and approval.
+
+## PR and approval workflow
+
+1. **Inbox to Planned PR:** Draft the issue in Inbox. Get explicit user approval
+   of the issue before writing the plan. Inspect the repository, complete Files
+   to change and Implementation plan, and identify risks. Get explicit user
+   approval of the completed plan before moving the issue to Planned in the
+   planning PR. PR review or merge alone is not approval.
+2. **Planned to Implemented PR:** Only after plan approval, make changes limited
+   to the issue's Files to change. Keep the issue Planned during implementation.
+   If another file is needed, stop and get explicit approval for an issue update
+   or new issue before touching it. Run appropriate checks, record progress and
+   proof, and tick acceptance criteria. Ask the user to confirm completion;
+   after confirmation, move the issue to Implemented in the implementation PR.
+3. If the user rejects the issue or asks to bypass the workflow, do not
+   implement. Remind them this repository uses their issue-only workflow and
+   offer to revise the issue.
+
+## Issue records and sizing
+
 - Name files `<four-digit-number>-<short-kebab-description>.md`. Numbers are
-  never reused. Assign the next number by finding the highest issue number
-  anywhere under `.agents/via-issues/` and adding one.
-- Give each sub-issue its own number and record its parent number. Keep
-  `.agents/via-issues/INDEX.md` current whenever an issue is created or moved.
-  Its table records number, title, status, parent issue, and last-updated date.
-- Use `.agents/via-issues/TEMPLATE.md` for every issue. Do not remove template
-  sections; use `N/A` when a section does not apply.
+  never reused. The next number is one higher than the highest number found
+  anywhere under `.agents/via-issues/`.
+- Sub-issues have their own number and reference their parent. The parent tracks
+  its sub-issues and becomes Implemented only when all children are Implemented.
+- Keep INDEX.md current whenever an issue is created or moves. Its table records
+  issue number, title, status, parent issue, and last-updated date.
+- Use TEMPLATE.md for every issue. Keep all sections; use N/A where needed.
 - Keep issues small and coherent, targeting 4–5 changed files. Around 20 files
-  is a soft ceiling. Split larger or unrelated work into sub-issues before
-  planning; the parent tracks only its sub-issues and completes when they do.
+  is a soft ceiling. Split larger or unrelated work before planning.
 
 ## Non-negotiable enforcement
 
-1. Before creating, editing, or deleting a code file, identify the issue in
-   `implementing/` that covers it. If none exists, stop before changing code.
-2. Touch only files listed in that issue's **Files to change**. If another file
-   is needed, propose an issue update or a new issue and obtain the user's
-   explicit approval before touching it.
-3. If the user requests a code change without an issue, do not implement it.
-   Draft the full issue using the template, show it to the user, and ask them to
-   approve it, suggest edits, or reject it. Keep it in `drafting/` until
-   approval.
-4. Only explicit user approval counts. Silence or an unrelated reply is not
-   approval.
-5. If the user rejects the issue or asks to bypass the workflow, do not
-   implement the change. Remind them that they set up Greenline's issue-only
-   workflow and offer to revise the issue.
-6. Reading, searching, read-only commands, and answering questions are allowed
-   without an issue. Creating or editing files inside `.agents/via-issues/` is
-   also allowed while drafting or maintaining the tracker.
-7. Changes to this skill or the via-issues workflow require an issue too.
+1. Before changing any code file, identify the Planned issue that covers it and
+   confirm its plan approval is recorded. If none exists, stop.
+2. Touch only files listed in that issue's Files to change. Scope additions
+   require explicit user approval before the extra file is touched.
+3. For a code request without an issue, do not change code. Draft the full issue
+   in Inbox and ask the user to approve, suggest edits, or reject it.
+4. Silence and unrelated replies are not approval. Only explicit user approval
+   counts.
+5. Allowed without a Planned issue: reading/searching, read-only commands,
+   answering questions, and creating or editing files inside `.agents/via-issues/`
+   while drafting or maintaining the tracker.
+6. Changes to this skill or the issue workflow require a Planned issue too.
 
-## Phase responsibilities
+## Blocked and Skipped
 
-### Drafting
-
-Turn the request into a complete issue, clarify material unknowns, check its
-size, and propose sub-issues when needed. Do not begin implementation. Move the
-issue to Planning only after explicit user approval.
-
-### Planning
-
-Inspect the codebase and complete **Files to change** and **Implementation
-plan**. Identify risks and keep the plan within the issue's scope. Move it to
-Implementing only after the user explicitly approves the plan.
-
-### Implementing
-
-Make only the approved changes listed in the issue. Update the progress log as
-work proceeds, and run suitable tests or checks where possible. If scope or
-required files change, stop and get approval for the issue update before
-continuing.
-
-### Blocked
-
-Record what the issue is waiting on and what will unblock it. Move it back to
-Planning or Implementing when the dependency, decision, or external input is
-resolved, following the applicable approval gate.
-
-### Complete
-
-Fill in **Proof of changes**, mark acceptance criteria complete, and ask the
-user to confirm completion. After confirmation, move the issue to `complete/`,
-update Status and Last updated, and refresh the index.
-
-### Skipped
-
-For rejected, abandoned, or superseded issues, record the reason in **Notes /
-Decisions**, set Status to Skipped, move the file to `skipped/`, and update the
-index.
+For Blocked, record what is needed and what will unblock the issue. For Skipped,
+record why it was rejected, abandoned, or superseded. Update the index on every
+transition.

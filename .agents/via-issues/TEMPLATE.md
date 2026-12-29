@@ -1,6 +1,6 @@
 # <ISSUE_NUMBER>: <Title>
 
-**Status:** Drafting | Planning | Implementing | Blocked | Complete | Skipped  
+**Status:** Inbox | Planned | Blocked | Skipped | Implemented
 **Created:** YYYY-MM-DD   **Last updated:** YYYY-MM-DD  
 **Parent issue:** <number or N/A>   **Sub-issues:** <numbers or N/A>  
 **Depends on:** <numbers or N/A>
@@ -21,14 +21,14 @@ with no context could understand it.
 |---|---|---|
 
 ## Implementation plan
-1. Filled in during Planning.
+1. Filled in during planning before the issue moves to Planned.
 
 ## Progress log
 - YYYY-MM-DD — what was done, by whom (user or agent).
 
 ## Proof of changes
 Commit hashes or diffs summary, test commands run and their results,
-screenshots or output where relevant. Filled in before moving to Complete.
+screenshots or output where relevant. Filled in before moving to Implemented.
 
 ## Notes / Decisions
 Anything decided along the way, and the reason for Skipped or Blocked.

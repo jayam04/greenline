@@ -1,3 +1,168 @@
+### [2026-12-29 14:37:51 UTC] docs(agents): move approved workflow issues to implemented
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:37:51Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "move approved workflow issues to implemented",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/02-planned/0028-adopt-five-stage-issue-workflow.md",
+    ".agents/via-issues/05-implemented/0028-adopt-five-stage-issue-workflow.md",
+    ".agents/via-issues/02-planned/0029-define-five-stage-workflow-rules.md",
+    ".agents/via-issues/05-implemented/0029-define-five-stage-workflow-rules.md",
+    ".agents/via-issues/02-planned/0030-migrate-inbox-and-planned-issues.md",
+    ".agents/via-issues/05-implemented/0030-migrate-inbox-and-planned-issues.md",
+    ".agents/via-issues/02-planned/0031-migrate-blocked-and-implemented-issues.md",
+    ".agents/via-issues/05-implemented/0031-migrate-blocked-and-implemented-issues.md"
+  ],
+  "rationale": "The user explicitly confirmed completion of Issues 0028\u20130031, so their phase files and index rows must move from Planned to Implemented.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Check issue move/status/index parity, changelog JSON validity, and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved Issues 0028–0031 to Implemented after the user confirmed completion.
+- **Rationale**: Record the required final phase transition and keep the index synchronized.
+- **Verification**: Issue file paths, status values, index entries, changelog JSON, and diff whitespace validated.
+
+### [2026-12-29 14:36:25 UTC] docs(agents): correct residual issue workflow references
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:36:25Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "correct residual issue workflow references",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/01-inbox/0001-establish-issue-only-workflow.md",
+    ".agents/via-issues/01-inbox/0002-redesign-greenline-frontend.md",
+    ".agents/via-issues/03-blocked/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/02-planned/0028-adopt-five-stage-issue-workflow.md",
+    ".agents/via-issues/02-planned/0030-migrate-inbox-and-planned-issues.md",
+    ".agents/via-issues/02-planned/0031-migrate-blocked-and-implemented-issues.md"
+  ],
+  "rationale": "Align active issue descriptions with the five-stage statuses and ensure the redesign parent points to the real Issue 0003 record.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate unique issue IDs, folder/status/index parity, Issue 0002 child link, all changelog JSON, and git diff --check",
+    "result": "PASSED; 31 issue records and 31 index rows"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Corrected stale five-stage workflow wording and the Issue 0002 child path.
+- **Rationale**: Keep active issue instructions and references consistent with the migrated tracker.
+- **Verification**: 31 issue files match 31 index rows; folder/status mappings and child link validate; changelog JSON parses; `git diff --check` passes.
+
+### [2026-12-29 14:18:21 UTC] chore(agents): adopt five-stage numbered issue workflow
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:18:21Z",
+  "type": "chore",
+  "scope": "agents",
+  "summary": "adopt five-stage numbered issue workflow",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/TEMPLATE.md",
+    ".agents/via-issues/drafting/0001-establish-issue-only-workflow.md",
+    ".agents/via-issues/01-inbox/0001-establish-issue-only-workflow.md",
+    ".agents/via-issues/drafting/0002-redesign-greenline-frontend.md",
+    ".agents/via-issues/01-inbox/0002-redesign-greenline-frontend.md",
+    ".agents/via-issues/drafting/0006-redesign-investment-portfolio.md",
+    ".agents/via-issues/01-inbox/0006-redesign-investment-portfolio.md",
+    ".agents/via-issues/drafting/0007-redesign-investment-holdings.md",
+    ".agents/via-issues/01-inbox/0007-redesign-investment-holdings.md",
+    ".agents/via-issues/drafting/0008-redesign-investment-transactions.md",
+    ".agents/via-issues/01-inbox/0008-redesign-investment-transactions.md",
+    ".agents/via-issues/drafting/0009-redesign-investment-valuations.md",
+    ".agents/via-issues/01-inbox/0009-redesign-investment-valuations.md",
+    ".agents/via-issues/drafting/0010-redesign-investment-reconciliation.md",
+    ".agents/via-issues/01-inbox/0010-redesign-investment-reconciliation.md",
+    ".agents/via-issues/drafting/0011-redesign-cashflow-overview.md",
+    ".agents/via-issues/01-inbox/0011-redesign-cashflow-overview.md",
+    ".agents/via-issues/drafting/0012-redesign-cashflow-transactions.md",
+    ".agents/via-issues/01-inbox/0012-redesign-cashflow-transactions.md",
+    ".agents/via-issues/drafting/0013-redesign-bank-transactions.md",
+    ".agents/via-issues/01-inbox/0013-redesign-bank-transactions.md",
+    ".agents/via-issues/drafting/0014-redesign-categories.md",
+    ".agents/via-issues/01-inbox/0014-redesign-categories.md",
+    ".agents/via-issues/drafting/0015-redesign-account-management.md",
+    ".agents/via-issues/01-inbox/0015-redesign-account-management.md",
+    ".agents/via-issues/drafting/0016-redesign-settings.md",
+    ".agents/via-issues/01-inbox/0016-redesign-settings.md",
+    ".agents/via-issues/drafting/0017-redesign-login.md",
+    ".agents/via-issues/01-inbox/0017-redesign-login.md",
+    ".agents/via-issues/drafting/0018-redesign-print-transactions.md",
+    ".agents/via-issues/01-inbox/0018-redesign-print-transactions.md",
+    ".agents/via-issues/planning/0022-make-font-builds-independent-of-google-fonts.md",
+    ".agents/via-issues/02-planned/0022-make-font-builds-independent-of-google-fonts.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    ".agents/via-issues/02-planned/0020-redesign-shared-app-shell.md",
+    ".agents/via-issues/implementing/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/02-planned/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/implementing/0023-simplify-docker-compose-environment-workflow.md",
+    ".agents/via-issues/02-planned/0023-simplify-docker-compose-environment-workflow.md",
+    ".agents/via-issues/implementing/0024-add-a-consistent-greenline-environment-cli.md",
+    ".agents/via-issues/02-planned/0024-add-a-consistent-greenline-environment-cli.md",
+    ".agents/via-issues/implementing/0025-support-explicit-local-and-auth0-login-modes.md",
+    ".agents/via-issues/02-planned/0025-support-explicit-local-and-auth0-login-modes.md",
+    ".agents/via-issues/implementing/0026-document-the-greenline-environment-cli.md",
+    ".agents/via-issues/02-planned/0026-document-the-greenline-environment-cli.md",
+    ".agents/via-issues/implementing/0028-adopt-five-stage-issue-workflow.md",
+    ".agents/via-issues/02-planned/0028-adopt-five-stage-issue-workflow.md",
+    ".agents/via-issues/implementing/0029-define-five-stage-workflow-rules.md",
+    ".agents/via-issues/02-planned/0029-define-five-stage-workflow-rules.md",
+    ".agents/via-issues/implementing/0030-migrate-inbox-and-planned-issues.md",
+    ".agents/via-issues/02-planned/0030-migrate-inbox-and-planned-issues.md",
+    ".agents/via-issues/implementing/0031-migrate-blocked-and-implemented-issues.md",
+    ".agents/via-issues/02-planned/0031-migrate-blocked-and-implemented-issues.md",
+    ".agents/via-issues/blocked/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/03-blocked/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/blocked/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/03-blocked/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/complete/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/via-issues/05-implemented/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/via-issues/complete/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/05-implemented/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/complete/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/05-implemented/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/blocked/.gitkeep",
+    ".agents/via-issues/complete/.gitkeep",
+    ".agents/via-issues/implementing/.gitkeep",
+    ".agents/via-issues/planning/.gitkeep",
+    ".agents/via-issues/skipped/.gitkeep",
+    ".agents/via-issues/04-skipped/.gitkeep"
+  ],
+  "rationale": "Make issue planning and implementation separate reviewable PR steps, retain explicit user approval, and migrate every existing issue to a numbered folder with matching status.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate unique issue IDs, folder/status pairs, index parity, required workflow gates, changelog JSON, and git diff --check",
+    "result": "PASSED; 31 issue files and 31 index rows"
+  }
+}
+-->
+
+- **Type / Scope**: `chore(agents)`
+- **Summary**: Replaced the six-folder issue lifecycle with five ordered stages and migrated the tracker.
+- **Rationale**: Separate issue planning PRs from implementation PRs while preserving explicit approval and file-scoped code authorization.
+- **Key Changes**:
+  - Updated `via-issues-only` and the issue template for Inbox, Planned, Blocked, Skipped, and Implemented.
+  - Migrated 31 issue records and synchronized their statuses and index entries.
+- **Verification**:
+  - Folder/status/index validation passed; all changelog JSON entries parse; `git diff --check` passed.
+
 ### [2026-12-29 14:00:25 UTC] docs(agents): mark issue 0027 complete
 
 <!-- changelog-entry-json

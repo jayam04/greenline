@@ -1,3 +1,26 @@
+### [2026-12-29 15:00:15 UTC] docs(agents): plan the GitHub Issues transition for 0032
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T15:00:15Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "plan the GitHub Issues transition for 0032",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/01-inbox/0032-use-github-issues.md"
+  ],
+  "rationale": "Define files and checks for GitHub issues 43\u201345.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Inspect issue relationships and plan coverage",
+    "result": "Verified both children and file lists."
+  }
+}
+-->
+
+- Recorded scope and verification steps for the transition.
+
 ### [2026-12-29 14:58:38 UTC] docs(agents): use native issue statuses and a blocked label in proposal 0032
 
 <!-- changelog-entry-json

@@ -1,6 +1,6 @@
 # 0027: Make Oracle bank transaction migration v016 safe to retry
 
-**Status:** Implementing
+**Status:** Complete
 **Created:** 2026-12-29   **Last updated:** 2026-12-29
 **Parent issue:** N/A   **Sub-issues:** N/A
 **Depends on:** N/A
@@ -24,7 +24,7 @@ Onboarding encountered ORA-01451 when v016 requested NULL on an already nullable
 | services/networth/tests/test_migrations.py | edit | Reproduce v016 failure and verify recovery on Oracle |
 | services/networth/app/db/migrations.py | edit | Make v016 conditional and preserve payment metadata |
 | .agents/via-issues/INDEX.md | edit | Track phase |
-| .agents/via-issues/implementing/0027-stabilize-oracle-bank-migration.md | move and edit | Record approvals, progress and proof across phases |
+| .agents/via-issues/complete/0027-stabilize-oracle-bank-migration.md | move and edit | Record approvals, progress and proof across phases |
 | .agents/changelog.md | edit | Record changes and verification |
 
 ## Implementation plan
@@ -39,7 +39,8 @@ Onboarding encountered ORA-01451 when v016 requested NULL on an already nullable
 
 - 2026-12-29 — User requested work begin. Agent verified master a0f9a32 and found a nullable column, enabled SET NULL key and zero v016 records in local Oracle. Plan awaiting approval.
 
-- 2026-12-29 — Agent implemented conditional Oracle DDL and per-field backfill. Verification recorded below. Awaiting completion confirmation.
+- 2026-12-29 — Agent implemented conditional Oracle DDL and per-field backfill. Verification recorded below.
+- 2026-12-29 — User confirmed completion of commit 6168b7b in PR #42.
 
 ## Proof of changes
 - Before the fix, both original migration tests and the new metadata test reproduced ORA-01451.

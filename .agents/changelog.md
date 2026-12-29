@@ -1,3 +1,28 @@
+### [2026-12-29 14:00:25 UTC] docs(agents): mark issue 0027 complete
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:00:25Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "mark issue 0027 complete",
+  "affected_files": [
+    ".agents/via-issues/implementing/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/complete/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "User confirmed the Oracle migration fix in 6168b7b.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Check tracker phase, acceptance criteria, changelog JSON and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- User confirmed issue 0027. All four acceptance criteria are checked and the index matches the completed issue.
+
 ### [2026-12-29 13:57:57 UTC] fix(db): make Oracle bank migration v016 safe to retry
 
 <!-- changelog-entry-json

@@ -1,3 +1,29 @@
+### [2026-12-29 13:43:47 UTC] docs(agents): plan Oracle migration retries for issue 0027
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:43:47Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "plan Oracle migration retries for issue 0027",
+  "affected_files": [
+    ".agents/via-issues/drafting/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/planning/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Define recovery and metadata preservation checks before implementing v016 changes.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Read Oracle catalog and version table, check issue phase and changelog JSON, git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Summary**: Moved 0027 to Planning and recorded the Oracle test strategy.
+- **Verification**: Confirmed local schema state and tracker consistency.
+
 ### [2026-12-29 13:18:51 UTC] docs(agents): draft issue 0027 for Oracle migration retries
 
 <!-- changelog-entry-json

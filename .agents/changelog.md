@@ -1,3 +1,27 @@
+### [2026-12-29 14:43:23 UTC] docs(agents): link proposal 0032 to GitHub issues 43–45
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T14:43:23Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "link proposal 0032 to GitHub issues 43\u201345",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/01-inbox/0032-use-github-issues.md"
+  ],
+  "rationale": "Align the proposal with the five-stage tracker and preserve issue 0028.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Read GitHub labels, issue status and sub-issues. Check tracker and JSON.",
+    "result": "PASSED"
+  }
+}
+-->
+
+- Verified five phase labels and the two Inbox sub-issues of GitHub issue 43.
+
 ### [2026-12-29 14:37:51 UTC] docs(agents): move approved workflow issues to implemented
 
 <!-- changelog-entry-json

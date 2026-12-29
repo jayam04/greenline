@@ -33,3 +33,4 @@
 | 0029 | Define five-stage workflow rules | Implemented | 0028 | 2026-12-29 |
 | 0030 | Migrate Inbox and Planned issues | Implemented | 0028 | 2026-12-29 |
 | 0031 | Migrate Blocked and Implemented issues | Implemented | 0028 | 2026-12-29 |
+| 0032 | Adopt GitHub Issues for the five-stage workflow | Inbox | N/A | 2026-12-29 |

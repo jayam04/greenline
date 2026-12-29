@@ -1,3 +1,27 @@
+### [2026-12-29 15:20:24 UTC] fix(agents): track blockers through GitHub issue dependencies
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T15:20:24Z",
+  "type": "fix",
+  "scope": "agents",
+  "summary": "track blockers through GitHub issue dependencies",
+  "affected_files": [
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Discover blocked Draft issues after retirement of the label.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Run documented gh api discovery and assert counts for #52, #53, #54 and #73",
+    "result": "Passed"
+  }
+}
+-->
+
+- #74 uses incoming open dependencies and checks external decisions before resuming.
+- Live discovery included all 12 blocked Draft issues.
+
 ### [2026-12-29 15:08:29 UTC] fix(agents): let GitHub close resolved issues on merge
 
 <!-- changelog-entry-json

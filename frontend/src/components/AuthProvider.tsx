@@ -169,17 +169,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const domain = process.env.NEXT_PUBLIC_AUTH0_DOMAIN || "";
   const clientId = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID || "";
   const audience = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE || "http://localhost:8000";
+  const auth0Enabled = process.env.NEXT_PUBLIC_AUTH0_ENABLED === "true";
   const redirectUri = typeof window !== "undefined" ? window.location.origin : undefined;
 
-  // Gracefully render fallback context if Auth0 credentials are not configured (e.g. offline/mock tests)
-  if (!domain || !clientId) {
+  // Use a local fallback context unless Auth0 is explicitly enabled and configured.
+  if (!auth0Enabled || !domain || !clientId) {
     const fallbackContext = {
       ...(initialContext || {}),
       isAuthenticated: false,
       isLoading: false,
       user: undefined,
       loginWithRedirect: async () => {
-        throw new Error("Auth0 is not configured. Please set NEXT_PUBLIC_AUTH0_DOMAIN and NEXT_PUBLIC_AUTH0_CLIENT_ID in your environment.");
+        throw new Error("Auth0 is disabled or not configured. Set NEXT_PUBLIC_AUTH0_ENABLED=true and provide the Auth0 credentials to enable it.");
       },
       logout: async () => {},
       getAccessTokenSilently: async () => null,

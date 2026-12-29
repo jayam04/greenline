@@ -22,6 +22,7 @@ describe('Auth0 & API Client Integration', () => {
   const mockGetAccessTokenSilently = vi.fn().mockResolvedValue('mock-auth0-access-token');
 
   beforeEach(() => {
+    process.env.NEXT_PUBLIC_AUTH0_ENABLED = 'true';
     vi.clearAllMocks();
     removeAuthToken();
     setTokenGetter(null);
@@ -207,6 +208,31 @@ describe('Auth0 & API Client Integration', () => {
       expect(mockLoginWithRedirect).toHaveBeenCalled();
     });
 
+    it('hides Auth0 login and keeps password login when Auth0 is disabled', () => {
+      const previousEnabled = process.env.NEXT_PUBLIC_AUTH0_ENABLED;
+      process.env.NEXT_PUBLIC_AUTH0_ENABLED = 'false';
+      vi.spyOn(auth0, 'useAuth0').mockReturnValue({
+        isAuthenticated: false,
+        isLoading: false,
+        user: undefined,
+        loginWithRedirect: mockLoginWithRedirect,
+        logout: mockLogout,
+        getAccessTokenSilently: mockGetAccessTokenSilently,
+        getIdTokenClaims: vi.fn(),
+        loginWithPopup: vi.fn(),
+        handleRedirectCallback: vi.fn(),
+      } as any);
+
+      try {
+        render(<LoginPage />);
+        expect(screen.queryByRole('button', { name: /continue with auth0/i })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /sign in with password/i })).toBeInTheDocument();
+      } finally {
+        if (previousEnabled === undefined) delete process.env.NEXT_PUBLIC_AUTH0_ENABLED;
+        else process.env.NEXT_PUBLIC_AUTH0_ENABLED = previousEnabled;
+      }
+    });
+
     it('redirects to / when already authenticated and no error param', () => {
       render(<LoginPage />);
       expect(mockPush).toHaveBeenCalledWith('/');
@@ -264,6 +290,32 @@ describe('Auth0 & API Client Integration', () => {
 
       process.env.NEXT_PUBLIC_AUTH0_DOMAIN = originalDomain;
       process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID = originalClient;
+    });
+
+    it('does not initialize Auth0 when disabled even if credentials are present', () => {
+      const previousEnabled = process.env.NEXT_PUBLIC_AUTH0_ENABLED;
+      const previousDomain = process.env.NEXT_PUBLIC_AUTH0_DOMAIN;
+      const previousClient = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID;
+      process.env.NEXT_PUBLIC_AUTH0_ENABLED = 'false';
+      process.env.NEXT_PUBLIC_AUTH0_DOMAIN = 'test.eu.auth0.com';
+      process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID = 'test-client-id';
+
+      function StatusChecker() {
+        const ctx = React.useContext(auth0.Auth0Context);
+        return <span data-testid="auth-state">{String(ctx.isAuthenticated)}:{String(ctx.isLoading)}</span>;
+      }
+
+      try {
+        render(<AuthProvider><StatusChecker /></AuthProvider>);
+        expect(screen.getByTestId('auth-state')).toHaveTextContent('false:false');
+      } finally {
+        if (previousEnabled === undefined) delete process.env.NEXT_PUBLIC_AUTH0_ENABLED;
+        else process.env.NEXT_PUBLIC_AUTH0_ENABLED = previousEnabled;
+        if (previousDomain === undefined) delete process.env.NEXT_PUBLIC_AUTH0_DOMAIN;
+        else process.env.NEXT_PUBLIC_AUTH0_DOMAIN = previousDomain;
+        if (previousClient === undefined) delete process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID;
+        else process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID = previousClient;
+      }
     });
 
     it('registers token getter and syncs profile when configured and authenticated', async () => {

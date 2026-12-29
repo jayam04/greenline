@@ -11,6 +11,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 export default function LoginPage() {
   const router = useRouter();
   const { isAuthenticated, isLoading: isAuth0Loading, loginWithRedirect } = useAuth0();
+  const auth0Enabled = process.env.NEXT_PUBLIC_AUTH0_ENABLED === "true";
 
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("admin123");
@@ -93,26 +94,30 @@ export default function LoginPage() {
           </div>
         )}
 
-        <div className="mb-6">
-          <button
-            type="button"
-            onClick={handleAuth0Login}
-            disabled={loading || isAuth0Loading}
-            className="w-full py-3.5 bg-[#9FE837] hover:bg-[#8fd827] font-extrabold text-[#0F172A] text-xs uppercase tracking-wider rounded-full shadow-[0_4px_16px_rgba(159,232,55,0.4)] transition-all btn-press flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
-            {isAuth0Loading ? "Connecting to Auth0..." : "Continue with Auth0"}
-          </button>
-        </div>
+        {auth0Enabled && (
+          <>
+            <div className="mb-6">
+            <button
+              type="button"
+              onClick={handleAuth0Login}
+              disabled={loading || isAuth0Loading}
+              className="w-full py-3.5 bg-[#9FE837] hover:bg-[#8fd827] font-extrabold text-[#0F172A] text-xs uppercase tracking-wider rounded-full shadow-[0_4px_16px_rgba(159,232,55,0.4)] transition-all btn-press flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <ShieldCheck className="w-4 h-4 stroke-[2.5]" />
+              {isAuth0Loading ? "Connecting to Auth0..." : "Continue with Auth0"}
+            </button>
+            </div>
 
-        <div className="relative my-6 text-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200"></div>
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-2 font-semibold text-slate-400">or sign in with password</span>
-          </div>
-        </div>
+            <div className="relative my-6 text-center">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200"></div>
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-2 font-semibold text-slate-400">or sign in with password</span>
+              </div>
+            </div>
+          </>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-4 text-sm">
           <div>

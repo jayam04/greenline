@@ -1,3 +1,54 @@
+### [2026-12-29 13:31:00 UTC] feat(dev-workflow): simplify Greenline environment setup with one CLI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:31:00Z",
+  "type": "feat",
+  "scope": "dev-workflow",
+  "summary": "simplify Greenline environment setup with one CLI",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/implementing/0023-simplify-docker-compose-environment-workflow.md",
+    ".agents/via-issues/implementing/0024-add-a-consistent-greenline-environment-cli.md",
+    ".agents/via-issues/implementing/0025-support-explicit-local-and-auth0-login-modes.md",
+    ".agents/via-issues/implementing/0026-document-the-greenline-environment-cli.md",
+    ".env.example",
+    ".env.cloud.example",
+    ".gitignore",
+    "README.md",
+    "docker-compose.yml",
+    "docs/chatgpt-mcp-auth.md",
+    "docs/index.html",
+    "docs/prompts/generate_tests_and_ci.md",
+    "frontend/Dockerfile",
+    "frontend/src/__tests__/Auth0Integration.test.tsx",
+    "frontend/src/__tests__/composeModes.test.ts",
+    "frontend/src/app/login/page.tsx",
+    "frontend/src/components/AuthProvider.tsx",
+    "greenline",
+    "scripts/test_greenline_cli.sh"
+  ],
+  "rationale": "Provide consistent environment, database, and auth selection with safe local defaults and a separate ignored cloud secrets file.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "scripts/test_greenline_cli.sh; cd frontend && npm test -- --run && npx tsc --noEmit && npm run lint; docker compose config -q; docker compose --env-file .env.cloud.example --profile prod config -q; git diff --check",
+    "result": "PASSED (280 frontend tests; lint has 0 errors and 11 warnings)"
+  }
+}
+-->
+
+- **Type / Scope**: `feat(dev-workflow)`
+- **Summary**: Added a single `./greenline` command with consistent environment, database, and authentication flags and local defaults.
+- **Rationale**: Reduce setup friction and keep cloud/Auth0 credentials in a separate ignored file.
+- **Key Changes**:
+  - Added CLI command parsing, deterministic Compose profiles, and `.env.cloud` loading.
+  - Made password login the default and gated Auth0 behind an explicit flag.
+  - Updated environment templates and setup documentation.
+- **Verification**:
+  - Command: `scripts/test_greenline_cli.sh`; frontend full test suite, type check, lint, Compose config, and `git diff --check`.
+  - Output: 280 tests passed; typecheck passed; lint had 0 errors and 11 warnings; Compose config and diff check passed.
+
 ### [2026-12-14 13:06:59 UTC] docs(agents): move selected-bank cashflow issue to implementation
 
 <!-- changelog-entry-json
@@ -4674,3 +4725,67 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - Frontend: 46 test files and 278 tests passed; TypeScript passed; lint passed with 11 warnings.
   - Backend: source files compile; pytest was blocked during collection by missing `aio_pika`.
   - `git diff --check` passed.
+
+### [2026-12-14 17:51:28 UTC] docs(agents): draft issue for offline font builds
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T17:51:28Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft issue to remove build-time Google Fonts dependency",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0022-make-font-builds-independent-of-google-fonts.md"
+  ],
+  "rationale": "The user reported a frontend Docker build failure whose trace points to Next.js Google font modules; the issue-only workflow requires explicit approval before editing layout.tsx or font assets.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Inspect frontend/src/app/layout.tsx and local font assets; validate Issue 0022 template, drafting status, INDEX row, changelog JSON, and git diff --check",
+    "result": "PASSED; issue drafted, implementation files untouched"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Added Drafting issue 0022 for removing the Next.js build-time Google Fonts dependency.
+- **Rationale**: The reported Docker build trace points to Next.js font modules, and Issue 0021 does not authorize edits to the root layout or font assets.
+- **Key Changes**:
+  - Added Issue 0022 with local Inter/Figtree assets, license retention, and production Docker build verification in scope.
+  - Added the Drafting issue to the via-issues index.
+- **Verification**:
+  - Confirmed the root layout imports Inter and Figtree from `next/font/google` and has no local copies of those font assets.
+  - Validated the issue structure, index entry, changelog JSON, and diff whitespace.
+
+### [2026-12-14 17:55:05 UTC] docs(agents): plan issue for local font builds
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T17:55:05Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "move font build issue to planning and specify local asset work",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0022-make-font-builds-independent-of-google-fonts.md",
+    ".agents/via-issues/planning/0022-make-font-builds-independent-of-google-fonts.md"
+  ],
+  "rationale": "The user requested planning and implementation of Issue 0022. The issue is in Planning until its implementation plan is explicitly approved; Docker reproduction is blocked by sandbox access to the Docker socket.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Verify Issue 0022 Planning path/status, detailed implementation plan, INDEX row, changelog JSON, and git diff --check",
+    "result": "PASSED; planning completed, no application code changed"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved Issue 0022 to Planning and specified local font asset implementation steps.
+- **Rationale**: Preserve Inter and Figtree while removing Google font downloads from the Next.js build path.
+- **Key Changes**:
+  - Updated Issue 0022 with verified font setup, exact file scope, implementation plan, license requirements, and Docker reproduction limitation.
+  - Updated the index from Drafting to Planning.
+- **Verification**:
+  - Confirmed the single issue file is in Planning, the index matches, and no application code changed.

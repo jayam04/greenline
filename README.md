@@ -147,8 +147,10 @@ cd greenline
 ### 2. Start in Development Mode (Live Hot-Reloading)
 Spins up the Next.js Turbopack dev server and FastAPI with automatic file-watch reloads:
 ```bash
-docker compose up -d
+./greenline up
 ```
+
+This starts the development stack with the local Oracle database and password login. The `.env` file is optional; local defaults are built in. Use `./greenline --help` to see the shared environment, database, and auth options.
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
@@ -161,16 +163,20 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### 3. Build & Start in Production Mode (Optimized Standalone)
 Compiles an optimized standalone production bundle with production multi-worker services:
 ```bash
-# Production with Local Database container:
-ENV=prod docker compose up --build -d
+# Production with local database and password login:
+./greenline up --env prod
 
-# Production with Oracle Cloud Database:
-ENV=prod DB_TARGET=cloud docker compose up --build -d
+# Production with cloud database and Auth0:
+cp .env.cloud.example .env.cloud
+# Fill in the cloud database and Auth0 values in .env.cloud.
+./greenline up --env prod --db cloud --auth auth0
 ```
+
+The same flags work with `./greenline build` and `./greenline down`. `down` keeps database and broker volumes.
 
 ### 4. Stopping Containers
 ```bash
-docker compose down
+./greenline down
 ```
 
 ---
@@ -218,7 +224,7 @@ The `networth-history` service owns daily snapshot calculation and history in th
 
 1. Run `services/networth_history/scripts/setup_schema.sql` as the Oracle schema owner. Set a private schema password and configure `ORACLE_NETWORTH_HISTORY_PASSWORD` to match.
 2. Set `ORACLE_NETWORTH_HISTORY_PASSWORD` to the same password and set `NETWORTH_HISTORY_SERVICE_TOKEN` to a long random secret.
-3. Start the stack with `docker compose up --build`. The history service performs a per-user daily backfill and logs parity comparisons with existing weekly snapshots before its health check passes.
+3. Start the stack with `./greenline up`. The history service performs a per-user daily backfill and logs parity comparisons with existing weekly snapshots before its health check passes.
 
 If Oracle reports `ORA-01017` and `GREENLINE_NW_HISTORY` already exists (for example, from an earlier run or a persisted database volume), reset its password as the Oracle schema owner and use that exact value in `.env`:
 
@@ -226,7 +232,7 @@ If Oracle reports `ORA-01017` and `GREENLINE_NW_HISTORY` already exists (for exa
 ALTER USER GREENLINE_NW_HISTORY IDENTIFIED BY "your-private-password";
 ```
 
-Then recreate the history container with `docker compose up -d --force-recreate networth-history`.
+Then restart the selected stack with `./greenline up`.
 
 The current API authenticates snapshot requests and proxies them to the private history service. Cashflow, trade, account, asset, and price mutations enqueue recalculations after commit; the history service also rebuilds every user's daily history nightly.
 
@@ -242,7 +248,7 @@ Greenline adheres to a strict Test-Driven Development (TDD) protocol across all 
 Backend automated tests run against a local Oracle Free (`FREEPDB1`) container:
 ```bash
 # Start local Oracle Free test container
-docker compose --profile localdockerdb up oracle -d
+./greenline up
 
 # Execute backend test suite
 cd services/networth

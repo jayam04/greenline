@@ -23,3 +23,8 @@
 | 0019 | Adopt Hairline icons in the app sidebar | Complete | 0004 | 2026-12-11 |
 | 0020 | Redesign the shared app shell | Implementing | 0004 | 2026-12-11 |
 | 0021 | Create a cashflow transaction from selected bank transactions | Implementing | N/A | 2026-12-14 |
+| 0022 | Make frontend font builds independent of Google Fonts | Planning | N/A | 2026-12-14 |
+| 0023 | Simplify Docker Compose environment workflow | Implementing | N/A | 2026-12-29 |
+| 0024 | Add a consistent Greenline environment CLI | Implementing | 0023 | 2026-12-29 |
+| 0025 | Support explicit local and Auth0 login modes | Implementing | 0023 | 2026-12-29 |
+| 0026 | Document the Greenline environment CLI | Implementing | 0023 | 2026-12-29 |

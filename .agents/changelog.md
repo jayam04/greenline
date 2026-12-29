@@ -1,3 +1,28 @@
+### [2026-12-29 13:18:51 UTC] docs(agents): draft issue 0027 for Oracle migration retries
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:18:51Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft issue 0027 for Oracle migration retries",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0027-stabilize-oracle-bank-migration.md"
+  ],
+  "rationale": "Track ORA-01451 during v016 and define recovery checks.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Check draft status, index, JSON and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Summary**: Drafted and indexed issue 0027 for review.
+- **Verification**: Checked tracker consistency, JSON and whitespace.
+
 ### [2026-12-29 13:31:00 UTC] feat(dev-workflow): simplify Greenline environment setup with one CLI
 
 <!-- changelog-entry-json

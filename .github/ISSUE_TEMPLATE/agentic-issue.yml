@@ -47,7 +47,7 @@ body:
     id: proof
     attributes:
       label: Proof of changes
-      value: Pending verification. Include PR, commit, test results and completion confirmation.
+      value: Pending verification. Include PR, commit, test results and evidence. Keep open until GitHub closes the issue on merge.
   - type: textarea
     id: decisions
     attributes:

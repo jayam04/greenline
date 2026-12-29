@@ -50,12 +50,29 @@ its own scope and approvals. Keep the parent open until every child is Done.
   silence or unrelated comment cannot authorize a change.
 - **In progress** — Set and verify this status before editing approved files.
   Follow test-first development. Update progress and decisions on the issue.
-  Use one implementation PR per change with non-closing references such as
-  `Refs #123`. Link the PR back to the issue. Record the commit, test commands,
-  actual results, unresolved risks and proof for each checked criterion.
-- **Done** — Request user confirmation after verification. Record confirmation
-  before setting Done, which can close the issue. Verify completed closure
-  and status, handling children before the parent. Never auto-close on merge.
+  Keep the issue open and In progress through review, approval and any
+  unmerged PR closure. Record the PR link, commit, test commands, results,
+  risks and evidence for each verified criterion on the issue.
+- **Done** — Only GitHub completes the issue on merge. Never manually set
+  Done or close an issue as completed, even after verification or user sign-off.
+
+## Link the resolving PR
+
+1. Use one implementation PR per change. Check the repository's current
+   default branch. For a PR targeting that branch, put a separate closing
+   keyword in the PR body for each fully resolved issue, for example
+   `Closes #123` and `Closes #124` on separate lines.
+2. Use `Refs #123` for partial work, planning PRs, non-default targets and
+   parents with unfinished children. Carry closing references into the final
+   default-branch PR only when eligible. Keep the parent open until every
+   child is Done.
+3. Before merge, compare the PR's GraphQL `closingIssuesReferences` with
+   the intended set. Check all pages, confirm each issue is open and verify
+   again after changes to scope, links or base branch. Correct missing or
+   unintended links before merge. Never merge solely to test closure.
+4. After merge, check issue state, completion reason and native status.
+   Report any mismatch, including disabled auto-close or missing links.
+   Leave remediation to the maintainer. Never force completion.
 
 ## Exceptions and recovery for GitHub issues
 
@@ -72,7 +89,7 @@ its own scope and approvals. Keep the parent open until every child is Done.
 
 Use the issue's native Status, independent of any Project field. Resolve IDs
 from repository.planningStatuses and issue.id at runtime. Use GitHub GraphQL
-`setIssueStatus` and re-read issue.status.name and state after each change.
+`setIssueStatus` only for Draft, Todo and In progress and re-read issue.status.name and state after each change.
 
 ```graphql
 mutation SetStatus($issue: ID!, $status: ID!) {

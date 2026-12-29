@@ -1,4 +1,7 @@
-Refs #<!-- insert issue number, repeat for each related issue -->
+<!-- Replace N with the issue number. Repeat the entire line per fully resolved
+issue targeting the default branch. Use Refs #N instead for partial work,
+non-default targets or parents with unfinished children. -->
+Closes #N
 
 ## Changes
 <!-- Summarize the behavior and how it meets the acceptance criteria. -->
@@ -16,4 +19,4 @@ Refs #<!-- insert issue number, repeat for each related issue -->
 
 - [ ] The diff matches the approved files and scope.
 - [ ] The issue links back to this PR and records verification results.
-- [ ] Issue references leave closure to explicit user confirmation.
+- [ ] GitHub lists exactly the intended closing issues. They remain open until merge.

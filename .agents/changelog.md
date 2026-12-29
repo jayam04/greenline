@@ -1,3 +1,31 @@
+### [2026-12-29 13:57:57 UTC] fix(db): make Oracle bank migration v016 safe to retry
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T13:57:57Z",
+  "type": "fix",
+  "scope": "db",
+  "summary": "make Oracle bank migration v016 safe to retry",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/planning/0027-stabilize-oracle-bank-migration.md",
+    ".agents/via-issues/implementing/0027-stabilize-oracle-bank-migration.md",
+    "services/networth/app/db/migrations.py",
+    "services/networth/tests/test_migrations.py"
+  ],
+  "rationale": "Prevent ORA-01451 and preserve existing bank payment metadata during retries.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "pytest services/networth/tests, focused Oracle retries, Ruff, git diff --check",
+    "result": "7 migration/layout tests passed. Backend 334 passed, 119 failed. 117 reproduced on baseline and two passed on isolated rerun."
+  }
+}
+-->
+
+- **Summary**: Issue 0027 checks Oracle nullability and foreign keys before changing them and fills only missing payment fields.
+- **Verification**: 7 migration/layout tests passed. Backend 334 passed, 119 failed. 117 reproduced on baseline and two passed on isolated rerun.
+
 ### [2026-12-29 13:43:47 UTC] docs(agents): plan Oracle migration retries for issue 0027
 
 <!-- changelog-entry-json

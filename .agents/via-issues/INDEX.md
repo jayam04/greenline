@@ -28,4 +28,4 @@
 | 0024 | Add a consistent Greenline environment CLI | Implementing | 0023 | 2026-12-29 |
 | 0025 | Support explicit local and Auth0 login modes | Implementing | 0023 | 2026-12-29 |
 | 0026 | Document the Greenline environment CLI | Implementing | 0023 | 2026-12-29 |
-| 0027 | Make Oracle bank transaction migration v016 safe to retry | Planning | N/A | 2026-12-29 |
+| 0027 | Make Oracle bank transaction migration v016 safe to retry | Implementing | N/A | 2026-12-29 |

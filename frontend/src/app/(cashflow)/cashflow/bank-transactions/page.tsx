@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
+import { CashflowModal } from "@/components/CashflowModal";
 
 type BankTransaction = {
   payment_id: number; cashflow_id: number | null; account_id: number; account_name: string | null;
@@ -25,6 +26,8 @@ export default function BankTransactionsPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [cashflowModalOpen, setCashflowModalOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -57,6 +60,11 @@ export default function BankTransactionsPage() {
     setEditingId(null); setDescription(""); setAmount(""); setCashflowId(""); setDate(today());
   };
 
+  const changeTab = (nextTab: "all" | "unlinked") => {
+    setSelectedIds([]);
+    setTab(nextTab);
+  };
+
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!accountId || !description.trim() || !date || amount === "") return;
@@ -86,14 +94,14 @@ export default function BankTransactionsPage() {
   return <div className="space-y-6">
     <PageHeader title="Bank transactions" description="Account movements with their own dates and descriptions." />
     <div className="flex gap-2 border-b border-border">
-      {(["all", "unlinked"] as const).map((value) => <button key={value} onClick={() => setTab(value)}
+      {(["all", "unlinked"] as const).map((value) => <button key={value} onClick={() => changeTab(value)}
         className={"px-4 py-2 text-sm font-semibold " + (tab === value ? "border-b-2 border-primary text-foreground" : "text-muted-foreground")}>
         {value === "all" ? "All transactions" : "Unlinked"}
       </button>)}
     </div>
     <label className="block w-full max-w-sm text-sm">Filter by account
       <select aria-label="Filter by account" className="mt-1 w-full rounded-control border border-border bg-background p-2"
-        value={filterAccountId} onChange={(e) => setFilterAccountId(e.target.value)}>
+        value={filterAccountId} onChange={(e) => { setSelectedIds([]); setFilterAccountId(e.target.value); }}>
         <option value="ALL">All accounts</option>
         {accounts.map((a) => <option key={a.account_id} value={a.account_id}>{a.account_name}</option>)}
       </select>
@@ -110,10 +118,17 @@ export default function BankTransactionsPage() {
       <div className="flex items-end gap-2 md:col-span-6"><Button type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Add transaction"}</Button>
         {editingId && <Button type="button" variant="outline" onClick={clearForm}>Cancel edit</Button>}</div>
     </form>
+    {selectedIds.length > 0 && <div className="flex items-center justify-between rounded-card border border-primary/30 bg-primary/5 p-3">
+      <span className="text-sm font-medium">{selectedIds.length} transaction{selectedIds.length === 1 ? "" : "s"} selected</span>
+      <Button type="button" onClick={() => setCashflowModalOpen(true)}>Create cashflow ({selectedIds.length})</Button>
+    </div>}
     <div className="overflow-x-auto rounded-card border border-border">
-      <table className="w-full text-left text-sm"><thead className="bg-surface-2 text-muted-foreground"><tr><th className="p-3">Date</th><th className="p-3">Description</th><th className="p-3">Account</th><th className="p-3">Amount</th><th className="p-3">Cashflow</th><th className="p-3">Actions</th></tr></thead>
-        <tbody>{rows.map((row) => <tr key={row.payment_id} className="border-t border-border"><td className="p-3">{row.date}</td><td className="p-3">{row.description}</td><td className="p-3">{row.account_name || ("Account #" + row.account_id)}</td><td className="p-3">{row.amount.toFixed(2)}</td><td className="p-3">{row.cashflow_id ?? "Unlinked"}</td><td className="flex gap-2 p-3"><button className="text-primary" onClick={() => edit(row)}>Edit</button><button className="text-loss" onClick={() => void remove(row)}>Delete</button></td></tr>)}
-          {!rows.length && <tr><td className="p-6 text-center text-muted-foreground" colSpan={6}>No bank transactions found.</td></tr>}</tbody></table>
+      <table className="w-full text-left text-sm"><thead className="bg-surface-2 text-muted-foreground"><tr><th className="p-3">Select</th><th className="p-3">Date</th><th className="p-3">Description</th><th className="p-3">Account</th><th className="p-3">Amount</th><th className="p-3">Cashflow</th><th className="p-3">Actions</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.payment_id} className="border-t border-border"><td className="p-3"><input type="checkbox" aria-label={`Select ${row.description}`} disabled={row.cashflow_id !== null} checked={selectedIds.includes(row.payment_id)} onChange={(event) => setSelectedIds((current) => event.target.checked ? [...current, row.payment_id] : current.filter((id) => id !== row.payment_id))} /></td><td className="p-3">{row.date}</td><td className="p-3">{row.description}</td><td className="p-3">{row.account_name || ("Account #" + row.account_id)}</td><td className="p-3">{row.amount.toFixed(2)}</td><td className="p-3">{row.cashflow_id ?? "Unlinked"}</td><td className="flex gap-2 p-3"><button className="text-primary" onClick={() => edit(row)}>Edit</button><button className="text-loss" onClick={() => void remove(row)}>Delete</button></td></tr>)}
+          {!rows.length && <tr><td className="p-6 text-center text-muted-foreground" colSpan={7}>No bank transactions found.</td></tr>}</tbody></table>
     </div>
+    <CashflowModal isOpen={cashflowModalOpen} onClose={() => setCashflowModalOpen(false)}
+      onSuccess={() => { setSelectedIds([]); void load(); }}
+      selectedBankTransactions={rows.filter((row) => selectedIds.includes(row.payment_id))} />
   </div>;
 }

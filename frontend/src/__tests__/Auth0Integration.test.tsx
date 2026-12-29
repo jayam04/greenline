@@ -156,8 +156,8 @@ describe('Auth0 & API Client Integration', () => {
 
       expect(screen.getByText('Test User')).toBeInTheDocument();
       expect(screen.getByText('test@example.com')).toBeInTheDocument();
-      const avatar = screen.getByAltText('Test User');
-      expect(avatar).toHaveAttribute('src', 'https://example.com/avatar.png');
+      const avatar = screen.getByRole('img', { name: 'Test User' });
+      expect(avatar.querySelector('img')).toHaveAttribute('src', 'https://example.com/avatar.png');
     });
 
     it('triggers Auth0 logout and clears token on logout click', () => {
@@ -169,8 +169,8 @@ describe('Auth0 & API Client Integration', () => {
         </ThemeProvider>
       );
 
-      const logoutBtns = screen.getAllByRole('button', { name: /log out/i });
-      fireEvent.click(logoutBtns[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'Account: Test User' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: /log out/i }));
 
       expect(getAuthToken()).toBeNull();
       expect(mockLogout).toHaveBeenCalledWith(

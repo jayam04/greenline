@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { Sidebar } from '@/components/Sidebar';
+import { ClientLayout } from '@/components/ClientLayout';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import * as stylex from '@/lib/stylex';
 import { commonStyles, sidebarStyles } from '@/styles/common';
@@ -45,11 +45,11 @@ describe('StyleX Common Styles & Theme-Aware Sidebar', () => {
   it('renders theme-adaptive sidebar elements using CSS variables rather than hardcoded hex colors', () => {
     const { container } = render(
       <ThemeProvider>
-        <Sidebar />
+        <ClientLayout><div>Theme test content</div></ClientLayout>
       </ThemeProvider>
     );
 
-    const desktopSidebar = container.querySelector('aside.lg\\:flex');
+    const desktopSidebar = container.querySelector('aside');
     expect(desktopSidebar).toBeInTheDocument();
 
     // Verify navigation links render
@@ -68,12 +68,12 @@ describe('StyleX Common Styles & Theme-Aware Sidebar', () => {
 
     const { container } = render(
       <ThemeProvider>
-        <Sidebar />
+        <ClientLayout><div>Theme test content</div></ClientLayout>
       </ThemeProvider>
     );
 
     // Mobile header element should have responsive hiding classes
-    const mobileHeader = container.querySelector('.lg\\:\\!hidden') || container.querySelector('.lg\\:hidden');
+    const mobileHeader = container.querySelector('header.lg\\:hidden');
     expect(mobileHeader).toBeInTheDocument();
     // Inline style must not override responsive hiding with display: flex
     expect((mobileHeader as HTMLElement)?.style.display).not.toBe('flex');

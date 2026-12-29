@@ -1,4 +1,434 @@
+### [2026-12-14 13:06:59 UTC] docs(agents): move selected-bank cashflow issue to implementation
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T13:06:59Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "move approved selected-bank cashflow issue to implementation",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/planning/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/implementing/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "The user approved the completed Issue 0021 implementation plan, authorizing the scoped files listed by the issue to be changed.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Verify issue phase file, Status field, INDEX status, changelog JSON, and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved approved Issue 0021 from Planning to Implementing.
+- **Rationale**: The user approved the plan and the issue's listed frontend, API, and test files are now authorized for implementation.
+- **Verification**:
+  - Phase file, Status field, index row, changelog JSON, and diff whitespace verified.
+
+### [2026-12-14 12:50:15 UTC] docs(agents): approve and plan selected-bank cashflow issue
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T12:50:15Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "approve and plan selected-bank cashflow issue",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md",
+    ".agents/via-issues/planning/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "The user approved Drafting issue 0021. Move it to Planning and specify a frontend/backend implementation that links existing payment records atomically instead of duplicating account movements.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate Issue 0021 template sections, Planning status and implementation steps; verify INDEX status, changelog JSON, and git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Moved approved Issue 0021 to Planning and detailed its cross-layer implementation and validation plan.
+- **Rationale**: Specify atomic linking of existing bank payments before code work so the feature cannot duplicate account movements or bypass cashflow balance validation.
+- **Key Changes**:
+  - Moved the issue from `drafting/` to `planning/`, updated its Status, and completed the implementation plan and risk notes.
+  - Updated the index status to Planning.
+- **Verification**:
+  - Issue template, status, plan, index row, changelog JSON, and diff whitespace verified.
+
+### [2026-12-14 10:43:04 UTC] docs(agents): draft selected-bank cashflow issue
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T10:43:04Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft issue for creating cashflow from selected bank transactions",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md"
+  ],
+  "rationale": "Track the feature as a standalone drafting issue because the existing frontend redesign parent excludes backend/API changes.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate Issue 0021 template sections and INDEX entry; parse every .agents/changelog.md JSON block; git diff --check",
+    "result": "PASSED"
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Added Drafting issue 0021 for grouping selected unlinked bank payments into one cashflow transaction.
+- **Rationale**: Specify the frontend flow and atomic backend linking needed to avoid duplicate payment rows while keeping this feature outside the redesign parent’s API scope.
+- **Key Changes**:
+  - `.agents/via-issues/drafting/0021-create-cashflow-from-selected-bank-transactions.md`: Added goal, scope, acceptance criteria, implementation file list, and user-confirmed interaction decisions.
+  - `.agents/via-issues/INDEX.md`: Added issue 0021 as Drafting.
+- **Verification**:
+  - Template structure, index entry, changelog JSON, and diff whitespace verified.
+
+### [2026-12-11 20:01:34 UTC] fix(frontend): keep desktop sidebar full-height while scrolling
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T20:01:34Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "keep desktop sidebar full-height while scrolling",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/components/hairline-sidebar.tsx"
+  ],
+  "rationale": "Keep the desktop navigation visible across the full viewport height on long pages by sticking it to the top of the viewport, while leaving Hairline's mobile drawer behavior intact.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot && npx tsc --noEmit && npm run lint && npx vitest run --reporter=dot",
+    "result": "Focused shell tests: 2 files / 11 tests passed. TypeScript passed. Lint exited 0 with 11 existing warnings. Full Vitest: 46 files / 275 tests passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Made the desktop Hairline sidebar sticky and viewport-height, and added a regression assertion.
+- **Rationale**: Keep navigation full-height and visible as users scroll long pages without changing the mobile drawer.
+- **Verification**:
+  - Focused shell tests: 11 passed; full frontend suite: 275 passed across 46 files.
+  - TypeScript passed; lint had zero errors and 11 existing warnings.
+
+### [2026-12-11 19:57:45 UTC] fix(frontend): resolve Hairline Sidebar filename casing conflict
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:57:45Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "resolve Hairline Sidebar filename casing conflict",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/Auth0Integration.test.tsx",
+    "frontend/src/__tests__/SidebarThemeStylex.test.tsx",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/components/sidebar.tsx",
+    "frontend/src/components/hairline-sidebar.tsx"
+  ],
+  "rationale": "TypeScript treats the generated lowercase sidebar module and Greenline's uppercase Sidebar wrapper as a case-only filename conflict. The user approved renaming the Hairline module and adding the affected legacy integration tests to Issue 0020.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx tsc --noEmit && npm run lint && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx src/__tests__/Auth0Integration.test.tsx src/__tests__/SidebarThemeStylex.test.tsx --reporter=dot && npx vitest run --reporter=dot",
+    "result": "TypeScript passed. Lint exited 0 with 11 existing warnings. Focused integration suite: 4 files / 28 tests passed. Full Vitest: 46 files / 275 tests passed. Browser visual review unavailable because no browser is connected. `npm run build` was interrupted after remaining at optimized-build startup without output."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Renamed Hairline Sidebar to a case-safe module path and updated the shell consumers and existing integration assertions.
+- **Rationale**: TypeScript rejected the registry `sidebar.tsx` alongside Greenline `Sidebar.tsx`; the user approved the Issue 0020 file-list expansion.
+- **Verification**:
+  - TypeScript passed; focused tests: 28 passed; full frontend tests: 275 passed across 46 files.
+  - Lint: 0 errors, 11 existing warnings.
+  - Visual review was unavailable because no browser connection was present. The production build attempt stalled at optimized-build startup and was interrupted.
+
+### [2026-12-11 19:42:44 UTC] feat(frontend): integrate Hairline Sidebar into the shared app shell
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:42:44Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "integrate Hairline Sidebar into the shared application shell",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/components.json",
+    "frontend/src/__tests__/ClientLayout.test.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/app/globals.css",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/components/avatar.tsx",
+    "frontend/src/components/dropdown-menu.tsx",
+    "frontend/src/components/floating.ts",
+    "frontend/src/components/menu-list.tsx",
+    "frontend/src/components/modal.ts",
+    "frontend/src/components/number-roll.tsx",
+    "frontend/src/components/sidebar.tsx",
+    "frontend/src/components/text-morph.tsx",
+    "frontend/src/components/ui-interaction-motion.ts"
+  ],
+  "rationale": "Use the official Hairline Sidebar implementation for Greenline navigation and the mobile drawer, while preserving the approved route, account, theme, logout, and responsive layout behavior.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot",
+    "result": "Focused tests passed (2 files, 11 tests). Lint exited 0 with 11 pre-existing warnings. Typecheck stopped on a Sidebar.tsx/sidebar.tsx case-only module collision plus component callers without children. Full Vitest reported 4 legacy sidebar/account assertions failing against the new interaction contract; approval is needed to revise the issue file list before those corrections."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Installed Hairline Sidebar and connected Greenline routes, account actions, and the responsive page frame.
+- **Rationale**: Replace duplicated sidebar drawer behavior with the approved Hairline component while retaining existing Greenline navigation and authentication flows.
+- **Verification**:
+  - Focused shell tests: 11 passed.
+  - Lint: 0 errors, 11 existing warnings.
+  - Typecheck and full frontend suite surfaced issues requiring a case-safe component module path and updates to existing Sidebar integration assertions; Issue 0020 file-list amendment is pending.
+
+### [2026-12-11 17:15:17 UTC] fix(agents): unblock frontend verification and stage shell issues
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T17:15:17Z",
+  "type": "fix",
+  "scope": "frontend",
+  "summary": "correct stale ClientLayout test expectation and stage approved shell sub-issues",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/via-issues/drafting/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/blocked/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/blocked/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/blocked/0020-redesign-shared-app-shell.md",
+    "frontend/src/__tests__/ClientLayout.test.tsx"
+  ],
+  "rationale": "Issue 0003 requires full frontend verification, while the existing ClientLayout test expected the obsolete min-h-screen class. Correct the test expectation within the user-approved scope update, then stage the approved Issue 0004 plan as two reviewable child issues.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/ClientLayout.test.tsx && npx vitest run && npx tsc --noEmit && npm run lint; validate issue templates, changelog JSON, and git diff --check",
+    "result": "ClientLayout: 3 passed; full Vitest: 46 files / 277 tests passed; TypeScript passed; lint: 0 errors, 11 unrelated warnings. All 114 changelog JSON blocks parse; issue templates and index statuses verified; `git diff --check` passed."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(frontend)`
+- **Summary**: Corrected the stale ClientLayout expectation and staged Issue 0004 under two child issues.
+- **Rationale**: Restore full frontend test verification and keep the shared shell/icon work within the issue workflow’s file-size guidance.
+- **Key Changes**:
+  - Added `ClientLayout.test.tsx` to Issue 0003’s approved file list and changed its expectation to `min-h-dvh`.
+  - Reorganized Issue 0004 as a blocked parent and created blocked issues 0019 and 0020 with the approved file lists and plans.
+  - Updated the issue index; no Issue 0004 implementation files were changed.
+- **Verification**:
+  - ClientLayout tests: 3 passed; full Vitest: 277 passed.
+  - TypeScript passed; lint had 0 errors and 11 unrelated warnings.
+  - All 114 changelog JSON blocks parse; issue templates and index statuses verified; `git diff --check` passed.
+
+### [2026-12-11 17:00:54 UTC] docs(agents): record Issue 0003 visual review
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T17:00:54Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "record user visual review for Issue 0003",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md"
+  ],
+  "rationale": "Keep the issue proof current with the user's visual-review confirmation while preserving the outstanding full-suite verification criterion.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue status and changelog JSON; git diff --check",
+    "result": "PASSED: user visual review recorded; Issue 0003 remains Implementing because full Vitest has one unrelated failure."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Recorded the user’s visual review of Issue 0003.
+- **Rationale**: Update the issue proof after the user confirmed the design looks good while retaining the unresolved automated verification result.
+- **Key Changes**:
+  - Marked the visual review acceptance criterion complete in Issue 0003.
+  - Kept Issue 0003 Implementing because the full Vitest suite still has one unrelated failure.
+- **Verification**:
+  - All 113 changelog JSON blocks parse; issue status and visual review record verified; `git diff --check` passed.
+
+### [2026-12-11 16:29:03 UTC] docs(agents): approve and block overview dashboard plan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T16:29:03Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "record approved overview dashboard plan and dependency block",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/blocked/0005-redesign-overview-dashboard.md"
+  ],
+  "rationale": "Record the user-approved finance-first dashboard plan, include the required CommunityPanel file in its approved scope, and prevent implementation while its declared dependencies remain incomplete.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "python3 JSON-parse all changelog metadata blocks; git diff --check",
+    "result": "PASSED: all 112 changelog metadata blocks parse as JSON; issue template, phase move, index, and git diff --check verified."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Recorded the approved dashboard redesign plan and its dependency block.
+- **Rationale**: Keep Issue 0005’s approved file scope and detailed plan reviewable while enforcing its dependencies on Issues 0003 and 0004.
+- **Key Changes**:
+  - Moved Issue 0005 from Drafting to Blocked and added the approved implementation plan.
+  - Added `CommunityPanel.tsx` to the issue’s file list for its bounded overview presentation.
+  - Updated the issue index.
+- **Verification**:
+  - All 112 changelog metadata blocks parse as JSON; issue template, phase move, index, and `git diff --check` verified.
+
+### [2026-12-11 16:09:54 UTC] style(frontend): refine shared design tokens and core controls
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T16:09:54Z",
+  "type": "style",
+  "scope": "frontend",
+  "summary": "refine shared design tokens and core controls",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/implementing/0003-refine-shared-design-tokens-and-core-controls.md",
+    "frontend/src/__tests__/OliveTheme.test.tsx",
+    "frontend/src/__tests__/DesignTokens.test.tsx",
+    "frontend/src/app/globals.css",
+    "frontend/src/components/ui/button.tsx",
+    "frontend/src/components/ui/card.tsx"
+  ],
+  "rationale": "Make card and popover surfaces follow active palette tokens, improve cross-theme contrast, and align shared controls with the approved issue plan and Hairline design guidance.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/DesignTokens.test.tsx && npx tsc --noEmit && npm run lint && npx vitest run",
+    "result": "Focused tests passed (25/25); TypeScript passed; lint completed with 0 errors and 11 unrelated warnings; full Vitest 276/277 passed with one unrelated ClientLayout assertion failure (expected min-h-screen, received min-h-dvh)."
+  }
+}
+-->
+
+- **Type / Scope**: `style(frontend)`
+- **Summary**: Refined shared design tokens, buttons, and cards under Issue 0003.
+- **Rationale**: Correct surface aliases, verify color contrast in all themes, and give shared controls consistent semantic styling.
+- **Key Changes**:
+  - Updated theme card/popover aliases and semantic color contrast values.
+  - Updated Button and Card base classes while preserving Base UI and CVA APIs.
+  - Replaced the narrow OliveTheme test with DesignTokens coverage.
+  - Recorded Issue 0003 progress and its verification blocker.
+- **Verification**:
+  - Focused DesignTokens suite: 25 passed.
+  - TypeScript passed; lint had 0 errors and 11 unrelated warnings.
+  - Full Vitest: 276 passed, 1 unrelated ClientLayout assertion failed.
+
 # Project Changelog
+
+### [2026-12-11 19:11:46 UTC] feat(frontend): refine responsive app shell and drawer accessibility
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T19:11:46Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "refine responsive app shell and accessible mobile navigation",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/complete/0019-adopt-hairline-icons-in-sidebar.md",
+    ".agents/via-issues/blocked/0020-redesign-shared-app-shell.md",
+    ".agents/via-issues/implementing/0020-redesign-shared-app-shell.md",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/styles/common.ts",
+    "frontend/src/components/ClientLayout.tsx",
+    "frontend/src/components/PageHeader.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/__tests__/ClientLayout.test.tsx"
+  ],
+  "rationale": "Complete the approved app-shell redesign after the user confirmed its Hairline icon dependency, with accessible mobile modal navigation, theme-token styling, responsive layout safeguards, and a consistent shared page header.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx src/__tests__/ClientLayout.test.tsx --reporter=dot; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot; visual review of 5 palettes × light/dark × desktop/mobile drawer",
+    "result": "PASSED: focused tests 21/21; TypeScript passed; lint 0 errors and 11 unrelated warnings; full Vitest 46 files and 285 tests passed; visual review completed across all requested palette/mode/layout combinations."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Added a modal, keyboard-accessible mobile drawer and refined theme-aware sidebar, responsive content sizing, and shared page headers.
+- **Rationale**: Make navigation predictable across screen sizes and themes while preserving current destinations, active behavior, and special page layouts.
+- **Verification**: Focused tests 21/21; TypeScript passed; lint had 0 errors with 11 unrelated warnings; full suite 285/285 passed; visual review covered five palettes in light and dark at desktop and mobile widths.
+
+---
+
+
+### [2026-12-11 18:47:17 UTC] feat(frontend): adopt Hairline icons in sidebar
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T18:47:17Z",
+  "type": "feat",
+  "scope": "frontend",
+  "summary": "adopt Hairline icons throughout the application sidebar",
+  "affected_files": [
+    ".agents/changelog.md",
+    "frontend/src/components/Sidebar.tsx",
+    "frontend/src/__tests__/Sidebar.test.tsx",
+    "frontend/src/components/icons/icon-base.tsx",
+    "frontend/src/components/icons/home.tsx",
+    "frontend/src/components/icons/pie-chart.tsx",
+    "frontend/src/components/icons/briefcase.tsx",
+    "frontend/src/components/icons/receipt.tsx",
+    "frontend/src/components/icons/scale.tsx",
+    "frontend/src/components/icons/alert.tsx",
+    "frontend/src/components/icons/arrow-left-right.tsx",
+    "frontend/src/components/icons/list.tsx",
+    "frontend/src/components/icons/tags.tsx",
+    "frontend/src/components/icons/landmark.tsx",
+    "frontend/src/components/icons/settings.tsx",
+    "frontend/src/components/icons/log-out.tsx",
+    "frontend/src/components/icons/sun.tsx",
+    "frontend/src/components/icons/moon.tsx",
+    "frontend/src/components/icons/laptop.tsx",
+    "frontend/src/components/icons/menu.tsx",
+    "frontend/src/components/icons/x.tsx"
+  ],
+  "rationale": "Use the exact MIT Hairline icons found through Hairline UI MCP for all sidebar navigation and controls, including selected fill states, without changing destinations or behavior.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run src/__tests__/Sidebar.test.tsx; npx tsc --noEmit; npm run lint; npx vitest run --reporter=dot",
+    "result": "PASSED: Sidebar 11/11; TypeScript passed; lint 0 errors with 11 unrelated warnings; full Vitest 46 files and 278 tests passed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(frontend)`
+- **Summary**: Replaced Lucide sidebar controls with the 17 exact Hairline icons from MCP and added selected-state/accessibility regression coverage.
+- **Rationale**: Bring app-shell icons in line with the approved Hairline visual system while preserving navigation and accessible labels.
+- **Verification**: Sidebar tests 11/11; TypeScript passed; lint 0 errors with 11 unrelated warnings; all 278 frontend tests passed.
+
+---
+
 
 This document maintains an automated, continuous, and machine-parseable log of all engineering changes made to the Greenline repository by AI agents and developers.
 
@@ -31,6 +461,87 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 ---
 
 ## Log of Changes
+
+### [2026-12-11 15:48:53 UTC] docs(agents): complete design foundation issue plan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T15:48:53Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "complete design foundation issue plan",
+  "affected_files": [
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/blocked/0003-refine-shared-design-tokens-and-core-controls.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Make issue 0003 implementation-ready with a scoped file list, acceptance criteria, test plan, and recorded Hairline MCP prerequisite while respecting the issue workflow.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue template sections, blocked status/index consistency, affected paths, changelog JSON, and git diff whitespace",
+    "result": "PASSED: issue template sections, blocked status/index consistency, issue rename, changelog JSON parsing, affected paths, and git diff whitespace."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Completed the shared design foundation plan for issue 0003.
+- **Rationale**: Specify a finance-focused token and core-control refinement, including correction of fixed light card surfaces in dark palettes, before implementation.
+- **Key Changes**:
+  - `.agents/via-issues/blocked/0003-refine-shared-design-tokens-and-core-controls.md`: Added full scope, file list, acceptance criteria, ordered implementation and test plan, and Hairline MCP blocker.
+  - `.agents/via-issues/INDEX.md`: Updated issue 0003 title and status.
+- **Verification**:
+  - Command: Validate issue template sections, blocked status/index consistency, affected paths, changelog JSON, and `git diff --check`.
+  - Output: Issue template sections, blocked status/index consistency, issue rename, changelog JSON parsing, affected paths, and `git diff --check` passed.
+
+### [2026-12-11 15:09:33 UTC] docs(agents): draft full frontend redesign issue tree
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-11T15:09:33Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "draft full frontend redesign issue tree",
+  "affected_files": [
+    ".agents/via-issues/INDEX.md",
+    ".agents/via-issues/drafting/0002-redesign-greenline-frontend.md",
+    ".agents/via-issues/drafting/0003-establish-shared-design-foundations.md",
+    ".agents/via-issues/drafting/0004-redesign-app-shell-hairline-icons.md",
+    ".agents/via-issues/drafting/0005-redesign-overview-dashboard.md",
+    ".agents/via-issues/drafting/0006-redesign-investment-portfolio.md",
+    ".agents/via-issues/drafting/0007-redesign-investment-holdings.md",
+    ".agents/via-issues/drafting/0008-redesign-investment-transactions.md",
+    ".agents/via-issues/drafting/0009-redesign-investment-valuations.md",
+    ".agents/via-issues/drafting/0010-redesign-investment-reconciliation.md",
+    ".agents/via-issues/drafting/0011-redesign-cashflow-overview.md",
+    ".agents/via-issues/drafting/0012-redesign-cashflow-transactions.md",
+    ".agents/via-issues/drafting/0013-redesign-bank-transactions.md",
+    ".agents/via-issues/drafting/0014-redesign-categories.md",
+    ".agents/via-issues/drafting/0015-redesign-account-management.md",
+    ".agents/via-issues/drafting/0016-redesign-settings.md",
+    ".agents/via-issues/drafting/0017-redesign-login.md",
+    ".agents/via-issues/drafting/0018-redesign-print-transactions.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Break the full frontend redesign into reviewable, route-focused issues under an umbrella issue before any implementation begins.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Validate issue template sections, numbering, parent references, index rows, and changelog JSON metadata",
+    "result": "PASSED: 17 new issue files validated for template sections, Drafting status, parent links, index rows, changelog JSON paths, and git diff whitespace."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Drafted the parent redesign issue and 16 route/foundation sub-issues.
+- **Rationale**: Keep a whole-site visual redesign small enough to review, plan, approve, and implement incrementally.
+- **Key Changes**:
+  - `.agents/via-issues/drafting/`: Added issues 0002–0018, all in Drafting, with scope, acceptance criteria, and likely files.
+  - `.agents/via-issues/INDEX.md`: Added parent and sub-issue entries.
+- **Verification**:
+  - Command: Validate issue template sections, numbering, parent references, index rows, and changelog JSON metadata.
+  - Output: 17 new issue files validated for template sections, Drafting status, parent links, index rows, changelog JSON paths, and `git diff --check`.
 
 ### [2026-12-11 14:36:23 UTC] docs(agents): add issue-only workflow skill
 
@@ -4123,3 +4634,43 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - Configured `conftest.py` with multi-session safety, table truncations, and User 0 persistence.
 - **Verification**:
   - All 118 backend tests passed against Oracle 23ai.
+
+### [2026-12-14 13:17:47 UTC] feat(cashflow): link selected bank transactions to cashflow
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-14T13:17:47Z",
+  "type": "feat",
+  "scope": "cashflow",
+  "summary": "create a categorized cashflow from selected existing bank transactions",
+  "affected_files": [
+    ".agents/changelog.md",
+    ".agents/via-issues/implementing/0021-create-cashflow-from-selected-bank-transactions.md",
+    "frontend/src/app/(cashflow)/cashflow/bank-transactions/page.tsx",
+    "frontend/src/components/CashflowModal.tsx",
+    "frontend/src/__tests__/BankTransactionsPage.test.tsx",
+    "services/networth/app/schemas/schemas.py",
+    "services/networth/app/api/routers/cashflow.py",
+    "services/networth/tests/test_bank_transactions.py"
+  ],
+  "rationale": "Allow users to group selected unlinked bank payment records under one categorized cashflow without creating duplicate payment rows, while preserving the existing cashflow creation contract.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "cd frontend && npx vitest run && npx tsc --noEmit && npm run lint; cd ../services/networth && pytest -q tests/test_bank_transactions.py && python -m compileall -q app/api/routers/cashflow.py app/schemas/schemas.py tests/test_bank_transactions.py; git diff --check",
+    "result": "PARTIAL: frontend 46 files and 278 tests passed; TypeScript and lint passed (11 warnings); Python compileall and diff checks passed; backend pytest could not collect because aio_pika is not installed."
+  }
+}
+-->
+
+- **Type / Scope**: `feat(cashflow)`
+- **Summary**: Added a reviewed flow that links selected unlinked bank payments to one categorized cashflow.
+- **Rationale**: Reuse the selected source payments so categorization does not duplicate account activity.
+- **Key Changes**:
+  - Added selection, filter reset, selected count, and cashflow form handoff to the bank transactions page.
+  - Prefilled and locked source payment details in the existing cashflow modal; submitted source IDs without payment creation data.
+  - Added API locking, ownership/link-state validation, stored-payment balancing, and atomic linking while retaining ordinary payment creation.
+  - Added frontend and backend regression coverage; documented execution limits in Issue 0021.
+- **Verification**:
+  - Frontend: 46 test files and 278 tests passed; TypeScript passed; lint passed with 11 warnings.
+  - Backend: source files compile; pytest was blocked during collection by missing `aio_pika`.
+  - `git diff --check` passed.

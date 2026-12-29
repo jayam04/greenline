@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: ./greenline <up|build|down> [--env dev|prod] [--db local|cloud] [--auth local|auth0]
+
+Defaults: --env dev --db local --auth local
+Commands: up starts the selected stack, build builds it, down stops it and keeps volumes.
+USAGE
+}
+
+command_name="${1:-}"
+if [[ -z "$command_name" || "$command_name" == "--help" || "$command_name" == "-h" ]]; then
+  usage
+  exit 0
+fi
+shift
+case "$command_name" in
+  up|build|down) ;;
+  *) echo "Unknown command: $command_name" >&2; usage >&2; exit 2 ;;
+esac
+
+env_mode=dev
+db_mode=local
+auth_mode=local
+while (($#)); do
+  case "$1" in
+    --env|--db|--auth)
+      option="$1"
+      if (($# < 2)); then echo "Missing value for $option" >&2; exit 2; fi
+      value="$2"
+      shift 2
+      case "$option" in
+        --env) env_mode="$value" ;;
+        --db) db_mode="$value" ;;
+        --auth) auth_mode="$value" ;;
+      esac
+      ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+if [[ "$env_mode" != dev && "$env_mode" != prod ]]; then echo "Invalid --env '$env_mode'; expected dev|prod." >&2; exit 2; fi
+if [[ "$db_mode" != local && "$db_mode" != cloud ]]; then echo "Invalid --db '$db_mode'; expected local|cloud." >&2; exit 2; fi
+if [[ "$auth_mode" != local && "$auth_mode" != auth0 ]]; then echo "Invalid --auth '$auth_mode'; expected local|auth0." >&2; exit 2; fi
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$repo_root"
+if [[ "$command_name" != down && ( "$db_mode" == cloud || "$auth_mode" == auth0 ) ]]; then
+  if [[ ! -f .env.cloud ]]; then
+    echo "Selected cloud database or Auth0 mode requires .env.cloud. Copy .env.cloud.example to .env.cloud and fill in the required values." >&2
+    exit 2
+  fi
+fi
+
+compose_args=()
+if [[ -f .env ]]; then compose_args+=(--env-file .env); fi
+if [[ "$db_mode" == cloud || "$auth_mode" == auth0 ]]; then
+  compose_args+=(--env-file .env.cloud)
+fi
+compose_args+=(--profile "$env_mode")
+if [[ "$db_mode" == local ]]; then compose_args+=(--profile localdockerdb); fi
+
+export ENV="$env_mode"
+if [[ "$db_mode" == local ]]; then export DB_TARGET=localdockerdb; else export DB_TARGET=cloud; fi
+if [[ "$auth_mode" == local ]]; then export NEXT_PUBLIC_AUTH0_ENABLED=false; else export NEXT_PUBLIC_AUTH0_ENABLED=true; fi
+export COMPOSE_PROFILES=
+
+case "$command_name" in
+  up) docker compose "${compose_args[@]}" up --build -d ;;
+  build) docker compose "${compose_args[@]}" build ;;
+  down) docker compose "${compose_args[@]}" down --remove-orphans ;;
+esac

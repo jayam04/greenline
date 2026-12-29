@@ -19,8 +19,10 @@ For a repeatable URL, use the stable ngrok development domain assigned to your a
 From the repository root, start the dependencies and networth service. Use the command that matches your normal local database setup; for the repository's local Oracle profile, for example:
 
 ```bash
-docker compose --profile localdockerdb up -d oracle redis networth
+./greenline up --auth auth0
 ```
+
+Create `.env.cloud` from `.env.cloud.example` first and add your Auth0 settings. The command starts the normal local stack with Auth0 enabled; `--db local` is the default.
 
 Confirm the API is listening locally:
 
@@ -99,7 +101,7 @@ Auth0's tenant screens and available registration features vary by tenant and ca
 
 ## 5. Set Greenline's environment variables
 
-Set these variables in the root `.env` file used by Docker Compose. Replace the example host with the HTTPS hostname from your running ngrok tunnel:
+Set these variables in the ignored root `.env.cloud` file used when Auth0 is enabled. Replace the example host with the HTTPS hostname from your running ngrok tunnel:
 
 ```dotenv
 AUTH0_DOMAIN=YOUR-TENANT.REGION.auth0.com
@@ -123,13 +125,13 @@ MCP_AUTH0_AUDIENCE=https://greenline-example.ngrok.app/mcp
 Restart the networth service so it reads the new environment:
 
 ```bash
-docker compose up -d --force-recreate networth
+./greenline up --auth auth0
 ```
 
 If you changed a build-time value in your compose setup, rebuild as well:
 
 ```bash
-docker compose up -d --build --force-recreate networth
+./greenline up --auth auth0
 ```
 
 ## 6. Check public discovery and the MCP endpoint

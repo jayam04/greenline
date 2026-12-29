@@ -46,8 +46,10 @@ describe("frontend Compose modes", () => {
     expect(builder).toContain("ENV COMMUNITY_URL=$COMMUNITY_URL");
   });
 
-  it("activates the frontend profile that matches ENV", () => {
-    expect(envExample).toContain("COMPOSE_PROFILES=${DB_TARGET},${ENV}");
-    expect(envExample).not.toContain("FRONTEND_TARGET=");
+  it("uses local auth defaults and delegates mode selection to the root CLI", () => {
+    expect(envExample).not.toContain("COMPOSE_PROFILES=");
+    expect(compose).toContain("NEXT_PUBLIC_AUTH0_ENABLED: ${NEXT_PUBLIC_AUTH0_ENABLED:-false}");
+    expect(compose).toContain("NEXT_PUBLIC_AUTH0_CLIENT_ID: ${NEXT_PUBLIC_AUTH0_CLIENT_ID:-}");
+    expect(readFileSync(path.join(repoRoot, ".gitignore"), "utf8")).toContain(".env.cloud");
   });
 });

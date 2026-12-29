@@ -1,3 +1,29 @@
+### [2026-12-29 15:08:29 UTC] fix(agents): let GitHub close resolved issues on merge
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-29T15:08:29Z",
+  "type": "fix",
+  "scope": "agents",
+  "summary": "let GitHub close resolved issues on merge",
+  "affected_files": [
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/agentic-issue.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Keep issues open through review and prevent manual completion.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Parse skill and form YAML and test PR references for partial and multi-issue work",
+    "result": "Passed"
+  }
+}
+-->
+
+- Issue #48 delegates completion to GitHub when the resolving PR merges into the default branch.
+- Verified YAML and closing reference examples for partial and multi-issue work.
+
 ### [2026-12-29 15:04:09 UTC] feat(agents): track new Greenline work with native GitHub issue statuses
 
 <!-- changelog-entry-json

@@ -5,7 +5,7 @@ from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.main import app
-from app.db.database import get_db
+from app.db.database import get_db, sync_oracle_identity_values
 from app.db.models import User, Account, Category, Asset, ApiKey
 from app.services.auth_service import get_password_hash
 from app.api.deps import hash_api_key
@@ -70,6 +70,7 @@ async def e2e_seeded_env(e2e_session: AsyncSession) -> Dict[str, Any]:
     session.add(asset_nvda)
 
     await session.commit()
+    await sync_oracle_identity_values(session)
 
     return {
         "user_1": u1,

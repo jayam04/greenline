@@ -1,3 +1,33 @@
+### [2026-12-30 18:22:45 UTC] fix(ci): isolate History API database startup
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:22:45Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "isolate History API database startup",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "GitHub Actions showed the History service defaulted its Oracle current schema to ADMIN and ran startup parity queries against ADMIN.networth_snapshots, while CI initializes the disposable greenline_test schema.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on the latest PR commit; workflow YAML parse and git diff --check; no local automated tests",
+    "result": "Run 52811071594 confirmed ORA-00942 against ADMIN.networth_snapshots. The workflow now selects greenline_test for service queries and disables lifecycle startup that requires the production ADMIN schema; verification is pending."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Keep the History API on the disposable CI schema.
+- **Rationale**: The History service defaulted its Oracle current schema to `ADMIN` and its lifespan queried `ADMIN.networth_snapshots`, which does not exist in the disposable Oracle job. CI initializes `greenline_test` instead.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set `ORACLE_SCHEMA=greenline_test` only for the CI History process and disable the production startup lifecycle while keeping the API routes available.
+- **Verification**:
+  - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
+  - Output: The mismatch is confirmed by run 52811071594; retest is pending.
+
 ### [2026-12-30 18:13:02 UTC] fix(ci): use shared Networth imports for History API
 
 <!-- changelog-entry-json

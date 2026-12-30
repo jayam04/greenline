@@ -89,8 +89,9 @@ jobs:
       - name: Start Networth History API
         env:
           PYTHONPATH: .:services/networth
+          ORACLE_SCHEMA: greenline_test
         run: |
-          python -m uvicorn services.networth_history.app.main:app --host 127.0.0.1 --port 8003 > "$RUNNER_TEMP/networth-history.log" 2>&1 &
+          python -m uvicorn services.networth_history.app.main:app --host 127.0.0.1 --port 8003 --lifespan off > "$RUNNER_TEMP/networth-history.log" 2>&1 &
           history_pid=$!
           if ! timeout 180 bash -c 'until curl -fsS http://127.0.0.1:8003/health > /dev/null; do sleep 2; done'; then
             cat "$RUNNER_TEMP/networth-history.log"

@@ -7,7 +7,6 @@ from app.main import app
 from app.api.deps import get_db, get_current_user
 from app.db.models import User, Asset
 
-from tests.test_e2e_auth0_rls import make_auth0_token as mint_token
 
 
 @pytest.fixture
@@ -50,10 +49,10 @@ async def shared_asset(test_db_session) -> Asset:
 class TestAdversarialIDOR:
 
     @pytest.mark.anyio
-    async def test_idor_account_crud(self, raw_client: AsyncClient):
+    async def test_idor_account_crud(self, raw_client: AsyncClient, mint_auth0_token):
         """User A attempts to read, update, or delete User B's account."""
-        alice_token = mint_token(sub="auth0|idor-alice", email="alice_idor@test.com")
-        bob_token = mint_token(sub="auth0|idor-bob", email="bob_idor@test.com")
+        alice_token = mint_auth0_token(sub="auth0|idor-alice", email="alice_idor@test.com")
+        bob_token = mint_auth0_token(sub="auth0|idor-bob", email="bob_idor@test.com")
 
         # Bob creates a bank account
         res_bob = await raw_client.post(
@@ -87,10 +86,10 @@ class TestAdversarialIDOR:
         assert res_del.status_code == 404, f"IDOR DELETE breach: status {res_del.status_code}"
 
     @pytest.mark.anyio
-    async def test_idor_transaction_crud(self, raw_client: AsyncClient, shared_asset: Asset):
+    async def test_idor_transaction_crud(self, raw_client: AsyncClient, shared_asset: Asset, mint_auth0_token):
         """User A attempts to read, update, or delete User B's transactions."""
-        alice_token = mint_token(sub="auth0|idor-alice-tx", email="alice_tx_idor@test.com")
-        bob_token = mint_token(sub="auth0|idor-bob-tx", email="bob_tx_idor@test.com")
+        alice_token = mint_auth0_token(sub="auth0|idor-alice-tx", email="alice_tx_idor@test.com")
+        bob_token = mint_auth0_token(sub="auth0|idor-bob-tx", email="bob_tx_idor@test.com")
 
         # Bob creates demat account & transaction
         res_bob_acc = await raw_client.post(
@@ -140,10 +139,10 @@ class TestAdversarialIDOR:
         assert res_del.status_code == 404, f"IDOR TX DELETE breach: status {res_del.status_code}"
 
     @pytest.mark.anyio
-    async def test_idor_cashflow_crud(self, raw_client: AsyncClient):
+    async def test_idor_cashflow_crud(self, raw_client: AsyncClient, mint_auth0_token):
         """User A attempts to read, update, or delete User B's cashflow items."""
-        alice_token = mint_token(sub="auth0|idor-alice-cf", email="alice_cf_idor@test.com")
-        bob_token = mint_token(sub="auth0|idor-bob-cf", email="bob_cf_idor@test.com")
+        alice_token = mint_auth0_token(sub="auth0|idor-alice-cf", email="alice_cf_idor@test.com")
+        bob_token = mint_auth0_token(sub="auth0|idor-bob-cf", email="bob_cf_idor@test.com")
 
         # Bob creates account, category, and cashflow
         res_bob_acc = await raw_client.post(
@@ -205,10 +204,10 @@ class TestAdversarialIDOR:
 class TestAdversarialCrossTenantLinking:
 
     @pytest.mark.anyio
-    async def test_link_tx_to_victim_account_rejected(self, raw_client: AsyncClient, shared_asset: Asset):
+    async def test_link_tx_to_victim_account_rejected(self, raw_client: AsyncClient, shared_asset: Asset, mint_auth0_token):
         """User A attempts to create a transaction referencing User B's account."""
-        alice_token = mint_token(sub="auth0|link-alice-1", email="alice_link1@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-1", email="bob_link1@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-1", email="alice_link1@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-1", email="bob_link1@test.com")
 
         # Bob creates demat account
         res_bob_acc = await raw_client.post(
@@ -237,10 +236,10 @@ class TestAdversarialCrossTenantLinking:
         )
 
     @pytest.mark.anyio
-    async def test_link_tx_funding_account_to_victim_rejected(self, raw_client: AsyncClient, shared_asset: Asset):
+    async def test_link_tx_funding_account_to_victim_rejected(self, raw_client: AsyncClient, shared_asset: Asset, mint_auth0_token):
         """User A attempts to buy shares with User B's bank account as funding account."""
-        alice_token = mint_token(sub="auth0|link-alice-2", email="alice_link2@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-2", email="bob_link2@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-2", email="alice_link2@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-2", email="bob_link2@test.com")
 
         # Alice demat account
         res_alice_acc = await raw_client.post(
@@ -278,10 +277,10 @@ class TestAdversarialCrossTenantLinking:
         )
 
     @pytest.mark.anyio
-    async def test_link_account_default_dividend_to_victim_rejected(self, raw_client: AsyncClient):
+    async def test_link_account_default_dividend_to_victim_rejected(self, raw_client: AsyncClient, mint_auth0_token):
         """User A attempts to set their default dividend account to User B's bank account."""
-        alice_token = mint_token(sub="auth0|link-alice-3", email="alice_link3@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-3", email="bob_link3@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-3", email="alice_link3@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-3", email="bob_link3@test.com")
 
         res_bob_bank = await raw_client.post(
             "/api/v1/accounts",
@@ -305,10 +304,10 @@ class TestAdversarialCrossTenantLinking:
         )
 
     @pytest.mark.anyio
-    async def test_link_cashflow_payment_to_victim_account_rejected(self, raw_client: AsyncClient):
+    async def test_link_cashflow_payment_to_victim_account_rejected(self, raw_client: AsyncClient, mint_auth0_token):
         """User A attempts to create a cashflow payment drawing money from User B's bank account."""
-        alice_token = mint_token(sub="auth0|link-alice-4", email="alice_link4@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-4", email="bob_link4@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-4", email="alice_link4@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-4", email="bob_link4@test.com")
 
         res_bob_acc = await raw_client.post(
             "/api/v1/accounts",
@@ -343,13 +342,13 @@ class TestAdversarialCrossTenantLinking:
         )
 
     @pytest.mark.anyio
-    async def test_link_cashflow_item_to_victim_category(self, raw_client: AsyncClient):
+    async def test_link_cashflow_item_to_victim_category(self, raw_client: AsyncClient, mint_auth0_token):
         """
         User A creates a cashflow item pointing to User B's private category.
         Tests whether cross-tenant category linking is rejected or leaks category info.
         """
-        alice_token = mint_token(sub="auth0|link-alice-5", email="alice_link5@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-5", email="bob_link5@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-5", email="alice_link5@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-5", email="bob_link5@test.com")
 
         # Alice bank
         res_alice_acc = await raw_client.post(
@@ -422,13 +421,13 @@ class TestAdversarialCrossTenantLinking:
         )
 
     @pytest.mark.anyio
-    async def test_link_discrepancy_to_victim_funding_account_rejected(self, raw_client: AsyncClient, test_db_session, shared_asset):
+    async def test_link_discrepancy_to_victim_funding_account_rejected(self, raw_client: AsyncClient, test_db_session, shared_asset, mint_auth0_token):
         """
         User A attempts to resolve a discrepancy referencing User B's bank account as funding account.
         Must strictly return HTTP 400 with 'Funding account not found or access denied'.
         """
-        alice_token = mint_token(sub="auth0|link-alice-disc", email="alice_disc@test.com")
-        bob_token = mint_token(sub="auth0|link-bob-disc", email="bob_disc@test.com")
+        alice_token = mint_auth0_token(sub="auth0|link-alice-disc", email="alice_disc@test.com")
+        bob_token = mint_auth0_token(sub="auth0|link-bob-disc", email="bob_disc@test.com")
 
         # Bob bank account
         res_bob_bank = await raw_client.post(
@@ -486,10 +485,10 @@ class TestAdversarialCrossTenantLinking:
 class TestAdversarialBackupIsolation:
 
     @pytest.mark.anyio
-    async def test_backup_export_data_isolation(self, raw_client: AsyncClient):
+    async def test_backup_export_data_isolation(self, raw_client: AsyncClient, mint_auth0_token):
         """User A requests /api/v1/backup/export. Verify zero User B records are returned."""
-        alice_token = mint_token(sub="auth0|bkp-alice-1", email="alice_bkp1@test.com")
-        bob_token = mint_token(sub="auth0|bkp-bob-1", email="bob_bkp1@test.com")
+        alice_token = mint_auth0_token(sub="auth0|bkp-alice-1", email="alice_bkp1@test.com")
+        bob_token = mint_auth0_token(sub="auth0|bkp-bob-1", email="bob_bkp1@test.com")
 
         # Alice creates account
         res_a = await raw_client.post(
@@ -523,14 +522,14 @@ class TestAdversarialBackupIsolation:
         assert "Bob Secret Swiss Bank" not in acc_names, "DATA LEAK: Bob's account name leaked in Alice's export!"
 
     @pytest.mark.anyio
-    async def test_backup_create_and_download_full_dump_leak(self, raw_client: AsyncClient):
+    async def test_backup_create_and_download_full_dump_leak(self, raw_client: AsyncClient, mint_auth0_token):
         """
         Adversarial Test: Can an ordinary tenant (User A) trigger a server-wide backup
         via /api/v1/backup/create, or download/restore/import server records?
         Must strictly return HTTP 403 Forbidden.
         """
-        alice_token = mint_token(sub="auth0|bkp-alice-attacker", email="alice_attacker@test.com")
-        bob_token = mint_token(sub="auth0|bkp-bob-victim", email="bob_victim@test.com")
+        alice_token = mint_auth0_token(sub="auth0|bkp-alice-attacker", email="alice_attacker@test.com")
+        bob_token = mint_auth0_token(sub="auth0|bkp-bob-victim", email="bob_victim@test.com")
 
         # Bob stores sensitive data
         res_b = await raw_client.post(
@@ -596,14 +595,14 @@ class TestAdversarialBackupIsolation:
 class TestConcurrentProvisioningRace:
 
     @pytest.mark.anyio
-    async def test_concurrent_jit_provisioning_same_sub(self, raw_client: AsyncClient, test_db_session):
+    async def test_concurrent_jit_provisioning_same_sub(self, raw_client: AsyncClient, test_db_session, mint_auth0_token):
         """
         Concurrency Stress Test:
         10 simultaneous incoming HTTP requests with the exact same unprovisioned Auth0 sub.
         Verify no race condition crashes, no duplicate users, and all return 200.
         """
         race_sub = "auth0|race-concurrent-sub-999"
-        race_token = mint_token(sub=race_sub, email="race_sub_999@test.com", name="Race Test")
+        race_token = mint_auth0_token(sub=race_sub, email="race_sub_999@test.com", name="Race Test")
 
         async def make_req():
             return await raw_client.get(
@@ -626,13 +625,13 @@ class TestConcurrentProvisioningRace:
             assert len(users) == 1, f"Concurrency race created {len(users)} duplicate User rows!"
 
     @pytest.mark.anyio
-    async def test_whitespace_sub_token_rejected(self, raw_client: AsyncClient):
+    async def test_whitespace_sub_token_rejected(self, raw_client: AsyncClient, mint_auth0_token):
         """
         Adversarial Test: Token presenting whitespace-only or empty sub claim
         must be rejected with HTTP 401 Unauthorized.
         """
         for bad_sub in ["", "   ", " \t \n "]:
-            bad_token = mint_token(sub=bad_sub, email="bad_sub@test.com")
+            bad_token = mint_auth0_token(sub=bad_sub, email="bad_sub@test.com")
             res = await raw_client.get(
                 "/api/v1/accounts",
                 headers={"Authorization": f"Bearer {bad_token}"}

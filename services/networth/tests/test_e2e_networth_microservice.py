@@ -18,7 +18,6 @@ Testing Methodology:
   - Tier 4: Real-World Scenarios & SLA Benchmarks (3-5 Year realistic lifecycle, FIFO depletion, Sub-50ms latency)
 """
 
-import os
 import sys
 from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -26,9 +25,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import time
-import asyncio
 import datetime
-import math
 from typing import AsyncGenerator, Dict, Any, Optional, List
 from unittest.mock import patch
 
@@ -38,25 +35,29 @@ from httpx import AsyncClient, ASGITransport
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
 from jose import jwt, jwk
-from sqlalchemy import select, text
+from sqlalchemy import select
 import sqlalchemy.ext.asyncio as sa_async
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.main import app as core_app
 from app.config import settings
-from app.db.database import get_db, Base
+from app.db.database import get_db
 from app.api.deps import get_current_user
 from app.db.models import (
-    User, Account, Asset, Transaction, Lot, LotSale,
-    PriceHistory, Dividend, CashFlow, CashflowTransaction,
-    CashflowPayment, CashflowItem, NetworthSnapshot
+    User,
+    Account,
+    Asset,
+    Transaction,
+    PriceHistory,
+    Dividend,
+    CashflowTransaction,
+    CashflowPayment,
 )
 from app.services.fifo_engine import process_transaction_event
 try:
-    from services.networth.app.services.snapshot_engine import recalculate_past_snapshots, generate_daily_snapshot
+    from services.networth.app.services.snapshot_engine import recalculate_past_snapshots
 except ImportError:
-    from app.services.snapshot_engine import recalculate_past_snapshots, generate_daily_snapshot
-from conftest import get_test_engine, get_test_sessionmaker, clean_database_tables
+    from app.services.snapshot_engine import recalculate_past_snapshots
 
 # Ensure create_async_engine strips pool_size/max_overflow if NullPool is active
 try:
@@ -826,7 +827,7 @@ class TestTier2Boundaries:
         """User B querying User A's account_id returns HTTP 404 (Row-Level Security)."""
         session, _ = test_db_session
         user_a = await get_or_create_user(session, "auth0|t2_user_a", "user_a@test.com", "User A")
-        user_b = await get_or_create_user(session, "auth0|t2_user_b", "user_b@test.com", "User B")
+        await get_or_create_user(session, "auth0|t2_user_b", "user_b@test.com", "User B")
 
         acc_a = Account(user_id=user_a.user_id, account_name="User A Secret Account", account_type="demat", currency="USD")
         session.add(acc_a)
@@ -857,7 +858,7 @@ class TestTier3Interactions:
         """Triggering recalculation via POST refreshes materialized snapshot values."""
         session, _ = test_db_session
         u = await get_or_create_user(session, "auth0|t3_recalc_flow", "recalc@test.com", "Recalc Flow")
-        seed = await seed_basic_portfolio(session, u.user_id, deposit_amount=10000.0)
+        await seed_basic_portfolio(session, u.user_id, deposit_amount=10000.0)
 
         token = make_auth0_token(sub="auth0|t3_recalc_flow", email="recalc@test.com")
 
@@ -952,7 +953,7 @@ class TestTier3Interactions:
         """User B cannot trigger recalculation targeting User A's user_id."""
         session, _ = test_db_session
         user_a = await get_or_create_user(session, "auth0|t3_iso_a", "iso_a@test.com", "Iso A")
-        user_b = await get_or_create_user(session, "auth0|t3_iso_b", "iso_b@test.com", "Iso B")
+        await get_or_create_user(session, "auth0|t3_iso_b", "iso_b@test.com", "Iso B")
 
         token_b = make_auth0_token(sub="auth0|t3_iso_b", email="iso_b@test.com")
         # Attempt to trigger for User A

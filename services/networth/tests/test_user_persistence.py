@@ -1,13 +1,10 @@
 import datetime
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy import select, text
 
-from app.db.database import Base
-from app.db.models import User, Account, Asset, ExpectedDividend, Transaction
+from app.db.models import User, Account, Asset, ExpectedDividend
 from app.db.migrations import run_db_migrations, get_applied_migrations, _VERSIONS
 from app.services.auth_service import get_or_sync_auth0_user
-from app.services.dividend_engine import sync_all_dividends
 
 
 TEST_DB_URL = "oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1"

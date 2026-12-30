@@ -1,13 +1,11 @@
-import datetime
 import pytest
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
-from sqlalchemy import select
 
 from app.main import app
 from app.db.database import Base, get_db
 from app.api.deps import get_current_user
-from app.db.models import User, Account, Asset, Transaction, Category, CashflowTransaction, CashflowPayment, CashflowItem
+from app.db.models import User, Account, Asset, Category
 
 
 @pytest.mark.anyio
@@ -207,7 +205,7 @@ async def test_cashflow_and_category_rls_isolation():
 
         # User 1 creates their own bank account
         res_b1 = await ac.post("/api/v1/accounts", json={"account_name": "U1 Bank", "account_type": "bank", "currency": "EUR"})
-        b1_id = res_b1.json()["account_id"]
+        assert res_b1.status_code == 201
 
         # User 1 creates custom category
         res_c1 = await ac.post("/api/v1/categories", json={"name": "U1 Secret Category", "category_type": "EXPENSE"})

@@ -11,7 +11,6 @@ Requirements Tested:
 
 import time
 import asyncio
-import datetime
 from typing import AsyncGenerator, Dict, Any, Optional
 from unittest.mock import patch
 
@@ -21,18 +20,14 @@ from httpx import AsyncClient, ASGITransport
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives import serialization
 from jose import jwt, jwk
-from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.main import app
 from app.config import settings
-from app.db.database import get_db, Base
+from app.db.database import get_db
 from app.api.deps import get_current_user
-from app.db.models import (
-    User, Account, Asset, Transaction, Category,
-    CashflowTransaction, CashflowPayment, CashflowItem, ApiKey
-)
-from tests.conftest import get_test_engine, get_test_sessionmaker, clean_database_tables
+from app.db.models import User, Account, Asset, Category
 
 
 # ==============================================================================

@@ -4,7 +4,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, update, delete
 from sqlalchemy.orm import selectinload
 
-from app.db.models import Category, CashflowTransaction, CashflowPayment, CashflowItem, Transaction, LotSale, User
+from app.db.models import (
+    Category,
+    CashflowTransaction,
+    CashflowPayment,
+    CashflowItem,
+    Transaction,
+    User,
+)
 from app.schemas.schemas import SankeyNode, SankeyLink, SankeyDataResponse, CashflowSummaryResponse
 
 # Standard Classification Labels

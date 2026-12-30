@@ -1,10 +1,8 @@
-import datetime
 import pytest
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from sqlalchemy import select
 
-from app.db.models import Base, User, Account, Category, CashflowTransaction, CashflowPayment, CashflowItem, ApiKey
+from app.db.models import Base, User, Account, Category
 from app.db.database import get_db
 from app.api.deps import get_current_user
 from app.main import app

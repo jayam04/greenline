@@ -5172,3 +5172,113 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Verification**:
   - Scoped instruction search found no local test or check execution commands; all 137 changelog JSON entries parsed; `git diff --check` passed.
   - GitHub Actions verification is pending on the PR revision; automated tests, linters, and type checks were not run locally.
+### [2026-12-30 15:57:03 UTC] fix(ci): repair Ruff failures and standardize Python CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T15:57:03Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "repair Ruff failures and standardize Python CI on 3.11",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md",
+    "services/networth/app/api/routers/accounts.py",
+    "services/networth/app/api/routers/mcp_router.py",
+    "services/networth/app/api/routers/prices.py",
+    "services/networth/app/mcp/server.py",
+    "services/networth/app/schemas/__init__.py",
+    "services/networth/app/schemas/mcp_schemas.py",
+    "services/networth/app/services/auth_service.py",
+    "services/networth/app/services/backup_service.py",
+    "services/networth/app/services/cashflow_engine.py",
+    "services/networth/app/services/dividend_engine.py",
+    "services/networth/app/services/mcp_openapi_service.py",
+    "services/networth/app/services/portfolio.py",
+    "services/networth/app/services/snapshot_engine.py",
+    "services/networth/app/services/xirr_engine.py",
+    "services/networth/tests/conftest.py",
+    "services/networth/tests/e2e/conftest.py",
+    "services/networth/tests/e2e/test_tier1_feature_coverage.py",
+    "services/networth/tests/e2e/test_tier2_boundaries.py",
+    "services/networth/tests/e2e/test_tier3_interactions.py",
+    "services/networth/tests/e2e/test_tier5_adversarial_challenger2.py",
+    "services/networth/tests/test_adversarial_security.py",
+    "services/networth/tests/test_auth0_rls.py",
+    "services/networth/tests/test_backup_and_autobackup.py",
+    "services/networth/tests/test_community_proxy.py",
+    "services/networth/tests/test_compose_config.py",
+    "services/networth/tests/test_e2e_auth0_rls.py",
+    "services/networth/tests/test_e2e_networth_microservice.py",
+    "services/networth/tests/test_e2e_snapshot_caching.py",
+    "services/networth/tests/test_e2e_transactions_pagination.py",
+    "services/networth/tests/test_fees_taxes_and_pnl.py",
+    "services/networth/tests/test_mcp_api_and_keys.py",
+    "services/networth/tests/test_mcp_stock_endpoints.py",
+    "services/networth/tests/test_networth_fees_and_taxes.py",
+    "services/networth/tests/test_oracle_support.py",
+    "services/networth/tests/test_price_history_cleanup.py",
+    "services/networth/tests/test_rls_adversarial_challenger.py",
+    "services/networth/tests/test_row_level_security.py",
+    "services/networth/tests/test_service_init.py",
+    "services/networth/tests/test_snapshot_caching.py",
+    "services/networth/tests/test_snapshot_currency_normalization.py",
+    "services/networth/tests/test_timing.py",
+    "services/networth/tests/test_user_persistence.py",
+    "services/networth/tests/test_xirr_engine.py"
+  ],
+  "rationale": "Clear the Ruff findings recorded by the latest master CI run, keep all Python CI on 3.11, and let backend test execution report independently from lint failures while preserving tests and assertions.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "python3 AST-parse all Python files under services/networth; git diff --check; GitHub Actions for the latest PR revision",
+    "result": "Local syntax and whitespace checks passed; GitHub Actions verification pending. No automated tests or Ruff checks were run locally."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Removed the recorded Ruff findings and standardized backend and Playwright Python setup on 3.11. Ruff now runs independently from backend tests.
+- **Rationale**: Restore actionable CI diagnostics while keeping the existing test suites and lint rules intact.
+- **Key Changes**:
+  - Removed unused imports, fixed wildcard exports and undefined type annotations, and corrected the reported unused assignments and shadowed name.
+  - Replaced the Python version matrix with Python 3.11 and updated Playwright and coverage artifact setup.
+  - Split Ruff into a separate job so its failure does not prevent backend test jobs from running.
+- **Verification**:
+  - Python source AST parsing passed.
+  - `git diff --check` passed.
+  - GitHub Actions verification is pending on the PR revision; automated tests and Ruff were not run locally.
+
+### [2026-12-30 16:24:23 UTC] fix(ci): correct remaining Ruff findings from PR CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T16:24:23Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "correct remaining Ruff findings reported by pull request CI",
+  "affected_files": [
+    ".agents/changelog.md",
+    "services/networth/app/services/snapshot_engine.py",
+    "services/networth/app/services/xirr_engine.py",
+    "services/networth/tests/test_e2e_networth_microservice.py"
+  ],
+  "rationale": "Use the first PR Actions Ruff output to remove the remaining unused imports, explicitly export the XIRR compatibility function, and restore the tenant fixture variable used later in the E2E test.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Inspect PR #86 Ruff log; parse changed Python files; git diff --check; GitHub Actions on the updated PR commit",
+    "result": "Four reported Ruff findings were corrected by inspection. Local syntax and whitespace checks pending; GitHub Actions rerun pending. No tests or Ruff checks were run locally. Backend CI separately failed because Oracle was not listening on 127.0.0.1:1521."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Corrected the four Ruff findings reported on PR #86.
+- **Rationale**: Keep lint rules enabled and preserve the referenced E2E setup behavior while satisfying the actual Actions diagnostics.
+- **Key Changes**:
+  - Removed the unused `CashflowItem` and `generate_daily_snapshot` imports.
+  - Declared the XIRR compatibility function in `__all__`.
+  - Restored the `user_b` binding consumed by tenant isolation coverage.
+- **Verification**:
+  - PR #86 Ruff failure log identified the four findings; a fresh Actions run is pending.
+  - Backend CI also exposed an Oracle connection failure at `127.0.0.1:1521`; this is separate from Ruff and remains for the backend infrastructure scope.
+  - No tests or Ruff checks were run locally.

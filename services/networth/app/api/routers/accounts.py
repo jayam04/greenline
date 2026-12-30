@@ -2,10 +2,9 @@ from typing import List, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, update
-from sqlalchemy.orm import selectinload
 
 from app.db.database import get_db
-from app.db.models import Account, User, Transaction, CashflowTransaction, CashflowItem, CashflowPayment, Lot, PriceHistory
+from app.db.models import Account, User, Transaction, CashflowPayment, Lot, PriceHistory
 from app.schemas.schemas import AccountCreate, AccountUpdate, AccountResponse
 from app.api.deps import get_current_user, get_user_id
 from app.services.fifo_engine import recalculate_all_lots

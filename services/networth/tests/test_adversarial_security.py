@@ -21,13 +21,7 @@ from cryptography.hazmat.primitives import serialization
 from jose import jwt, jwk
 
 from app.config import settings
-from tests.conftest import (
-    TEST_KEY_ID,
-    TEST_PRIVATE_PEM,
-    ATTACKER_KEY_ID,
-    ATTACKER_PRIVATE_PEM,
-    TEST_JWKS,
-)
+from tests.conftest import TEST_KEY_ID, TEST_JWKS
 
 # Generate an independent untrusted RSA keypair for foreign key attacks
 _foreign_rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)

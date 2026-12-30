@@ -14,7 +14,6 @@ Endpoints: /api/v1/transactions and /api/v1/cashflow/transactions
 """
 
 import json
-import asyncio
 import datetime
 import pytest
 from httpx import AsyncClient

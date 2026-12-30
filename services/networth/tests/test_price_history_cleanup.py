@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, patch
 from app.main import app
 from app.db.database import Base, get_db
 from app.api.deps import get_current_user
-from app.db.models import Account, Asset, Transaction, PriceHistory, User
+from app.db.models import Account, Asset, PriceHistory, User
 from app.services.snapshot_engine import generate_daily_snapshot
 
 @pytest.mark.anyio
@@ -65,7 +65,6 @@ async def test_price_history_cleanup_on_transaction_deletion(mock_sync_div):
                 "notes": "Valid buy at 50"
             })
             assert res1.status_code == 201
-            tx1_id = res1.json()["transaction_id"]
 
             # 2. Add erroneous buy transaction at $500 on 2026-08-15
             res2 = await ac.post("/api/v1/transactions/", json={

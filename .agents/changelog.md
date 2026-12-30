@@ -5847,3 +5847,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Make tampered JWT signature bytes deterministic.
 - **Rationale**: Alter a decoded RSA signature byte so a tampered token cannot remain cryptographically identical after Base64URL decoding.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 21:54:29 UTC] test(snapshot): declare the batch asset currency
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:54:29Z",
+  "type": "test",
+  "scope": "snapshot",
+  "summary": "make the batch snapshot asset currency explicit",
+  "affected_files": [
+    "services/networth/tests/test_performance_batch_engines.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The batch test expects EUR snapshot values but left the asset at the model default USD, so the existing currency conversion correctly produced 920 from 1000. Set the fixture asset to EUR and preserve the original numeric expectations.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(snapshot)`
+- **Summary**: Make batch snapshot asset currency explicit.
+- **Rationale**: Align the test fixture’s asset with its EUR account and preserved expected values.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

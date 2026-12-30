@@ -79,7 +79,7 @@ async def test_recalculate_past_snapshots_batch():
     Session = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
     async with Session() as session:
         acc = Account(account_id=1, account_name="Demat", account_type="demat", currency="EUR")
-        ast = Asset(asset_id=10, symbol="ABC", name="ABC Corp", asset_type="stock")
+        ast = Asset(asset_id=10, symbol="ABC", name="ABC Corp", asset_type="stock", currency="EUR")
         session.add_all([acc, ast])
         await session.commit()
 

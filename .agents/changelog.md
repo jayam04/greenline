@@ -5926,6 +5926,32 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Rationale**: Match the dependency injected by FastAPI without changing route behavior.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
 
+### [2026-12-30 22:08:22 UTC] test(investments): pass explicit query defaults to direct route call
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T22:08:22Z",
+  "type": "test",
+  "scope": "investments",
+  "summary": "pass explicit query defaults to direct route call",
+  "affected_files": [
+    "services/networth/tests/test_funding_account_and_cashflow_ledger.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Calling the FastAPI route directly bypasses dependency injection, so omitted Query defaults remain Query objects and break numeric comparisons. Pass concrete defaults in the test while preserving all assertions and production behavior.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(investments)`
+- **Summary**: Pass concrete query defaults to the transaction-list route test.
+- **Rationale**: Match FastAPI’s injected values when invoking the route directly.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
 ### [2026-12-31 00:20:21 UTC] fix(snapshot): invalidate cache in internal recalculation route
 
 <!-- changelog-entry-json

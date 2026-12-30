@@ -89,7 +89,19 @@ async def test_funding_account_ipo_and_trades():
         assert cash_bals_after[axis_id] == -95000.0 # -100,000 + 5,000 = -95,000
 
         # 6. List transactions and verify response fields
-        tx_list = await list_transactions(response=Response(), db=session, current_user=user)
+        tx_list = await list_transactions(
+            response=Response(),
+            account_id=None,
+            asset_id=None,
+            search=None,
+            type=None,
+            page=None,
+            page_size=None,
+            limit=100,
+            offset=0,
+            db=session,
+            current_user=user,
+        )
         assert len(tx_list) == 2
         ipo_tx = next(t for t in tx_list if t.transaction_type == "buy")
         assert ipo_tx.account_name == "Zerodha Demat"

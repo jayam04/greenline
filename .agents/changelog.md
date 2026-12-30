@@ -5522,3 +5522,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - PR #86 Ruff failure log identified the four findings; a fresh Actions run is pending.
   - Backend CI also exposed an Oracle connection failure at `127.0.0.1:1521`; this is separate from Ruff and remains for the backend infrastructure scope.
   - No tests or Ruff checks were run locally.
+
+### [2026-12-30 19:07:09 UTC] test(auth): use the shared Auth0 signer for RLS tests
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T19:07:09Z",
+  "type": "test",
+  "scope": "auth",
+  "summary": "use the shared Auth0 signer for adversarial RLS test tokens",
+  "affected_files": [
+    "services/networth/tests/test_rls_adversarial_challenger.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The module-local token helper signs with a different RSA keypair from the JWKS mock installed by the root test fixture, making valid adversarial test tokens fail authentication. Use the shared mint_auth0_token fixture while retaining every existing authorization and tenant-isolation assertion.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on the test-first PR commit; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(auth)`
+- **Summary**: Use the shared Auth0 signer for adversarial RLS test tokens.
+- **Rationale**: Align generated JWTs with the JWKS fixture keypair while preserving all security assertions.
+- **Verification**: GitHub Actions verification pending; automated tests were not run locally.

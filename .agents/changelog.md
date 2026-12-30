@@ -1,3 +1,153 @@
+### [2026-12-30 18:22:45 UTC] fix(ci): isolate History API database startup
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:22:45Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "isolate History API database startup",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "GitHub Actions showed the History service defaulted its Oracle current schema to ADMIN and ran startup parity queries against ADMIN.networth_snapshots, while CI initializes the disposable greenline_test schema.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on the latest PR commit; workflow YAML parse and git diff --check; no local automated tests",
+    "result": "Run 52811071594 confirmed ORA-00942 against ADMIN.networth_snapshots. The workflow now selects greenline_test for service queries and disables lifecycle startup that requires the production ADMIN schema; verification is pending."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Keep the History API on the disposable CI schema.
+- **Rationale**: The History service defaulted its Oracle current schema to `ADMIN` and its lifespan queried `ADMIN.networth_snapshots`, which does not exist in the disposable Oracle job. CI initializes `greenline_test` instead.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set `ORACLE_SCHEMA=greenline_test` only for the CI History process and disable the production startup lifecycle while keeping the API routes available.
+- **Verification**:
+  - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
+  - Output: The mismatch is confirmed by run 52811071594; retest is pending.
+
+### [2026-12-30 18:13:02 UTC] fix(ci): use shared Networth imports for History API
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:13:02Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "use shared Networth imports for History API",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "GitHub Actions showed the History service intentionally imports its shared app.core package from services/networth; isolating the History path caused ModuleNotFoundError during startup.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on PR #88 latest SHA; YAML parse and git diff --check; automated tests are not run locally",
+    "result": "The failure was reproduced in GitHub Actions run 52809557794. Corrected PYTHONPATH to match services/networth_history/Dockerfile; verification pending on the next PR run."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Restore the shared Networth package path for History API startup.
+- **Rationale**: The History service imports `app.core` from the Networth package, as configured in its Dockerfile. Isolating `PYTHONPATH` to the History package caused startup to fail with `ModuleNotFoundError: No module named 'app.core'`.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set the History process `PYTHONPATH` to match the service's Docker configuration.
+- **Verification**:
+  - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
+  - Output: The failure is confirmed by run 52809557794; retest is pending.
+
+### [2026-12-30 18:05:24 UTC] ci(backend): start History API in Networth CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:05:24Z",
+  "type": "ci",
+  "scope": "backend",
+  "summary": "start History API in Networth CI",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Networth snapshot proxy integration tests require the History API. PR CI previously ran Networth without that process, producing service-unavailable failures.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Parse .github/workflows/ci.yml; git diff --check; GitHub Actions on PR #88 latest SHA",
+    "result": "Static checks pending; PR CI verification pending. Automated tests are not run locally."
+  }
+}
+-->
+
+- **Type / Scope**: `ci(backend)`
+- **Summary**: Initialize the disposable Oracle schema before starting the History API and wait for its health endpoint before Networth tests run.
+- **Rationale**: PR CI reported 21 snapshot proxy assertions returning 503 because no History API process was available.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Share the per-job test database and token with the History API, initialize schema through pytest collection, and wait for service health.
+- **Verification**:
+  - Command: Parse the workflow YAML, run `git diff --check`, and inspect GitHub Actions for the latest PR commit.
+  - Output: Static validation and PR CI are pending.
+
+### [2026-12-30 17:04:24 UTC] fix(ci): include repository root for backend imports
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T17:04:24Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "include repository root for backend imports",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The first PR run initialized Oracle and collected 450 Networth tests, but three test modules using services.networth imports could not find the repository package root.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; GitHub Actions Greenline CI on PR #88 latest commit",
+    "result": "Run 52798425900 on baf538d collected 453 Networth tests (334 passed, 119 failed); History, Ruff, and frontend passed, Playwright was skipped, and coverage uploaded. Local tests were not run."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Added the repository root to the Networth job’s `PYTHONPATH` so tests can import the `services` package.
+- **Rationale**: The first CI run collected 450 tests but stopped on three imports after Oracle initialization succeeded.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set `PYTHONPATH` to include both the repository root and Networth service directory.
+- **Verification**:
+  - Command: `git diff --check` and GitHub Actions on PR #88.
+  - Output: Run 52798425900 collected 453 Networth tests (334 passed, 119 failed); History, Ruff, and frontend passed, Playwright was skipped, and coverage uploaded. Local tests were not run.
+
+### [2026-12-30 16:58:29 UTC] ci(backend): provision isolated Oracle for Networth CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T16:58:29Z",
+  "type": "ci",
+  "scope": "backend",
+  "summary": "provision isolated Oracle for Networth CI",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Networth backend CI could not connect to Oracle, and History tests shared the same job. Provide an ephemeral database and independent service test job.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; GitHub Actions Greenline CI on the latest PR commit",
+    "result": "Run 52797646481 at 718156b verified Oracle startup and recorded three missing services-package imports during Networth collection; History, Ruff, and frontend passed. Local tests were not run."
+  }
+}
+-->
+
+- **Type / Scope**: `ci(backend)`
+- **Summary**: Added a health-checked Oracle Free service for Networth tests and split Networth History tests into an independent Python 3.11 job.
+- **Rationale**: The latest master CI run failed before Networth tests could connect to Oracle at `localhost:1521`; independent jobs give each suite its required environment.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Provision an ephemeral `greenline_test` Oracle user, wait for service health, retain coverage upload, and run History contract tests independently.
+- **Verification**:
+  - Command: `git diff --check` and GitHub Actions on the latest PR commit.
+  - Output: Run 52797646481 at 718156b verified Oracle startup; Networth collection found three missing services-package imports. History, Ruff, and frontend passed. Local tests were not run.
+
 ### [2026-12-29 15:20:24 UTC] fix(agents): track blockers through GitHub issue dependencies
 
 <!-- changelog-entry-json

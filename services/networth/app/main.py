@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from starlette.routing import Mount
 from sqlalchemy import select
 from app.core.logging_config import configure_logging
 
@@ -19,7 +20,7 @@ from app.services.cashflow_engine import seed_default_categories
 from app.db.migrations import run_db_migrations
 from app.scheduler import start_scheduler, stop_scheduler
 from app.core.timing import TimingMiddleware
-from app.mcp.http_server import mcp_http_app
+from app.mcp.http_server import create_mcp_http_app, mcp_http_app
 
 from app.api.routers import (
     auth, accounts, assets, transactions, portfolio,
@@ -41,6 +42,7 @@ async def _startup_backfill():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    startup_backfill_task = None
     # 1. Run deterministic schema migrations
     async with AsyncSessionLocal() as session:
         try:
@@ -75,7 +77,7 @@ async def lifespan(app: FastAPI):
     # 3. Refresh derived FIFO lots at startup. Net-worth history is owned by
     # networth-history and is reconciled there.
     try:
-        asyncio.create_task(_startup_backfill())
+        startup_backfill_task = asyncio.create_task(_startup_backfill())
     except Exception as be:
         logger.error(f"[Init Backfill Task Error] {be}")
 
@@ -85,11 +87,25 @@ async def lifespan(app: FastAPI):
     except Exception as se:
         logger.error(f"[Init Scheduler Error] {se}")
 
-    async with mcp_http_app.router.lifespan_context(mcp_http_app):
-        yield
+    try:
+        current_mcp_app = create_mcp_http_app()
+        for index, route in enumerate(app.router.routes):
+            if isinstance(route, Mount) and route.path == "/":
+                app.router.routes[index] = Mount("/", app=current_mcp_app, name=route.name)
+                break
+        else:
+            raise RuntimeError("The MCP root mount is missing from the application router")
 
-    # Shutdown
-    stop_scheduler()
+        async with current_mcp_app.router.lifespan_context(current_mcp_app):
+            yield
+    finally:
+        if startup_backfill_task is not None and not startup_backfill_task.done():
+            startup_backfill_task.cancel()
+            try:
+                await startup_backfill_task
+            except asyncio.CancelledError:
+                pass
+        stop_scheduler()
 
 
 app = FastAPI(

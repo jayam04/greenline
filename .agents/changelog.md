@@ -5714,6 +5714,34 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Rationale**: Verify that each app startup uses its own MCP transport lifetime and the lifespan test only stops resources it starts.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
 
+### [2026-12-30 20:16:45 UTC] fix(mcp): create transport per application lifespan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:16:45Z",
+  "type": "fix",
+  "scope": "mcp",
+  "summary": "create a fresh MCP transport for each application lifespan",
+  "affected_files": [
+    "services/networth/app/mcp/http_server.py",
+    "services/networth/app/main.py",
+    "services/networth/app/api/routers/mcp_router.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed a one-shot StreamableHTTPSessionManager reused across application lifespans, an untracked startup backfill task, and stock mutations reading an expired user identity after FIFO recalculation. Build a fresh MCP HTTP app on each lifespan, replace the root mount before serving, cancel pending backfill on shutdown, and capture the scalar user ID before recalculation.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(mcp)`
+- **Summary**: Create a fresh MCP transport for each application lifespan.
+- **Rationale**: Avoid reusing a one-shot Streamable HTTP session manager across app restarts, stop pending startup backfill work on shutdown, and preserve the stock mutation user ID across FIFO expiration.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
 ### [2026-12-30 20:23:20 UTC] test(portfolio): isolate refresh and snapshot regression fixtures
 
 <!-- changelog-entry-json

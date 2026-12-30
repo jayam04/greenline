@@ -295,8 +295,13 @@ async def mutate_stocks(operations: list[dict[str, Any]]) -> dict[str, Any]:
         return _dump(await mutate_mcp_stocks(payload=payload, db=db, current_user=user))
 
 
-mcp_http_app = mcp.streamable_http_app(
-    streamable_http_path="/mcp",
-    stateless_http=True,
-    host="0.0.0.0",
-)
+def create_mcp_http_app():
+    """Create a fresh HTTP transport and session manager for one app lifespan."""
+    return mcp.streamable_http_app(
+        streamable_http_path="/mcp",
+        stateless_http=True,
+        host="0.0.0.0",
+    )
+
+
+mcp_http_app = create_mcp_http_app()

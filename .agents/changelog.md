@@ -1,3 +1,33 @@
+### [2026-12-30 17:04:24 UTC] fix(ci): include repository root for backend imports
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T17:04:24Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "include repository root for backend imports",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The first PR run initialized Oracle and collected 450 Networth tests, but three test modules using services.networth imports could not find the repository package root.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; GitHub Actions Greenline CI on PR #88 latest commit",
+    "result": "Pending rerun; first run passed Ruff, History, and frontend jobs and failed Networth collection on three missing services imports."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Added the repository root to the Networth job’s `PYTHONPATH` so tests can import the `services` package.
+- **Rationale**: The first CI run collected 450 tests but stopped on three imports after Oracle initialization succeeded.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set `PYTHONPATH` to include both the repository root and Networth service directory.
+- **Verification**:
+  - Command: `git diff --check` and GitHub Actions on PR #88.
+  - Output: The first run passed Ruff, History, and frontend jobs; the Networth rerun is pending.
+
 ### [2026-12-30 16:58:29 UTC] ci(backend): provision isolated Oracle for Networth CI
 
 <!-- changelog-entry-json

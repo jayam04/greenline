@@ -5548,3 +5548,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Use the shared Auth0 signer for adversarial RLS test tokens.
 - **Rationale**: Align generated JWTs with the JWKS fixture keypair while preserving all security assertions.
 - **Verification**: GitHub Actions verification pending; automated tests were not run locally.
+
+### [2026-12-30 19:15:07 UTC] fix(auth): accept quoted raw API keys
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T19:15:07Z",
+  "type": "fix",
+  "scope": "auth",
+  "summary": "normalize surrounding quotes before checking Authorization schemes",
+  "affected_files": [
+    "services/networth/app/api/deps.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The existing candidate cleaner accepts quoted raw gl_mcp_ API keys, but the unsupported-scheme guard rejected them before candidate cleanup. Strip only surrounding quote characters before applying the existing explicit Bearer, Token, raw API-key, and Basic checks.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on PR #106 latest commit; local automated tests not run",
+    "result": "Pending CI verification. The test-first commit passed all 13 adversarial RLS cases; backend suite remains red on unrelated failures."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(auth)`
+- **Summary**: Accept quoted raw API keys at the Authorization scheme guard.
+- **Rationale**: Let the existing candidate cleaner validate quoted `gl_mcp_` values while keeping Basic and unsupported schemes rejected.
+- **Verification**: PR #106 Actions rerun pending; no automated tests were run locally.

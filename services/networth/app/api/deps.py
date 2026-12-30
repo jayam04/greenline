@@ -73,7 +73,9 @@ async def get_current_user(
 
     # Reject non-Bearer schemes in Authorization header (e.g. Basic) while permitting raw gl_mcp_ API keys
     if raw_auth:
-        auth_stripped = raw_auth.strip()
+        # Ignore surrounding quotes before classifying the scheme so quoted raw
+        # API keys reach the existing candidate normalization and hash lookup.
+        auth_stripped = raw_auth.strip().strip("\"'")
         auth_lower = auth_stripped.lower()
         if auth_lower.startswith("basic ") or (
             not (auth_lower.startswith("bearer ") or auth_lower.startswith("token ") or auth_stripped.startswith("gl_mcp_"))

@@ -5631,3 +5631,31 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Use disposable Redis for snapshot history integration checks.
 - **Rationale**: Let the pytest and history-service processes share an isolated cache backend, and explicitly exercise daily recalculation where the test expects one snapshot per day.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 19:38:16 UTC] fix(db): honor history database identity in CI config
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T19:38:16Z",
+  "type": "fix",
+  "scope": "db",
+  "summary": "use the dedicated history database URL in history mode",
+  "affected_files": [
+    "services/networth/tests/test_bank_transactions.py",
+    "services/networth/tests/test_oracle_app_user_permissions.py",
+    "services/networth/app/config.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI exposed an Oracle fixture using a hard-coded foreign identity, an assertion that contradicted the ADMIN schema default, and history mode falling through to a generic DATABASE_URL. Persist and reuse the generated parent identity, encode the schema default contract, and prioritize the explicit or synthesized history-user URL only in history mode.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on stacked PR #103; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(db)`
+- **Summary**: Use the dedicated history database URL in history mode.
+- **Rationale**: Keep Oracle fixture parent keys valid and ensure the history service does not inherit the main app connection when CI provides a generic URL.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

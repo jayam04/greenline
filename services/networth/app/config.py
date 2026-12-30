@@ -77,9 +77,8 @@ class Settings(BaseSettings):
             )
             self.ORACLE_DSN = os.getenv("ORACLE_CLOUD_DSN") or os.getenv("ORACLE_DSN")
             self.ORACLE_SCHEMA = os.getenv("ORACLE_SCHEMA", "ADMIN")
-            self.DATABASE_URL = (
-                (history_database_url if history_mode else None)
-                or os.getenv("DATABASE_URL_NETWORTH")
+            standard_database_url = (
+                os.getenv("DATABASE_URL_NETWORTH")
                 or os.getenv("DATABASE_URL_CLOUD")
                 or os.getenv("DATABASE_URL")
                 or "oracle+oracledb://@"
@@ -107,13 +106,22 @@ class Settings(BaseSettings):
                 or f"{default_host}:1521/FREEPDB1"
             )
             self.ORACLE_SCHEMA = os.getenv("ORACLE_SCHEMA", "ADMIN")
-            self.DATABASE_URL = (
-                (history_database_url if history_mode else None)
-                or os.getenv("DATABASE_URL_NETWORTH")
+            standard_database_url = (
+                os.getenv("DATABASE_URL_NETWORTH")
                 or os.getenv("DATABASE_URL_LOCAL")
                 or os.getenv("DATABASE_URL")
                 or f"oracle+oracledb://{self.ORACLE_USER}:{self.ORACLE_PASSWORD}@{self.ORACLE_DSN}"
             )
+
+        if history_mode:
+            history_url = history_database_url or (
+                f"oracle+oracledb://{self.ORACLE_USER}:{self.ORACLE_PASSWORD}@{self.ORACLE_DSN}"
+                if self.ORACLE_USER and self.ORACLE_PASSWORD and self.ORACLE_DSN
+                else None
+            )
+            self.DATABASE_URL = history_url or standard_database_url
+        else:
+            self.DATABASE_URL = standard_database_url
 
     # Default admin credentials
     DEFAULT_ADMIN_USER: str = os.getenv("DEFAULT_ADMIN_USER", "admin")

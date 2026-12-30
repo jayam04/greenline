@@ -1,3 +1,33 @@
+### [2026-12-30 18:13:02 UTC] fix(ci): use shared Networth imports for History API
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:13:02Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "use shared Networth imports for History API",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "GitHub Actions showed the History service intentionally imports its shared app.core package from services/networth; isolating the History path caused ModuleNotFoundError during startup.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on PR #88 latest SHA; YAML parse and git diff --check; automated tests are not run locally",
+    "result": "The failure was reproduced in GitHub Actions run 52809557794. Corrected PYTHONPATH to match services/networth_history/Dockerfile; verification pending on the next PR run."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Restore the shared Networth package path for History API startup.
+- **Rationale**: The History service imports `app.core` from the Networth package, as configured in its Dockerfile. Isolating `PYTHONPATH` to the History package caused startup to fail with `ModuleNotFoundError: No module named 'app.core'`.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Set the History process `PYTHONPATH` to match the service's Docker configuration.
+- **Verification**:
+  - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
+  - Output: The failure is confirmed by run 52809557794; retest is pending.
+
 ### [2026-12-30 18:05:24 UTC] ci(backend): start History API in Networth CI
 
 <!-- changelog-entry-json

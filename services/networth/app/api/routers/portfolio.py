@@ -98,6 +98,7 @@ async def get_portfolio_summary(
 
     asset_prices: Dict[int, float] = {aid: 0.0 for aid in asset_ids}
     asset_previous_prices: Dict[int, float] = {aid: 0.0 for aid in asset_ids}
+    assets_with_previous_price = set()
     asset_price_dates: Dict[int, Optional[datetime.date]] = {aid: None for aid in asset_ids}
 
     if asset_ids:
@@ -133,6 +134,7 @@ async def get_portfolio_summary(
                 asset_price_dates[aid] = pdate
             elif rn == 2:
                 asset_previous_prices[aid] = float(cprice or 0.0)
+                assets_with_previous_price.add(aid)
 
     # Pre-fetch Assets
     assets_map: Dict[int, Asset] = {}
@@ -229,12 +231,11 @@ async def get_portfolio_summary(
         avg_cost = total_cost / qty_held if qty_held > 0 else 0.0
 
         latest_px = asset_prices.get(aid, 0.0)
-        if latest_px <= 0:
-            latest_px = avg_cost
-
-        prev_px = asset_previous_prices.get(aid, latest_px)
-        if prev_px <= 0:
-            prev_px = latest_px
+        prev_px = (
+            asset_previous_prices[aid]
+            if aid in assets_with_previous_price
+            else latest_px
+        )
 
         curr_val = qty_held * latest_px
         unrealized = curr_val - total_cost

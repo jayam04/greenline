@@ -25,14 +25,14 @@ async def test_price_history_cleanup_on_transaction_deletion(mock_sync_div):
         await session.commit()
         await session.refresh(user)
 
-        bank_acc = Account(account_name="Bank Account", account_type="bank", currency="USD")
-        demat_acc = Account(account_name="Demat Account", account_type="demat", currency="USD")
+        bank_acc = Account(account_name="Bank Account", account_type="bank", currency="EUR")
+        demat_acc = Account(account_name="Demat Account", account_type="demat", currency="EUR")
         session.add_all([bank_acc, demat_acc])
         await session.commit()
         await session.refresh(bank_acc)
         await session.refresh(demat_acc)
 
-        asset = Asset(symbol="UNLISTED_XX", name="XX Private Ltd", asset_type="stock", currency="USD")
+        asset = Asset(symbol="UNLISTED_XX", name="XX Private Ltd", asset_type="stock", currency="EUR")
         session.add(asset)
         await session.commit()
         await session.refresh(asset)
@@ -50,7 +50,7 @@ async def test_price_history_cleanup_on_transaction_deletion(mock_sync_div):
     try:
         transport = ASGITransport(app=app)
         async with AsyncClient(transport=transport, base_url="http://test") as ac:
-            # 1. Add valid buy transaction at $50 on 2026-08-01
+            # 1. Add valid buy transaction at €50 on 2026-08-01
             res1 = await ac.post("/api/v1/transactions/", json={
                 "account_id": demat_acc.account_id,
                 "funding_account_id": bank_acc.account_id,
@@ -66,7 +66,7 @@ async def test_price_history_cleanup_on_transaction_deletion(mock_sync_div):
             })
             assert res1.status_code == 201
 
-            # 2. Add erroneous buy transaction at $500 on 2026-08-15
+            # 2. Add erroneous buy transaction at €500 on 2026-08-15
             res2 = await ac.post("/api/v1/transactions/", json={
                 "account_id": demat_acc.account_id,
                 "funding_account_id": bank_acc.account_id,
@@ -102,9 +102,9 @@ async def test_price_history_cleanup_on_transaction_deletion(mock_sync_div):
                 assert datetime.date(2026, 8, 1) in dates_after
                 assert datetime.date(2026, 8, 15) not in dates_after
 
-                # Generate daily snapshot for 2026-08-20 and verify asset valuation is 10 * 50 = $500 (not $500 per unit)
+                # Generate daily snapshot for 2026-08-20 and verify asset valuation is 10 * 50 = €500 (not €500 per unit)
                 snap = await generate_daily_snapshot(session, datetime.date(2026, 8, 20))
-                # 10 shares remaining at $50 = $500
+                # 10 shares remaining at €50 = €500
                 assert snap.total_current_value == pytest.approx(500.0, 0.01)
 
     finally:

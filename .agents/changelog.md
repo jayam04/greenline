@@ -5659,3 +5659,84 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Use the dedicated history database URL in history mode.
 - **Rationale**: Keep Oracle fixture parent keys valid and ensure the history service does not inherit the main app connection when CI provides a generic URL.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:04:50 UTC] test(portfolio): keep test user identity stable after session close
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:04:50Z",
+  "type": "test",
+  "scope": "portfolio",
+  "summary": "keep portfolio test user identity available after fixture session close",
+  "affected_files": [
+    "services/networth/tests/test_closed_holdings_multiple_lots.py",
+    "services/networth/tests/test_custom_valuations.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Latest backend CI shows these portfolio summary requests fail in the rate-limit dependency because the test override returns a User object expired by recalculate_all_lots after its session closed. Capture the persisted scalar ID while the session is active and return a fresh identity object from the dependency override, preserving all response and financial assertions.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(portfolio)`
+- **Summary**: Keep the portfolio test user identity available after the fixture session closes.
+- **Rationale**: Prevent rate-limit identity lookup from lazy-loading an expired SQLAlchemy user in the detached test dependency override.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:23:20 UTC] test(portfolio): isolate refresh and snapshot regression fixtures
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:23:20Z",
+  "type": "test",
+  "scope": "portfolio",
+  "summary": "exercise price refresh invalidation and currency-safe snapshot cleanup",
+  "affected_files": [
+    "services/networth/tests/test_custom_valuations.py",
+    "services/networth/tests/test_price_history_cleanup.py",
+    "services/networth/tests/test_realized_pnl_dividends.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the market update test bypassing the public refresh route that invalidates summary cache, the cleanup snapshot asserting an unconverted USD amount against a EUR-normalized result, and realized-P&L tests returning expired detached users after lot recalculation. Exercise the refresh route, keep the same 500-value cleanup assertion in EUR, and capture stable user IDs for dependency overrides without changing financial expectations.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(portfolio)`
+- **Summary**: Exercise price refresh invalidation and currency-safe snapshot cleanup.
+- **Rationale**: Keep the market-refresh integration test on its cache-invalidating API path, isolate the cleanup test from FX conversion, and retain a stable detached-user identity for realized-P&L assertions.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:25:13 UTC] fix(portfolio): preserve zero quote baselines
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:25:13Z",
+  "type": "fix",
+  "scope": "portfolio",
+  "summary": "preserve zero-valued and missing price history baselines",
+  "affected_files": [
+    "services/networth/app/api/routers/portfolio.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the summary substituting average cost when no market quote exists and substituting the latest quote when a real previous quote is zero. Keep the current price at zero without history and distinguish a missing prior row from an existing zero-valued prior row, preserving the one-quote fallback to the current quote.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(portfolio)`
+- **Summary**: Preserve zero-valued and missing price history baselines.
+- **Rationale**: Return zero when no market quote exists and retain a real zero previous quote while keeping a single-quote no-change fallback.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

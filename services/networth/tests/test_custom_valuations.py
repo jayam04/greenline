@@ -218,6 +218,7 @@ async def test_custom_valuation_interleaving_and_market_update_protection():
         session.add(user)
         await session.commit()
         await session.refresh(user)
+        user_id = user.user_id
 
         bank = Account(account_name="Main Bank", account_type="bank", currency="USD")
         demat = Account(account_name="Main Demat", account_type="demat", currency="USD")
@@ -248,7 +249,7 @@ async def test_custom_valuation_interleaving_and_market_update_protection():
             yield s
 
     async def override_get_current_user():
-        return user
+        return User(user_id=user_id)
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_get_current_user

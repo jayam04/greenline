@@ -20,6 +20,7 @@ async def test_closed_holdings_multiple_lots_portfolio_summary():
         user = User(user_id=0, username="closed_lot_user", password_hash="hash")
         session.add(user)
         await session.flush()
+        user_id = user.user_id
 
         demat_acc = Account(account_name="Trading Demat", account_type="demat", currency="USD")
         session.add(demat_acc)
@@ -102,7 +103,7 @@ async def test_closed_holdings_multiple_lots_portfolio_summary():
             yield session
 
     async def override_get_current_user():
-        return user
+        return User(user_id=user_id)
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_get_current_user

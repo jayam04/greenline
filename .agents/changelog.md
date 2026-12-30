@@ -5659,3 +5659,30 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Use the dedicated history database URL in history mode.
 - **Rationale**: Keep Oracle fixture parent keys valid and ensure the history service does not inherit the main app connection when CI provides a generic URL.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:04:50 UTC] test(portfolio): keep test user identity stable after session close
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:04:50Z",
+  "type": "test",
+  "scope": "portfolio",
+  "summary": "keep portfolio test user identity available after fixture session close",
+  "affected_files": [
+    "services/networth/tests/test_closed_holdings_multiple_lots.py",
+    "services/networth/tests/test_custom_valuations.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Latest backend CI shows these portfolio summary requests fail in the rate-limit dependency because the test override returns a User object expired by recalculate_all_lots after its session closed. Capture the persisted scalar ID while the session is active and return a fresh identity object from the dependency override, preserving all response and financial assertions.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(portfolio)`
+- **Summary**: Keep the portfolio test user identity available after the fixture session closes.
+- **Rationale**: Prevent rate-limit identity lookup from lazy-loading an expired SQLAlchemy user in the detached test dependency override.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

@@ -2,11 +2,8 @@
 
 ## TypeScript Verification
 
-Always run TypeScript compilation check before completing any frontend modification:
-
-```bash
-cd frontend && npx tsc --noEmit
-```
+GitHub Actions runs the TypeScript compilation check for pull requests. Do not
+run TypeScript checks locally; inspect the result for the latest PR commit.
 
 ## Component Testing (Vitest & Testing Library)
 
@@ -24,6 +21,8 @@ describe('Holdings Table', () => {
 ```
 
 ## Playwright E2E Testing Pattern
+
+Use this as a test authoring pattern. Playwright executes in PR CI, not locally.
 
 ```typescript
 import { test, expect } from '@playwright/test';

@@ -5574,3 +5574,31 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Accept quoted raw API keys at the Authorization scheme guard.
 - **Rationale**: Let the existing candidate cleaner validate quoted `gl_mcp_` values while keeping Basic and unsupported schemes rejected.
 - **Verification**: PR #106 Actions rerun pending; no automated tests were run locally.
+
+### [2026-12-30 19:26:01 UTC] test(backup): exercise full-system import as admin
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T19:26:01Z",
+  "type": "test",
+  "scope": "backup",
+  "summary": "verify full-system backup import with an administrator identity",
+  "affected_files": [
+    "services/networth/tests/e2e/conftest.py",
+    "services/networth/tests/e2e/test_tier3_interactions.py",
+    "services/networth/tests/e2e/test_tier5_adversarial_challenger2.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Full-system JSON restore is intentionally administrator-only. The E2E cases used the regular e2e_primary user for successful restore and therefore contradicted the authorization boundary. Add an isolated admin login fixture, preserve regular-user 403 and unauthenticated 401 assertions, and run successful restore as the test admin.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on the stacked PR; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(backup)`
+- **Summary**: Verify full-system backup restore with an administrator identity.
+- **Rationale**: Keep destructive full-system restore restricted to user ID 0 while correcting the E2E identity used for successful restore cases.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

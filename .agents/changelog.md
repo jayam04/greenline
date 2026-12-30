@@ -5900,6 +5900,32 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Rationale**: Clear stale snapshot and summary responses during asynchronous history rebuilds.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
 
+### [2026-12-30 21:55:50 UTC] test(investments): supply response to direct route call
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:55:50Z",
+  "type": "test",
+  "scope": "investments",
+  "summary": "pass a response to the transaction list route test",
+  "affected_files": [
+    "services/networth/tests/test_funding_account_and_cashflow_ledger.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The funding-ledger test calls the FastAPI route function directly, bypassing FastAPI’s automatic Response injection. Supply a Response instance explicitly while preserving the existing transaction and balance assertions.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(investments)`
+- **Summary**: Supply a response to the direct transaction-list call.
+- **Rationale**: Match the dependency injected by FastAPI without changing route behavior.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
 ### [2026-12-31 00:20:21 UTC] fix(snapshot): invalidate cache in internal recalculation route
 
 <!-- changelog-entry-json

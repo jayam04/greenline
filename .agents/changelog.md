@@ -58,6 +58,66 @@
   - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
   - Output: The failure is confirmed by run 52809557794; retest is pending.
 
+### [2026-12-30 18:30:16 UTC] fix(accounts): pass Oracle date directly to history recalculation
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:30:16Z",
+  "type": "fix",
+  "scope": "accounts",
+  "summary": "pass Oracle date directly to history recalculation",
+  "affected_files": [
+    "services/networth/app/api/routers/accounts.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Oracle returns the DATE-typed Account.created_at as datetime.date, so calling .date() raises AttributeError after the account commit and returns HTTP 500.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on PR #97 latest commit; no local automated tests",
+    "result": "The test-first regression failed as expected in run 52812347457 with HTTP 500 and AttributeError; verification after the fix is pending."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(accounts)`
+- **Summary**: Pass the date returned by Oracle directly to history recalculation.
+- **Rationale**: `Account.created_at` is an Oracle `DATE` value represented as `datetime.date`; calling `.date()` raised an exception after the account transaction committed.
+- **Key Changes**:
+  - `services/networth/app/api/routers/accounts.py`: Pass `created_at` directly to the history callback, preserving `None` when no value is present.
+- **Verification**:
+  - Command: GitHub Actions on PR #97 latest commit; local automated tests are not run.
+  - Output: The test-first regression failed in run 52812347457 as expected; fixed-run CI is pending.
+
+### [2026-12-30 18:11:06 UTC] test(accounts): cover Oracle account creation dates
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:11:06Z",
+  "type": "test",
+  "scope": "accounts",
+  "summary": "cover Oracle account creation dates",
+  "affected_files": [
+    "services/networth/tests/test_account_history_recalculation.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Account creation fails when Oracle returns the DATE-typed created_at value and the route calls datetime.date(), so a focused API regression must capture the correct date sent to history recalculation.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions for the test-first PR commit; automated tests are not run locally",
+    "result": "Pending CI execution for the test-first commit."
+  }
+}
+-->
+
+- **Type / Scope**: `test(accounts)`
+- **Summary**: Added a focused account creation regression for date-shaped Oracle timestamps.
+- **Rationale**: The route currently calls `.date()` on a value returned by Oracle as `datetime.date`, causing account creation to fail after commit.
+- **Key Changes**:
+  - `services/networth/tests/test_account_history_recalculation.py`: Assert that account creation succeeds and the history callback receives the created date and `account_created` reason.
+- **Verification**:
+  - Command: GitHub Actions on the test-first PR commit; local automated tests are prohibited by the CI-only workflow.
+  - Output: Pending GitHub Actions.
+
 ### [2026-12-30 18:05:24 UTC] ci(backend): start History API in Networth CI
 
 <!-- changelog-entry-json

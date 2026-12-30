@@ -183,7 +183,7 @@ async def create_account(
     await db.commit()
     await db.refresh(account)
     await cache_service.invalidate_user_snapshot_cache(u_id)
-    await request_history_recalculation(u_id, account.created_at.date() if account.created_at else None, "account_created")
+    await request_history_recalculation(u_id, account.created_at, "account_created")
     resp = AccountResponse.model_validate(account)
     resp.current_balance = 0.0
     resp.cash_balance = 0.0

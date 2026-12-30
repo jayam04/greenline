@@ -58,6 +58,36 @@
   - Command: GitHub Actions on the latest PR commit, YAML parse, and `git diff --check`.
   - Output: The failure is confirmed by run 52809557794; retest is pending.
 
+### [2026-12-30 18:33:41 UTC] fix(e2e): synchronize Oracle identities after fixture seeds
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:33:41Z",
+  "type": "fix",
+  "scope": "e2e",
+  "summary": "synchronize Oracle identities after fixture seeds",
+  "affected_files": [
+    "services/networth/tests/e2e/conftest.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The E2E fixture inserts explicit account, category, and asset IDs but leaves Oracle identity generators at their initial value, causing later generated asset inserts to collide with asset_id 1.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on the #96 stacked PR latest commit; no local automated tests",
+    "result": "Run 52812303444 confirmed ORA-00001 on ASSETS.ASSET_ID=1 in test_mcp_stock_persistence_and_fifo_snapshots. Verification after the fixture fix is pending."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(e2e)`
+- **Summary**: Synchronize Oracle identity generators after explicit fixture seeds.
+- **Rationale**: The E2E fixture seeds IDs 1–3 explicitly; later inserts use generated IDs and Oracle returned `asset_id=1`, colliding with the seeded NVDA asset.
+- **Key Changes**:
+  - `services/networth/tests/e2e/conftest.py`: Call the existing Oracle identity synchronization helper after the seed transaction commits.
+- **Verification**:
+  - Command: GitHub Actions on the latest #96 PR commit; local automated tests are not run.
+  - Output: The collision is confirmed in run 52812303444; fixed-run CI is pending.
+
 ### [2026-12-30 18:30:16 UTC] fix(accounts): pass Oracle date directly to history recalculation
 
 <!-- changelog-entry-json

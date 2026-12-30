@@ -5135,6 +5135,43 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Verification**:
   - Confirmed the single issue file is in Planning, the index matches, and no application code changed.
 
+### [2026-12-30 16:09:44 UTC] docs(agents): require pull request CI for testing
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T16:09:44Z",
+  "type": "docs",
+  "scope": "agents",
+  "summary": "require pull request CI for automated testing and verification",
+  "affected_files": [
+    "AGENTS.md",
+    ".agents/rules/test_first_development.md",
+    ".agents/skills/test-driven-development/SKILL.md",
+    ".agents/skills/test-driven-development/references/frontend_testing_guide.md",
+    ".agents/skills/via-issues-only/SKILL.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Make test-first authoring consistent with the CI-only testing requirement, keep CI evidence tied to the latest PR commit, and remove local test/check execution instructions from the approved repository files.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Inspect approved instructions and PR template for local execution requirements; parse all changelog JSON; git diff --check; GitHub Actions on the latest PR revision",
+    "result": "Scoped instruction search found no local test or check execution commands; all 137 changelog JSON entries parsed; git diff --check passed. No automated tests, linters, or type checks were run locally. GitHub Actions evidence is pending on the PR revision."
+  }
+}
+-->
+
+- **Type / Scope**: `docs(agents)`
+- **Summary**: Made test-first authoring CI-only and required evidence from the latest pull request revision.
+- **Rationale**: Keep tests authored before implementation while moving all automated execution and verification into GitHub Actions.
+- **Key Changes**:
+  - Removed local test and check commands from the root workflow instructions and TDD rule/skill.
+  - Added latest-commit, failed/cancelled/stale/skipped-check handling to issue workflow guidance.
+  - Updated frontend test guidance and PR template to require current Actions evidence.
+  - Kept the cloud startup configuration as an external outstanding item on issue #81.
+- **Verification**:
+  - Scoped instruction search found no local test or check execution commands; all 137 changelog JSON entries parsed; `git diff --check` passed.
+  - GitHub Actions verification is pending on the PR revision; automated tests, linters, and type checks were not run locally.
 ### [2026-12-30 15:57:03 UTC] fix(ci): repair Ruff failures and standardize Python CI
 
 <!-- changelog-entry-json

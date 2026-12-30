@@ -16,14 +16,16 @@ All coding tasks, feature implementations, bug fixes, and refactoring **MUST** f
 
 1. **Requirement / Specification**:
    - Before writing or modifying any implementation code, translate user requirements into explicit test scenarios, input/output contracts, and edge cases.
-2. **Write Failing Test (Red Phase)**:
+2. **Write the Test First**:
    - Create or update automated tests (backend `pytest`, frontend `vitest`/`playwright`) **before** modifying application logic.
-   - Run the test to confirm it fails, reproducing the bug or asserting the new capability.
+   - Do not execute automated tests locally. GitHub Actions provides test results after the branch is pushed and a pull request is opened or updated.
 3. **Implement (Green Phase)**:
    - Write the cleanest, most concise implementation code necessary to make all tests pass.
-4. **Refactor & Verify (Refactor Phase)**:
-   - Run the complete test suite and verification tools to ensure 100% passing tests and zero regressions.
-   - Never consider a feature or bug fix complete without dedicated automated test verification and execution output.
+4. **Refactor & Verify in Pull Request CI**:
+   - Push the implementation and inspect GitHub Actions for the latest pull request commit.
+   - Fix failures and push corrections, then inspect the new run. Failed, cancelled, stale, skipped, missing, or incomplete required checks are not verification.
+   - Never execute automated tests at environment startup, through local pre-push hooks, or manually on the workstation.
+   - Never consider a feature or bug fix complete until required GitHub Actions checks pass on the latest pull request revision.
 5. **Update `.agents/changelog.md`**:
    - Whenever repository files are modified, record a structured, machine-parseable entry (including JSON metadata block) in [`.agents/changelog.md`](.agents/changelog.md).
 6. **Provide Proposed Commit Message**:
@@ -35,15 +37,12 @@ For complete fixtures, scaffolding patterns, and runbooks, refer to [`.agents/sk
 
 ## 3. Testing Stack & Conventions
 
+- All automated test suites and required validation checks run in GitHub Actions for pull requests. Do not run them locally or at environment startup.
 - **Backend**:
-  - Test runner: `pytest` with `@pytest.mark.anyio`
-  - Database fixture: Local Oracle Free 23ai (`FREEPDB1`, `docker compose --profile localdockerdb up oracle -d`) via `conftest.py`
-  - Run command from the repository root: `cd services/networth && pytest tests` (using that service's virtual environment)
+  - Test runner: `pytest` with `@pytest.mark.anyio`; the PR workflow provisions test infrastructure and executes backend suites.
 - **Frontend**:
-  - Type checking: `npx tsc --noEmit`
-  - Linting: `npm run lint`
-  - Component tests: `npx vitest run` / `@testing-library/react`
-  - E2E tests: `npx playwright test`
+  - PR CI runs TypeScript checks, ESLint, Vitest component tests, production build checks, and Playwright E2E tests.
+- Do not add local test commands, automatic startup test execution, or pre-push test hooks to the development workflow.
 
 ---
 

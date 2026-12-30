@@ -17,18 +17,18 @@ When performing ANY task that involves creating, modifying, fixing, or refactori
 1. **Requirement / Specification**:
    - Translate requirements into explicit test scenarios, input/output contracts, and edge cases.
 
-2. **Write Failing Test (Red Phase)**:
+2. **Write the Test First**:
    - Add or update automated unit, integration, or E2E tests **before** touching application logic.
-   - Execute the test to confirm it fails, proving the test reproduces the issue or validates the new behavior.
+   - Do not execute tests locally. GitHub Actions runs them after the branch is pushed and a pull request is opened or updated.
 
 3. **Implement (Green Phase)**:
    - Write the cleanest, most concise implementation code required to make all tests pass.
 
-4. **Refactor & Verify**:
-   - Clean up code structure and verify zero regressions by running full test suites and type checks:
-     - **Networth service**: `cd services/networth && .venv/bin/pytest tests`
-     - **Frontend**: `cd frontend && npx tsc --noEmit && npm run lint`
-   - A task is never complete without displaying clean test execution output.
+4. **Refactor & Verify in Pull Request CI**:
+   - Push the changes and inspect GitHub Actions for the latest pull request commit.
+   - Treat failed, cancelled, stale, skipped, missing, and incomplete required checks as unverified. Fix failures, push corrections, and inspect the new run.
+   - Do not run tests or other automated validation locally, at environment startup, or through pre-push hooks.
+   - A task is not verified until required GitHub Actions checks pass on the latest pull request revision.
 
 5. **Update `.agents/changelog.md`**:
    - Whenever repository files are modified, record a structured entry with an embedded JSON metadata block (`<!-- changelog-entry-json { ... } -->`) in [`.agents/changelog.md`](file:///home/jayampatel/swe/greenline/.agents/changelog.md).

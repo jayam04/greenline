@@ -54,7 +54,7 @@ its own scope and approvals. Keep the parent open until every child is Done.
 - **In progress** — Set and verify this status before editing approved files.
   Follow test-first development. Update progress and decisions on the issue.
   Keep the issue open and In progress through review, approval and any
-  unmerged PR closure. Record the PR link, commit, test commands, results,
+  unmerged PR closure. Record the PR link, latest commit, Actions run, results,
   risks and evidence for each verified criterion on the issue.
 - **Done** — Only GitHub completes the issue on merge. Never manually set
   Done or close an issue as completed, even after verification or user sign-off.
@@ -76,6 +76,18 @@ its own scope and approvals. Keep the parent open until every child is Done.
 4. After merge, check issue state, completion reason and native status.
    Report any mismatch, including disabled auto-close or missing links.
    Leave remediation to the maintainer. Never force completion.
+
+## CI-only test execution
+
+- Author or update tests before application changes when applicable, but do not
+  execute automated tests locally.
+- Do not run tests at environment startup or through pre-push hooks.
+- Push the branch, open or update a PR, and inspect GitHub Actions for the
+  latest PR commit SHA. A result from an earlier commit is stale.
+- Treat failed, cancelled, stale, skipped, missing, or incomplete required
+  checks as unverified. Fix failures, push corrections, and inspect the new run.
+- Record the latest commit SHA, Actions run link, required check results, and
+  remaining failures or risks in the issue and PR.
 
 ## Exceptions and recovery for GitHub issues
 

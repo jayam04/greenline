@@ -49,6 +49,7 @@ jobs:
       TEST_DATABASE_URL: oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1
       NETWORTH_HISTORY_URL: http://127.0.0.1:8003
       NETWORTH_HISTORY_SERVICE_TOKEN: ci-networth-history-token
+      REDIS_URL: redis://127.0.0.1:6379/0
     services:
       oracle:
         image: gvenzl/oracle-free:slim-faststart
@@ -63,6 +64,15 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 30
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
       - name: Checkout Code

@@ -15,16 +15,30 @@ E2E Test Suite: R1 - Snapshot Caching and Invalidation across /api/v1/snapshots,
 import json
 import asyncio
 import pytest
+import os
 from httpx import AsyncClient
 from unittest.mock import patch
+import redis.asyncio as aioredis
 
 from app.services import cache_service
 
 
 @pytest.fixture
-def fake_redis(mock_redis_cache):
-    """Provides the in-memory fake redis client configured in conftest."""
-    return mock_redis_cache
+async def fake_redis():
+    """Use the disposable Redis shared with the Networth History process."""
+    client = aioredis.from_url(
+        os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+        decode_responses=True,
+    )
+    await client.flushdb()
+    previous_client = cache_service.get_redis_client()
+    cache_service.set_redis_client(client)
+    try:
+        yield client
+    finally:
+        await client.flushdb()
+        await client.aclose()
+        cache_service.set_redis_client(previous_client)
 
 
 async def get_user_id(client: AsyncClient) -> int:

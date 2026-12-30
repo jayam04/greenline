@@ -1,7 +1,8 @@
 import pytest
 import json
+import os
 from unittest.mock import AsyncMock
-import fakeredis.aioredis
+import redis.asyncio as aioredis
 
 from app.db.models import Account, Category
 from app.services import cache_service
@@ -16,12 +17,21 @@ def test_response_caches_are_redis_only():
 
 
 @pytest.fixture
-def fake_redis():
-    """Provides an isolated FakeRedis client for the test."""
-    client = fakeredis.aioredis.FakeRedis(decode_responses=True)
+async def fake_redis():
+    """Use the disposable Redis shared with the Networth History process."""
+    client = aioredis.from_url(
+        os.getenv("REDIS_URL", "redis://localhost:6379/0"),
+        decode_responses=True,
+    )
+    await client.flushdb()
+    previous_client = cache_service.get_redis_client()
     cache_service.set_redis_client(client)
-    yield client
-    cache_service.set_redis_client(None)
+    try:
+        yield client
+    finally:
+        await client.flushdb()
+        await client.aclose()
+        cache_service.set_redis_client(previous_client)
 
 
 @pytest.mark.anyio

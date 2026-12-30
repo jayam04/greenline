@@ -89,12 +89,10 @@ async def lifespan(app: FastAPI):
 
     try:
         current_mcp_app = create_mcp_http_app()
-        for index, route in enumerate(app.router.routes):
-            if isinstance(route, Mount) and route.path == "/":
-                app.router.routes[index] = Mount("/", app=current_mcp_app, name=route.name)
-                break
-        else:
+        root_mount = app.router.routes[-1] if app.router.routes else None
+        if not isinstance(root_mount, Mount):
             raise RuntimeError("The MCP root mount is missing from the application router")
+        app.router.routes[-1] = Mount("/", app=current_mcp_app, name=root_mount.name)
 
         async with current_mcp_app.router.lifespan_context(current_mcp_app):
             yield

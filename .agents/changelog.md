@@ -5795,3 +5795,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Preserve zero-valued and missing price history baselines.
 - **Rationale**: Return zero when no market quote exists and retain a real zero previous quote while keeping a single-quote no-change fallback.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+### [2026-12-30 20:27:47 UTC] fix(mcp): replace the lifecycle root mount
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:27:47Z",
+  "type": "fix",
+  "scope": "mcp",
+  "summary": "replace the final MCP mount on every app startup",
+  "affected_files": [
+    "services/networth/app/main.py",
+    "services/networth/tests/test_mcp_oauth_usage.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Latest CI showed the lifecycle code searching for a root path that Starlette does not expose as the expected string, and the MCP integration test attempting to start a scheduler bound to another test's closed event loop. Replace the application's explicitly last root mount by position and isolate scheduler lifecycle in the MCP transport test.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(mcp)`
+- **Summary**: Replace the final MCP mount on every app startup.
+- **Rationale**: Use the router's documented last-route MCP mount and keep the lifecycle test from stopping a scheduler created in a previous event loop.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

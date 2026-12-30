@@ -162,8 +162,12 @@ async def test_mcp_usage_middleware_records_only_tool_metadata(monkeypatch):
 
 
 @pytest.mark.anyio
-async def test_streamable_mcp_authenticates_and_records_tool_call(mint_auth0_token, test_db_session):
+async def test_streamable_mcp_authenticates_and_records_tool_call(mint_auth0_token, test_db_session, monkeypatch):
     from app.main import app
+    import app.main as main_module
+
+    monkeypatch.setattr(main_module, "start_scheduler", lambda: None)
+    monkeypatch.setattr(main_module, "stop_scheduler", lambda: None)
 
     token = mint_auth0_token(
         sub="auth0|mcp_http_user",

@@ -55,7 +55,7 @@ from app.db.models import (
 )
 from app.services.fifo_engine import process_transaction_event
 try:
-    from services.networth.app.services.snapshot_engine import recalculate_past_snapshots, generate_daily_snapshot
+    from services.networth.app.services.snapshot_engine import recalculate_past_snapshots
 except ImportError:
     from app.services.snapshot_engine import recalculate_past_snapshots
 
@@ -924,7 +924,7 @@ class TestTier3Interactions:
         """User A and User B maintain completely isolated snapshot datasets with zero cross-talk."""
         session, _ = test_db_session
         user_a = await get_or_create_user(session, "auth0|t3_tenant_a", "tenant_a@test.com", "Tenant A")
-        await get_or_create_user(session, "auth0|t3_tenant_b", "tenant_b@test.com", "Tenant B")
+        user_b = await get_or_create_user(session, "auth0|t3_tenant_b", "tenant_b@test.com", "Tenant B")
 
         # User A deposits $50,000
         await seed_basic_portfolio(session, user_a.user_id, deposit_amount=50000.0)

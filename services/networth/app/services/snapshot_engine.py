@@ -10,7 +10,7 @@ try:
     from ..db.models import (
         NetworthSnapshot, NetworthByAssetClass, Lot, PriceHistory,
         LotSale, Transaction, Asset, Account, CashflowTransaction,
-        CashflowPayment, CashflowItem
+        CashflowPayment,
     )
     from .cashflow_engine import resolve_transaction_kind, compute_transaction_cash_movement, convert_currency, FX_RATES_TO_EUR
 except (ImportError, ValueError):

@@ -5210,3 +5210,38 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
   - Python source AST parsing passed.
   - `git diff --check` passed.
   - GitHub Actions verification is pending on the PR revision; automated tests and Ruff were not run locally.
+
+### [2026-12-30 16:24:23 UTC] fix(ci): correct remaining Ruff findings from PR CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T16:24:23Z",
+  "type": "fix",
+  "scope": "ci",
+  "summary": "correct remaining Ruff findings reported by pull request CI",
+  "affected_files": [
+    ".agents/changelog.md",
+    "services/networth/app/services/snapshot_engine.py",
+    "services/networth/app/services/xirr_engine.py",
+    "services/networth/tests/test_e2e_networth_microservice.py"
+  ],
+  "rationale": "Use the first PR Actions Ruff output to remove the remaining unused imports, explicitly export the XIRR compatibility function, and restore the tenant fixture variable used later in the E2E test.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Inspect PR #86 Ruff log; parse changed Python files; git diff --check; GitHub Actions on the updated PR commit",
+    "result": "Four reported Ruff findings were corrected by inspection. Local syntax and whitespace checks pending; GitHub Actions rerun pending. No tests or Ruff checks were run locally. Backend CI separately failed because Oracle was not listening on 127.0.0.1:1521."
+  }
+}
+-->
+
+- **Type / Scope**: `fix(ci)`
+- **Summary**: Corrected the four Ruff findings reported on PR #86.
+- **Rationale**: Keep lint rules enabled and preserve the referenced E2E setup behavior while satisfying the actual Actions diagnostics.
+- **Key Changes**:
+  - Removed the unused `CashflowItem` and `generate_daily_snapshot` imports.
+  - Declared the XIRR compatibility function in `__all__`.
+  - Restored the `user_b` binding consumed by tenant isolation coverage.
+- **Verification**:
+  - PR #86 Ruff failure log identified the four findings; a fresh Actions run is pending.
+  - Backend CI also exposed an Oracle connection failure at `127.0.0.1:1521`; this is separate from Ruff and remains for the backend infrastructure scope.
+  - No tests or Ruff checks were run locally.

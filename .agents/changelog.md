@@ -1,3 +1,33 @@
+### [2026-12-30 16:58:29 UTC] ci(backend): provision isolated Oracle for Networth CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T16:58:29Z",
+  "type": "ci",
+  "scope": "backend",
+  "summary": "provision isolated Oracle for Networth CI",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Networth backend CI could not connect to Oracle, and History tests shared the same job. Provide an ephemeral database and independent service test job.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "git diff --check; GitHub Actions Greenline CI on the latest PR commit",
+    "result": "Pending GitHub Actions verification; local test execution omitted."
+  }
+}
+-->
+
+- **Type / Scope**: `ci(backend)`
+- **Summary**: Added a health-checked Oracle Free service for Networth tests and split Networth History tests into an independent Python 3.11 job.
+- **Rationale**: The latest master CI run failed before Networth tests could connect to Oracle at `localhost:1521`; independent jobs give each suite its required environment.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Provision an ephemeral `greenline_test` Oracle user, wait for service health, retain coverage upload, and run History contract tests independently.
+- **Verification**:
+  - Command: `git diff --check` and GitHub Actions on the latest PR commit.
+  - Output: Local tests were not run; GitHub Actions verification is pending.
+
 ### [2026-12-29 15:20:24 UTC] fix(agents): track blockers through GitHub issue dependencies
 
 <!-- changelog-entry-json

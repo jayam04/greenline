@@ -5714,3 +5714,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Exercise price refresh invalidation and currency-safe snapshot cleanup.
 - **Rationale**: Keep the market-refresh integration test on its cache-invalidating API path, isolate the cleanup test from FX conversion, and retain a stable detached-user identity for realized-P&L assertions.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:25:13 UTC] fix(portfolio): preserve zero quote baselines
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:25:13Z",
+  "type": "fix",
+  "scope": "portfolio",
+  "summary": "preserve zero-valued and missing price history baselines",
+  "affected_files": [
+    "services/networth/app/api/routers/portfolio.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the summary substituting average cost when no market quote exists and substituting the latest quote when a real previous quote is zero. Keep the current price at zero without history and distinguish a missing prior row from an existing zero-valued prior row, preserving the one-quote fallback to the current quote.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(portfolio)`
+- **Summary**: Preserve zero-valued and missing price history baselines.
+- **Rationale**: Return zero when no market quote exists and retain a real zero previous quote while keeping a single-quote no-change fallback.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

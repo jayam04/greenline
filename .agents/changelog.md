@@ -5687,6 +5687,33 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Rationale**: Prevent rate-limit identity lookup from lazy-loading an expired SQLAlchemy user in the detached test dependency override.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
 
+### [2026-12-30 20:13:21 UTC] test(mcp): exercise fresh app lifespans in MCP tests
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:13:21Z",
+  "type": "test",
+  "scope": "mcp",
+  "summary": "exercise repeated app lifespans for MCP transport tests",
+  "affected_files": [
+    "services/networth/tests/test_main_lifespan.py",
+    "services/networth/tests/test_mcp_oauth_usage.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the lifespan test shutting down a scheduler that it had not started on its event loop and MCP OAuth tests starting the same one-shot StreamableHTTPSessionManager across app lifespans. Isolate scheduler shutdown in the lifecycle test, exercise two consecutive main-app lifespans, and run the authenticated MCP call through the full app lifespan so the test covers the actual lifecycle contract.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(mcp)`
+- **Summary**: Exercise repeated app lifespans for the MCP transport tests.
+- **Rationale**: Verify that each app startup uses its own MCP transport lifetime and the lifespan test only stops resources it starts.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
 ### [2026-12-30 20:23:20 UTC] test(portfolio): isolate refresh and snapshot regression fixtures
 
 <!-- changelog-entry-json

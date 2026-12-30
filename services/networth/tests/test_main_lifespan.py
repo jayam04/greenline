@@ -25,11 +25,13 @@ async def test_lifespan_handles_multiple_users_without_error(monkeypatch):
     import app.main as main_module
     monkeypatch.setattr(main_module, "AsyncSessionLocal", TestSession)
     monkeypatch.setattr(main_module, "start_scheduler", lambda: None)
+    monkeypatch.setattr(main_module, "stop_scheduler", lambda: None)
     monkeypatch.setattr(main_module, "_startup_backfill", mock_backfill)
 
-    # Run lifespan context
-    async with app.router.lifespan_context(app):
-        pass
+    # Each ASGI lifespan must be able to start and stop independently.
+    for _ in range(2):
+        async with app.router.lifespan_context(app):
+            pass
 
     # Verify admin user is mapped to user_id = 0
     async with TestSession() as session:

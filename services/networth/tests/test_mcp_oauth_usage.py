@@ -164,7 +164,6 @@ async def test_mcp_usage_middleware_records_only_tool_metadata(monkeypatch):
 @pytest.mark.anyio
 async def test_streamable_mcp_authenticates_and_records_tool_call(mint_auth0_token, test_db_session):
     from app.main import app
-    from app.mcp.http_server import mcp_http_app
 
     token = mint_auth0_token(
         sub="auth0|mcp_http_user",
@@ -194,7 +193,7 @@ async def test_streamable_mcp_authenticates_and_records_tool_call(mint_auth0_tok
         "params": {"name": "read_categories", "arguments": {}},
     }
 
-    async with mcp_http_app.router.lifespan_context(mcp_http_app):
+    async with app.router.lifespan_context(app):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             initialized = await client.post("/mcp", headers=headers, json=initialize)
             assert initialized.status_code == 200, initialized.text

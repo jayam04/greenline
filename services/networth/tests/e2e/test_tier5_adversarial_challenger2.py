@@ -290,6 +290,7 @@ async def test_openapi_spec_deep_invariants_and_chatgpt_actions_strictness(
 async def test_frontend_route_removal_and_backup_import_persistence(
     e2e_client: AsyncClient,
     e2e_session: AsyncSession,
+    e2e_admin_token: str,
     e2e_seeded_env: Dict[str, Any]
 ):
     """
@@ -330,10 +331,15 @@ async def test_frontend_route_removal_and_backup_import_persistence(
     backup_data = export_res.json()
     assert "accounts" in backup_data
 
-    # Import backup back via multipart form upload as in accounts/page.tsx
+    # The primary user cannot perform a full-system restore.
     json_bytes = json.dumps(backup_data).encode("utf-8")
     files = {"file": ("backup.json", json_bytes, "application/json")}
     import_res = await e2e_client.post("/api/v1/backup/import", headers=jwt_headers, files=files)
+    assert import_res.status_code == 403, import_res.text
+
+    # An administrator can import the same backup.
+    admin_headers = {"Authorization": f"Bearer {e2e_admin_token}"}
+    import_res = await e2e_client.post("/api/v1/backup/import", headers=admin_headers, files=files)
     assert import_res.status_code == 200, f"Backup import failed: {import_res.text}"
     result = import_res.json()
     assert "imported" in result

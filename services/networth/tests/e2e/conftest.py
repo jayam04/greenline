@@ -102,6 +102,36 @@ async def e2e_client() -> AsyncGenerator[AsyncClient, None]:
 
 
 @pytest.fixture
+async def e2e_admin_token(
+    e2e_session: AsyncSession,
+    e2e_seeded_env: Dict[str, Any],
+    e2e_client: AsyncClient,
+) -> str:
+    """Creates an isolated administrator and returns a login token for full backups."""
+    username = "e2e_admin"
+    password = "AdminPassword123!"
+    admin = await e2e_session.get(User, 0)
+    if admin is None:
+        admin = User(
+            user_id=0,
+            username=username,
+            password_hash=get_password_hash(password),
+        )
+        e2e_session.add(admin)
+    else:
+        admin.username = username
+        admin.password_hash = get_password_hash(password)
+    await e2e_session.commit()
+
+    login_res = await e2e_client.post(
+        "/api/v1/auth/login",
+        data={"username": username, "password": password},
+    )
+    assert login_res.status_code == 200, f"Admin login failed: {login_res.text}"
+    return login_res.json()["access_token"]
+
+
+@pytest.fixture
 async def e2e_primary_api_key(e2e_session: AsyncSession, e2e_seeded_env: Dict[str, Any]) -> str:
     """Provisions an active gl_mcp_ API key for primary user and returns the raw key."""
     raw_token = f"gl_mcp_{secrets.token_urlsafe(32)}"

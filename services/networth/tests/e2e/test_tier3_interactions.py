@@ -154,6 +154,7 @@ async def test_mcp_stock_persistence_and_fifo_snapshots(
 async def test_backup_import_preservation(
     e2e_client: AsyncClient,
     e2e_primary_api_key: str,
+    e2e_admin_token: str,
     e2e_seeded_env
 ):
     """
@@ -169,14 +170,22 @@ async def test_backup_import_preservation(
     backup_data = export_res.json()
     assert "version" in backup_data or "accounts" in backup_data or "data" in backup_data
 
-    # 2. Re-import backup JSON via /api/v1/backup/import (multipart file upload)
+    # Full-system import stays unavailable to ordinary users.
     backup_bytes = json.dumps(backup_data).encode("utf-8")
     files = {"file": ("backup.json", backup_bytes, "application/json")}
-
-    import_res = await e2e_client.post(
+    user_import = await e2e_client.post(
         "/api/v1/backup/import",
         headers=headers,
-        files=files
+        files=files,
+    )
+    assert user_import.status_code == 403, user_import.text
+
+    # Administrators can re-import the full system backup.
+    admin_headers = {"Authorization": f"Bearer {e2e_admin_token}"}
+    import_res = await e2e_client.post(
+        "/api/v1/backup/import",
+        headers=admin_headers,
+        files=files,
     )
     assert import_res.status_code == 200, f"Portfolio backup import failed: {import_res.text}"
 

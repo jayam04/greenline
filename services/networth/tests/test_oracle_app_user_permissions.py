@@ -8,13 +8,13 @@ from app.db.migrations import run_db_migrations
 
 def test_oracle_schema_configuration():
     """Verify ORACLE_SCHEMA setting is respected in Settings."""
-    with patch.dict(os.environ, {"ORACLE_SCHEMA": "ADMIN"}):
+    with patch.dict(os.environ, {"ORACLE_SCHEMA": "GREENLINE_TEST"}):
         s = Settings()
-        assert s.ORACLE_SCHEMA == "ADMIN"
+        assert s.ORACLE_SCHEMA == "GREENLINE_TEST"
 
     with patch.dict(os.environ, {}, clear=True):
         s = Settings()
-        assert s.ORACLE_SCHEMA is None
+        assert s.ORACLE_SCHEMA == "ADMIN"
 
 
 @pytest.mark.anyio

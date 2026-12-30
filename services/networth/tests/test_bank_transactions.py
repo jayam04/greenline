@@ -171,13 +171,24 @@ async def test_cashflow_bank_link_rejects_invalid_or_unbalanced_selections_witho
             "items": [{"category_id": category.category_id, "amount": item_amount}],
         }
 
-    foreign_user = User(user_id=98765, username="foreign-bank-owner")
-    foreign_account = Account(user_id=98765, account_name="Foreign account", broker_name="Test", account_type="bank", currency="EUR")
-    db_session.add_all([foreign_user, foreign_account])
+    foreign_user = User(user_id=None, username="foreign-bank-owner")
+    db_session.add(foreign_user)
+    await db_session.commit()
+    await db_session.refresh(foreign_user)
+    foreign_user_id = foreign_user.user_id
+
+    foreign_account = Account(
+        user_id=foreign_user_id,
+        account_name="Foreign account",
+        broker_name="Test",
+        account_type="bank",
+        currency="EUR",
+    )
+    db_session.add(foreign_account)
     await db_session.commit()
     await db_session.refresh(foreign_account)
     foreign_payment = CashflowPayment(
-        user_id=98765,
+        user_id=foreign_user_id,
         account_id=foreign_account.account_id,
         cashflow_id=None,
         transaction_date=datetime.date(2026, 3, 3),

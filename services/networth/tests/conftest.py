@@ -1,3 +1,4 @@
+import base64
 import os
 import time
 import asyncio
@@ -173,13 +174,16 @@ def mint_auth0_token():
         token_str = jwt.encode(payload, signing_key, algorithm=alg, headers=headers)
 
         if tampered:
-            # Corrupt the signature by modifying the last characters
+            # Corrupt an actual signature byte so the test cannot change only
+            # unused trailing bits in the Base64URL representation.
             parts = token_str.split(".")
             if len(parts) == 3:
-                sig = parts[2]
-                flipped_char = "X" if sig[-1:] != "X" else "Y"
-                corrupted_sig = sig[:-1] + flipped_char
-                token_str = f"{parts[0]}.{parts[1]}.{corrupted_sig}"
+                signature = base64.urlsafe_b64decode(parts[2] + "=" * (-len(parts[2]) % 4))
+                corrupted_signature = bytearray(signature)
+                corrupted_signature[0] ^= 0x01
+                encoded_signature = base64.urlsafe_b64encode(corrupted_signature)
+                parts[2] = encoded_signature.decode("ascii").rstrip("=")
+                token_str = ".".join(parts)
 
         return token_str
 

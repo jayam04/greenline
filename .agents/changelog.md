@@ -5821,3 +5821,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Replace the final MCP mount on every app startup.
 - **Rationale**: Use the router's documented last-route MCP mount and keep the lifecycle test from stopping a scheduler created in a previous event loop.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 21:50:37 UTC] test(auth): corrupt an actual JWT signature byte
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:50:37Z",
+  "type": "test",
+  "scope": "auth",
+  "summary": "make the tampered JWT signature test deterministic",
+  "affected_files": [
+    "services/networth/tests/conftest.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Changing only the final Base64URL character can modify unused trailing bits without changing the decoded RSA signature bytes. Flip one decoded signature byte and re-encode it so the existing negative-auth assertion exercises a genuinely invalid signature.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(auth)`
+- **Summary**: Make tampered JWT signature bytes deterministic.
+- **Rationale**: Alter a decoded RSA signature byte so a tampered token cannot remain cryptographically identical after Base64URL decoding.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

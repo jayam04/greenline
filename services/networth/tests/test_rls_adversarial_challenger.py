@@ -1,19 +1,13 @@
-import time
 import asyncio
-from typing import Dict, Any, Optional
 import pytest
 from httpx import AsyncClient, ASGITransport
-from jose import jwt
-from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.main import app
-from app.config import settings
 from app.api.deps import get_db, get_current_user
-from app.db.models import User, Account, Asset, Transaction, Category, CashflowTransaction
-from tests.conftest import TEST_PRIVATE_PEM, TEST_KEY_ID
+from app.db.models import User, Asset
 
-from tests.test_e2e_auth0_rls import make_auth0_token as mint_token, mock_auth0_network
+from tests.test_e2e_auth0_rls import make_auth0_token as mint_token
 
 
 @pytest.fixture

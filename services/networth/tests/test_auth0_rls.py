@@ -29,8 +29,8 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import User, Account, Asset, Category, Transaction, CashflowTransaction
-from tests.conftest import TEST_KEY_ID, ATTACKER_KEY_ID, ATTACKER_PRIVATE_PEM
+from app.db.models import User, Asset, Category
+from tests.conftest import ATTACKER_KEY_ID, ATTACKER_PRIVATE_PEM
 
 
 # ==============================================================================

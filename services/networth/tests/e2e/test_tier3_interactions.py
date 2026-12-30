@@ -1,13 +1,12 @@
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
     Asset,
     Transaction,
     Lot,
-    LotSale,
     CashflowTransaction,
     CashflowPayment,
     CashflowItem,

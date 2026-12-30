@@ -2,7 +2,7 @@ import datetime
 import pytest
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.db.database import Base
-from app.db.models import Account, Asset, Transaction, PriceHistory, Lot, LotSale, NetworthSnapshot, User
+from app.db.models import Account, Asset, Transaction, PriceHistory, User
 from app.services.fifo_engine import process_transaction_event
 from services.networth.app.services.snapshot_engine import generate_daily_snapshot as nw_generate_snapshot, recalculate_past_snapshots as nw_recalculate_snapshots
 

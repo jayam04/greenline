@@ -2,10 +2,10 @@ import json
 import datetime
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.database import Base, create_database_engine
+from app.db.database import create_database_engine
 from app.db.migrations import run_db_migrations, _migrate_user_rls
 from app.db.models import Account, Asset, Transaction, User, ApiKey
 from app.services.backup_service import create_backup, restore_from_backup

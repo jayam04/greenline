@@ -12,23 +12,20 @@ concurrency:
 
 jobs:
   # ==========================================
-  # 1. Backend CI (Lint, Unit & Integration Tests)
+  # 1. Backend lint (independent of test execution)
   # ==========================================
-  backend-ci:
-    name: Backend CI (Python ${{ matrix.python-version }})
+  backend-lint:
+    name: Backend Ruff (Python 3.11)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.11"]
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Python ${{ matrix.python-version }}
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.11"
           cache: "pip"
 
       - name: Install Backend Dependencies
@@ -40,6 +37,29 @@ jobs:
       - name: Lint with Ruff
         run: |
           ruff check services/networth/app services/networth/tests services/networth_history/app services/networth_history/tests
+
+  # ==========================================
+  # 2. Backend CI (Unit & Integration Tests)
+  # ==========================================
+  backend-ci:
+    name: Backend CI (Python 3.11)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/networth/requirements.txt
+          pip install pytest-cov
 
       - name: Run Networth History Service Contract Tests
         env:
@@ -54,7 +74,7 @@ jobs:
           pytest services/networth/tests -v --cov=app --cov-report=xml --cov-report=term-missing
 
       - name: Upload Coverage to Artifacts
-        if: matrix.python-version == '3.10'
+        if: always() && hashFiles('coverage.xml') != ''
         uses: actions/upload-artifact@v4
         with:
           name: backend-coverage-report
@@ -62,7 +82,7 @@ jobs:
           retention-days: 7
 
   # ==========================================
-  # 2. Frontend Verification (Node 22.x)
+  # 3. Frontend Verification (Node 22.x)
   # ==========================================
   frontend-ci:
     name: Frontend CI (Node 22.x)
@@ -100,7 +120,7 @@ jobs:
           npm test
 
   # ==========================================
-  # 3. End-to-End (E2E) Browser Tests (Playwright)
+  # 4. End-to-End (E2E) Browser Tests (Playwright)
   # ==========================================
   e2e-ci:
     name: E2E Playwright Tests
@@ -111,10 +131,10 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache: "pip"
 
       - name: Set up Node.js 22.x

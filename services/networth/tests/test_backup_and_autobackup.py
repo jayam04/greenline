@@ -16,8 +16,10 @@ from app.db.models import (
     CashflowItem, AppSetting, User
 )
 from app.services.backup_service import (
-    create_backup, list_backups, check_and_trigger_autobackup, 
-    restore_from_backup, delete_backup
+    create_backup,
+    list_backups,
+    check_and_trigger_autobackup,
+    delete_backup,
 )
 
 @pytest.fixture
@@ -68,9 +70,9 @@ async def test_backup_service_lifecycle_and_pruning(temp_backup_env):
         assert all_backups[0]["kind"] == "manual"
 
         # 3. Create multiple auto-backups with max_copies = 3
-        b2 = await create_backup(session, kind="auto")
-        b3 = await create_backup(session, kind="auto")
-        b4 = await create_backup(session, kind="auto", max_copies=3)
+        await create_backup(session, kind="auto")
+        await create_backup(session, kind="auto")
+        await create_backup(session, kind="auto", max_copies=3)
 
         all_backups_after = list_backups()
         assert len(all_backups_after) == 3  # Pruned oldest to maintain max 3 copies
@@ -798,7 +800,7 @@ async def test_restore_atomic_rollback_on_insertion_error(temp_backup_env):
 
     try:
         transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        async with AsyncClient(transport=transport, base_url="http://test") as _ac:
             # Create a backup payload that passes schema validation, but we inject an error during restore
             from unittest.mock import patch
             from app.services.backup_service import restore_from_json_data

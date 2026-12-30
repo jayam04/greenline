@@ -1,14 +1,12 @@
-import os
 import secrets
 import pytest
-from typing import AsyncGenerator, Tuple, Dict, Any
+from typing import AsyncGenerator, Dict, Any
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy import select, text
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.main import app
 from app.db.database import get_db
-from app.db.models import Base, User, Account, Category, Asset, ApiKey
+from app.db.models import User, Account, Category, Asset, ApiKey
 from app.services.auth_service import get_password_hash
 from app.api.deps import hash_api_key
 from conftest import get_test_engine, get_test_sessionmaker

@@ -1,9 +1,9 @@
 import datetime
 import math
 import bisect
-from typing import Dict, List, Optional, Tuple, Set
+from typing import Dict, List, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, asc, or_, delete
+from sqlalchemy import select, func, asc, or_
 from sqlalchemy.orm import selectinload
 
 try:
@@ -15,11 +15,25 @@ try:
     from .cashflow_engine import resolve_transaction_kind, compute_transaction_cash_movement, convert_currency, FX_RATES_TO_EUR
 except (ImportError, ValueError):
     from app.db.models import (
-        NetworthSnapshot, NetworthByAssetClass, Lot, PriceHistory,
-        LotSale, Transaction, Asset, Account, CashflowTransaction,
-        CashflowPayment, CashflowItem
+        NetworthSnapshot,
+        NetworthByAssetClass,
+        Lot,
+        PriceHistory,
+        LotSale,
+        Transaction,
+        Asset,
+        Account,
+        CashflowTransaction,
+        CashflowPayment,
     )
-    from app.services.cashflow_engine import resolve_transaction_kind, compute_transaction_cash_movement, convert_currency, FX_RATES_TO_EUR
+    from app.services.cashflow_engine import (
+        resolve_transaction_kind,
+        compute_transaction_cash_movement,
+        FX_RATES_TO_EUR,
+    )
+    import app.services.cashflow_engine as _cashflow_engine
+
+    convert_currency = _cashflow_engine.convert_currency
 
 
 def to_eur(amount: float, curr: str) -> float:

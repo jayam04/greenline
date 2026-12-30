@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives import serialization
 from jose import jwt, jwk
 
 import sqlalchemy.ext.asyncio as sa_async
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession, AsyncEngine
+from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession, AsyncEngine
 from sqlalchemy.pool import NullPool
 from sqlalchemy import text, select
 from sqlalchemy.orm import Session

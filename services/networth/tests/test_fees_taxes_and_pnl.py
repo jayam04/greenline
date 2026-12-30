@@ -52,7 +52,6 @@ async def test_fees_taxes_included_in_stock_pnl():
         # Verify Lot cost_per_unit includes fees and taxes
         lot_res = await session.execute(select(Lot).where(Lot.asset_id == asset_id))
         lot = lot_res.scalar_one()
-        target_lot_id = lot.lot_id
         assert lot.quantity_original == 100.0
         assert lot.quantity_remaining == 100.0
         assert round(lot.cost_per_unit, 2) == 3004.00

@@ -1,1 +1,1 @@
-from .xirr_service import *
+from .xirr_service import calculate_xirr_for_scope

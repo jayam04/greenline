@@ -14,7 +14,6 @@ E2E Test Suite: R1 - Snapshot Caching and Invalidation across /api/v1/snapshots,
 
 import json
 import asyncio
-import datetime
 import pytest
 from httpx import AsyncClient
 from unittest.mock import patch

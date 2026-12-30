@@ -1,7 +1,7 @@
 import datetime
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.models import Base, CashFlow
+from app.db.models import CashFlow
 from app.services.xirr_engine import calculate_xirr_for_scope
 
 @pytest.mark.anyio

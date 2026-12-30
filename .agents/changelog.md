@@ -14,7 +14,7 @@
   "breaking_changes": false,
   "verification": {
     "command": "git diff --check; GitHub Actions Greenline CI on PR #88 latest commit",
-    "result": "Pending rerun; first run passed Ruff, History, and frontend jobs and failed Networth collection on three missing services imports."
+    "result": "Run 52798425900 on baf538d collected 453 Networth tests (334 passed, 119 failed); History, Ruff, and frontend passed, Playwright was skipped, and coverage uploaded. Local tests were not run."
   }
 }
 -->
@@ -26,7 +26,7 @@
   - `.github/workflows/ci.yml`: Set `PYTHONPATH` to include both the repository root and Networth service directory.
 - **Verification**:
   - Command: `git diff --check` and GitHub Actions on PR #88.
-  - Output: The first run passed Ruff, History, and frontend jobs; the Networth rerun is pending.
+  - Output: Run 52798425900 collected 453 Networth tests (334 passed, 119 failed); History, Ruff, and frontend passed, Playwright was skipped, and coverage uploaded. Local tests were not run.
 
 ### [2026-12-30 16:58:29 UTC] ci(backend): provision isolated Oracle for Networth CI
 
@@ -44,7 +44,7 @@
   "breaking_changes": false,
   "verification": {
     "command": "git diff --check; GitHub Actions Greenline CI on the latest PR commit",
-    "result": "Pending GitHub Actions verification; local test execution omitted."
+    "result": "Run 52797646481 at 718156b verified Oracle startup and recorded three missing services-package imports during Networth collection; History, Ruff, and frontend passed. Local tests were not run."
   }
 }
 -->
@@ -56,7 +56,7 @@
   - `.github/workflows/ci.yml`: Provision an ephemeral `greenline_test` Oracle user, wait for service health, retain coverage upload, and run History contract tests independently.
 - **Verification**:
   - Command: `git diff --check` and GitHub Actions on the latest PR commit.
-  - Output: Local tests were not run; GitHub Actions verification is pending.
+  - Output: Run 52797646481 at 718156b verified Oracle startup; Networth collection found three missing services-package imports. History, Ruff, and frontend passed. Local tests were not run.
 
 ### [2026-12-29 15:20:24 UTC] fix(agents): track blockers through GitHub issue dependencies
 

@@ -5602,3 +5602,32 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Verify full-system backup restore with an administrator identity.
 - **Rationale**: Keep destructive full-system restore restricted to user ID 0 while correcting the E2E identity used for successful restore cases.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 19:30:00 UTC] ci(snapshot): test history cache against disposable Redis
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T19:30:00Z",
+  "type": "ci",
+  "scope": "snapshot",
+  "summary": "use disposable Redis for snapshot history integration checks",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    "services/networth/tests/test_e2e_snapshot_caching.py",
+    "services/networth/tests/test_snapshot_caching.py",
+    "services/networth/tests/test_performance_batch_engines.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Snapshot reads are handled by a separate history API process, so the pytest process-local fake Redis cannot observe the service cache or share invalidations. Start a disposable Redis in backend CI and point both processes and integration assertions to it. Make the batch-engine test explicitly request its intended daily cadence instead of relying on the weekly default.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions on stacked PR #102; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `ci(snapshot)`
+- **Summary**: Use disposable Redis for snapshot history integration checks.
+- **Rationale**: Let the pytest and history-service processes share an isolated cache backend, and explicitly exercise daily recalculation where the test expects one snapshot per day.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

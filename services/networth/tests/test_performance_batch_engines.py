@@ -99,7 +99,12 @@ async def test_recalculate_past_snapshots_batch():
         await session.commit()
 
         # Recalculate past snapshots from Jan 1 to Jan 3
-        count = await recalculate_past_snapshots(session, start_date=datetime.date(2025, 1, 1), end_date=datetime.date(2025, 1, 3))
+        count = await recalculate_past_snapshots(
+            session,
+            start_date=datetime.date(2025, 1, 1),
+            end_date=datetime.date(2025, 1, 3),
+            cadence="daily",
+        )
         assert count == 3
 
         snaps = (await session.execute(select(NetworthSnapshot).order_by(NetworthSnapshot.snapshot_date))).scalars().all()

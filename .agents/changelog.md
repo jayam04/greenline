@@ -5686,3 +5686,31 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Keep the portfolio test user identity available after the fixture session closes.
 - **Rationale**: Prevent rate-limit identity lookup from lazy-loading an expired SQLAlchemy user in the detached test dependency override.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:23:20 UTC] test(portfolio): isolate refresh and snapshot regression fixtures
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:23:20Z",
+  "type": "test",
+  "scope": "portfolio",
+  "summary": "exercise price refresh invalidation and currency-safe snapshot cleanup",
+  "affected_files": [
+    "services/networth/tests/test_custom_valuations.py",
+    "services/networth/tests/test_price_history_cleanup.py",
+    "services/networth/tests/test_realized_pnl_dividends.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the market update test bypassing the public refresh route that invalidates summary cache, the cleanup snapshot asserting an unconverted USD amount against a EUR-normalized result, and realized-P&L tests returning expired detached users after lot recalculation. Exercise the refresh route, keep the same 500-value cleanup assertion in EUR, and capture stable user IDs for dependency overrides without changing financial expectations.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(portfolio)`
+- **Summary**: Exercise price refresh invalidation and currency-safe snapshot cleanup.
+- **Rationale**: Keep the market-refresh integration test on its cache-invalidating API path, isolate the cleanup test from FX conversion, and retain a stable detached-user identity for realized-P&L assertions.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

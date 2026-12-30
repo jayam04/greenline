@@ -202,9 +202,8 @@ async def test_manual_price_boundary_validation():
 @pytest.mark.anyio
 async def test_custom_valuation_interleaving_and_market_update_protection():
     import pandas as pd
-    from unittest.mock import patch
+    from unittest.mock import AsyncMock, patch
     from app.services.fifo_engine import recalculate_all_lots
-    from app.services.price_engine import update_prices_for_assets
     from app.db.models import Transaction
 
     test_engine = create_async_engine("oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1", echo=False)
@@ -283,12 +282,17 @@ async def test_custom_valuation_interleaving_and_market_update_protection():
                 {"Close": [105.0, 130.0]},
                 index=[pd.Timestamp("2026-08-15"), pd.Timestamp("2026-08-16")]
             )
-            async with TestSession() as session:
-                with patch("app.services.price_engine._fetch_history_sync", return_value=df_mock):
-                    with patch("app.services.dividend_engine.sync_dividends_for_asset", return_value=0):
-                        await update_prices_for_assets(session, [asset_id])
+            with patch("app.services.price_engine._fetch_history_sync", return_value=df_mock):
+                with patch("app.services.dividend_engine.sync_dividends_for_asset", return_value=0):
+                    with patch(
+                        "app.api.routers.prices.request_history_recalculation",
+                        new_callable=AsyncMock,
+                    ):
+                        refresh_res = await ac.post(f"/api/v1/prices/refresh?asset_id={asset_id}")
+                        assert refresh_res.status_code == 200
 
-                # Verify DB state
+            async with TestSession() as session:
+                # Verify DB state after the public refresh endpoint invalidates summary cache.
                 ph_15 = (await session.execute(
                     select(PriceHistory).where(
                         PriceHistory.asset_id == asset_id,

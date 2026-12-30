@@ -627,12 +627,13 @@ async def mutate_mcp_stocks(
     AI MUST call GET /api/v1/mcp/stocks first for valid accounts and assets.
     If an asset is missing, set force_create_asset=true. Creating accounts is strictly forbidden.
     """
+    user_id = current_user.user_id
     operations = payload.operations
     if not operations:
         raise HTTPException(status_code=400, detail="No operations provided.")
 
     # Cache accounts
-    acc_res = await db.execute(select(Account).where(Account.user_id.in_([0, current_user.user_id])))
+    acc_res = await db.execute(select(Account).where(Account.user_id.in_([0, user_id])))
     all_accounts = acc_res.scalars().all()
     acc_by_id = {a.account_id: a for a in all_accounts}
     acc_by_name = {a.account_name.strip().lower(): a for a in all_accounts}
@@ -661,7 +662,7 @@ async def mutate_mcp_stocks(
                 raise HTTPException(status_code=400, detail="transaction_id is required for delete action.")
             del_stmt = select(Transaction).where(
                 Transaction.transaction_id == op.transaction_id,
-                Transaction.user_id == current_user.user_id
+                Transaction.user_id == user_id
             )
             del_res = await db.execute(del_stmt)
             tx_to_del = del_res.scalar_one_or_none()
@@ -684,7 +685,7 @@ async def mutate_mcp_stocks(
                 raise HTTPException(status_code=400, detail="transaction_id is required for update action.")
             up_stmt = select(Transaction).where(
                 Transaction.transaction_id == op.transaction_id,
-                Transaction.user_id == current_user.user_id
+                Transaction.user_id == user_id
             )
             up_res = await db.execute(up_stmt)
             tx_to_up = up_res.scalar_one_or_none()
@@ -804,7 +805,7 @@ async def mutate_mcp_stocks(
 
         if action == "create":
             new_tx = Transaction(
-                user_id=current_user.user_id,
+                user_id=user_id,
                 account_id=acc.account_id,
                 funding_account_id=f_acc.account_id if f_acc else None,
                 asset_id=target_asset.asset_id if target_asset else None,
@@ -856,9 +857,9 @@ async def mutate_mcp_stocks(
 
     # Recalculate derived state
     await recalculate_all_lots(db)
-    await request_history_recalculation(current_user.user_id, None, "mcp_stock_mutation")
-    await cache_service.invalidate_user_snapshot_cache(current_user.user_id)
-    await cache_service.invalidate_user_transaction_cache(current_user.user_id)
+    await request_history_recalculation(user_id, None, "mcp_stock_mutation")
+    await cache_service.invalidate_user_snapshot_cache(user_id)
+    await cache_service.invalidate_user_transaction_cache(user_id)
 
     return MCPStockMutateResponse(
         results=results,

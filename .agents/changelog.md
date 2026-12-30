@@ -5687,6 +5687,61 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Rationale**: Prevent rate-limit identity lookup from lazy-loading an expired SQLAlchemy user in the detached test dependency override.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
 
+### [2026-12-30 20:13:21 UTC] test(mcp): exercise fresh app lifespans in MCP tests
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:13:21Z",
+  "type": "test",
+  "scope": "mcp",
+  "summary": "exercise repeated app lifespans for MCP transport tests",
+  "affected_files": [
+    "services/networth/tests/test_main_lifespan.py",
+    "services/networth/tests/test_mcp_oauth_usage.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed the lifespan test shutting down a scheduler that it had not started on its event loop and MCP OAuth tests starting the same one-shot StreamableHTTPSessionManager across app lifespans. Isolate scheduler shutdown in the lifecycle test, exercise two consecutive main-app lifespans, and run the authenticated MCP call through the full app lifespan so the test covers the actual lifecycle contract.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(mcp)`
+- **Summary**: Exercise repeated app lifespans for the MCP transport tests.
+- **Rationale**: Verify that each app startup uses its own MCP transport lifetime and the lifespan test only stops resources it starts.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 20:16:45 UTC] fix(mcp): create transport per application lifespan
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:16:45Z",
+  "type": "fix",
+  "scope": "mcp",
+  "summary": "create a fresh MCP transport for each application lifespan",
+  "affected_files": [
+    "services/networth/app/mcp/http_server.py",
+    "services/networth/app/main.py",
+    "services/networth/app/api/routers/mcp_router.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "CI showed a one-shot StreamableHTTPSessionManager reused across application lifespans, an untracked startup backfill task, and stock mutations reading an expired user identity after FIFO recalculation. Build a fresh MCP HTTP app on each lifespan, replace the root mount before serving, cancel pending backfill on shutdown, and capture the scalar user ID before recalculation.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(mcp)`
+- **Summary**: Create a fresh MCP transport for each application lifespan.
+- **Rationale**: Avoid reusing a one-shot Streamable HTTP session manager across app restarts, stop pending startup backfill work on shutdown, and preserve the stock mutation user ID across FIFO expiration.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
 ### [2026-12-30 20:23:20 UTC] test(portfolio): isolate refresh and snapshot regression fixtures
 
 <!-- changelog-entry-json
@@ -5739,4 +5794,30 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Type / Scope**: `fix(portfolio)`
 - **Summary**: Preserve zero-valued and missing price history baselines.
 - **Rationale**: Return zero when no market quote exists and retain a real zero previous quote while keeping a single-quote no-change fallback.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+### [2026-12-30 20:27:47 UTC] fix(mcp): replace the lifecycle root mount
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T20:27:47Z",
+  "type": "fix",
+  "scope": "mcp",
+  "summary": "replace the final MCP mount on every app startup",
+  "affected_files": [
+    "services/networth/app/main.py",
+    "services/networth/tests/test_mcp_oauth_usage.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Latest CI showed the lifecycle code searching for a root path that Starlette does not expose as the expected string, and the MCP integration test attempting to start a scheduler bound to another test's closed event loop. Replace the application's explicitly last root mount by position and isolate scheduler lifecycle in the MCP transport test.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(mcp)`
+- **Summary**: Replace the final MCP mount on every app startup.
+- **Rationale**: Use the router's documented last-route MCP mount and keep the lifecycle test from stopping a scheduler created in a previous event loop.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.

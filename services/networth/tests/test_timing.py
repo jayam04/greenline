@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-import pytest
 import time
 from starlette.testclient import TestClient
 from app.main import app

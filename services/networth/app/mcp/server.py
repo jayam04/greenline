@@ -261,8 +261,8 @@ async def mutate_cashflow(
             for aid, amt in resolved_pmts:
                 session.add(CashflowPayment(cashflow_id=tx.cashflow_id, account_id=aid, amount=amt,
                     transaction_date=tx.transaction_date, description=tx.title))
-            for cid, amt, desc, lbl in resolved_itms:
-                session.add(CashflowItem(cashflow_id=tx.cashflow_id, category_id=cid, amount=round(abs(amt), 2), description=desc, label=lbl))
+            for cid, amt, description, lbl in resolved_itms:
+                session.add(CashflowItem(cashflow_id=tx.cashflow_id, category_id=cid, amount=round(abs(amt), 2), description=description, label=lbl))
 
             results.append({"cashflow_id": tx.cashflow_id, "merchant": merchant, "amount": sum_i, "kind": kind})
 

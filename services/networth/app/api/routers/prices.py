@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc, func
+from sqlalchemy import select, desc
 from app.db.database import get_db
 from app.db.models import PriceHistory, Asset, User, Transaction
 from app.schemas.schemas import PriceHistoryCreate, PriceHistoryResponse, CustomPriceResponse

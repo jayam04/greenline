@@ -1,7 +1,6 @@
 import os
 import re
 import json
-import shutil
 import datetime
 import asyncio
 import base64
@@ -539,7 +538,7 @@ async def restore_from_json_data(data: dict, db: AsyncSession) -> Dict[str, Any]
     validate_backup_payload(data)
 
     async with _backup_lock:
-        backup_dir = ensure_backup_dir()
+        ensure_backup_dir()
 
         # Take pre-restore safety backup in JSON format
         try:

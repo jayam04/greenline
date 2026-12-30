@@ -1,11 +1,9 @@
 import pytest
-import datetime
 import json
-from unittest.mock import AsyncMock, patch
-from httpx import AsyncClient
+from unittest.mock import AsyncMock
 import fakeredis.aioredis
 
-from app.db.models import User, Account, Asset, Transaction, CashflowTransaction, CashflowItem, Category, PriceHistory
+from app.db.models import Account, Category
 from app.services import cache_service
 from app.api.routers import portfolio as portfolio_routes
 from app.api.routers import snapshots as snapshot_routes

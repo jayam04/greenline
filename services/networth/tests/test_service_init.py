@@ -28,13 +28,8 @@ from fastapi import HTTPException
 
 from app.config import settings
 from app.main import app as networth_app
-from app.db.database import get_db, AsyncSessionLocal, engine, Base
-from app.db.models import (
-    User, Account, Asset, Transaction, Lot, LotSale,
-    PriceHistory, Dividend, CashFlow, CashflowTransaction,
-    CashflowPayment, CashflowItem, Category, NetworthSnapshot,
-    NetworthByAssetClass, Benchmark, XIRRCache
-)
+from app.db.database import Base
+from app.db.models import User
 from app.api.deps import get_current_user, get_user_id
 
 try:

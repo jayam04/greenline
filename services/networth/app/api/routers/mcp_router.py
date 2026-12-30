@@ -1,27 +1,35 @@
 import datetime
 import calendar
-from typing import List, Optional, Any, Union
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Body, Request, BackgroundTasks
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, Body, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, or_, func
 from sqlalchemy.orm import selectinload, aliased
 
-from app.db.database import get_db, AsyncSessionLocal
+from app.db.database import get_db
 from app.db.models import CashflowTransaction, CashflowPayment, CashflowItem, Account, Category, User, Transaction, Asset
 from app.schemas.mcp_schemas import (
-    MCPCashflowOperation, MCPCashflowMutateRequest, MCPCashflowMutateResponse,
-    MCPCashflowReadResponse, MCPCashflowStatement, MCPCashflowPaymentResponse,
-    MCPCashflowItemResponse, MCPCategoriesResponse, MCPCategoryItem, MCPAvailableAccount
+    MCPCashflowMutateRequest,
+    MCPCashflowMutateResponse,
+    MCPCashflowReadResponse,
+    MCPCashflowStatement,
+    MCPCashflowPaymentResponse,
+    MCPCashflowItemResponse,
+    MCPCategoriesResponse,
+    MCPCategoryItem,
+    MCPAvailableAccount,
 )
 from app.schemas.mcp_stock_schemas import (
-    MCPStockMutateRequest, MCPStockMutateResponse, MCPStockReadResponse,
-    MCPStockTransactionResponse, MCPStockAssetItem, MCPStockOperation
+    MCPStockMutateRequest,
+    MCPStockMutateResponse,
+    MCPStockReadResponse,
+    MCPStockTransactionResponse,
+    MCPStockAssetItem,
 )
 from app.services.cashflow_engine import build_category_lineage_map
 from app.services.fifo_engine import recalculate_all_lots
 from app.services.networth_history_client import request_history_recalculation
-from app.services.dividend_engine import sync_dividends_for_asset
 from app.api.routers.transactions import _ensure_price_history_for_tx, cleanup_orphan_transaction_prices
 from app.services import cache_service
 from app.api.deps import get_current_user

@@ -1,13 +1,11 @@
 import json
-import secrets
 import pytest
 from typing import Dict, Any
 from httpx import AsyncClient
-from sqlalchemy import update, select
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import ApiKey, User
-from app.api.deps import hash_api_key
+from app.db.models import ApiKey
 from app.services.mcp_openapi_service import build_mcp_openapi_spec
 
 
@@ -25,8 +23,6 @@ async def test_auth_fuzzing_malformed_and_edge_case_headers(
     SQL-injection, XSS, and buffer overflow payloads.
     All invalid credentials MUST be rejected with HTTP 401 Unauthorized.
     """
-    valid_key = e2e_primary_api_key
-
     # Subtest 1: Headers that MUST fail with 401 Unauthorized
     reject_headers = [
         # Empty and whitespace tokens

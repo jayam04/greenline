@@ -1,8 +1,12 @@
 import datetime
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 import bcrypt
 from jose import jwt, JWTError
 from app.config import settings
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+    from app.db.models import User
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
@@ -44,7 +48,6 @@ async def get_or_sync_auth0_user(
 ) -> "User":
     """Lookup or synchronize an Auth0 user into the local database."""
     from sqlalchemy import select, or_
-    from sqlalchemy.ext.asyncio import AsyncSession
     from app.db.models import User
 
     # 1. Primary lookup by auth0_sub

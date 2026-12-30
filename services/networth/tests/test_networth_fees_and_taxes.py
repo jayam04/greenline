@@ -1,7 +1,6 @@
 import pytest
 import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 from app.db.models import User, Account, Asset, Transaction, Lot, LotSale
 from services.networth.app.api.routers.portfolio import get_portfolio_summary

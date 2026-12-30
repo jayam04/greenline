@@ -1,11 +1,10 @@
 import asyncio
 import datetime
-from typing import List, Tuple, Optional
+from typing import List, Tuple
 import yfinance as yf
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, asc, func
 from app.db.models import Asset, Account, Transaction
-from app.services.fifo_engine import recalculate_all_lots
 
 def _fetch_yfinance_dividends_sync(symbol: str) -> List[Tuple[datetime.date, float]]:
     """Synchronously fetches dividend history from yfinance."""

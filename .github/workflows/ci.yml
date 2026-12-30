@@ -44,6 +44,11 @@ jobs:
   backend-ci:
     name: Backend CI (Python 3.11)
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1
+      TEST_DATABASE_URL: oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1
+      NETWORTH_HISTORY_URL: http://127.0.0.1:8003
+      NETWORTH_HISTORY_SERVICE_TOKEN: ci-networth-history-token
     services:
       oracle:
         image: gvenzl/oracle-free:slim-faststart
@@ -75,10 +80,27 @@ jobs:
           pip install -r services/networth/requirements.txt
           pip install pytest-cov
 
+      - name: Initialize Disposable Networth Schema
+        env:
+          PYTHONPATH: .:services/networth
+        run: |
+          pytest --collect-only services/networth/tests
+
+      - name: Start Networth History API
+        env:
+          PYTHONPATH: services/networth_history
+        run: |
+          python -m uvicorn services.networth_history.app.main:app --host 127.0.0.1 --port 8003 > "$RUNNER_TEMP/networth-history.log" 2>&1 &
+          history_pid=$!
+          if ! timeout 180 bash -c 'until curl -fsS http://127.0.0.1:8003/health > /dev/null; do sleep 2; done'; then
+            cat "$RUNNER_TEMP/networth-history.log"
+            kill "$history_pid" || true
+            exit 1
+          fi
+
       - name: Run Pytest Test Suite
         env:
           PYTHONPATH: .:services/networth
-          TEST_DATABASE_URL: oracle+oracledb://greenline_test:test_password@localhost:1521/?service_name=FREEPDB1
         run: |
           pytest services/networth/tests -v --cov=app --cov-report=xml --cov-report=term-missing
 

@@ -1,3 +1,33 @@
+### [2026-12-30 18:05:24 UTC] ci(backend): start History API in Networth CI
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T18:05:24Z",
+  "type": "ci",
+  "scope": "backend",
+  "summary": "start History API in Networth CI",
+  "affected_files": [
+    ".github/workflows/ci.yml",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Networth snapshot proxy integration tests require the History API. PR CI previously ran Networth without that process, producing service-unavailable failures.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "Parse .github/workflows/ci.yml; git diff --check; GitHub Actions on PR #88 latest SHA",
+    "result": "Static checks pending; PR CI verification pending. Automated tests are not run locally."
+  }
+}
+-->
+
+- **Type / Scope**: `ci(backend)`
+- **Summary**: Initialize the disposable Oracle schema before starting the History API and wait for its health endpoint before Networth tests run.
+- **Rationale**: PR CI reported 21 snapshot proxy assertions returning 503 because no History API process was available.
+- **Key Changes**:
+  - `.github/workflows/ci.yml`: Share the per-job test database and token with the History API, initialize schema through pytest collection, and wait for service health.
+- **Verification**:
+  - Command: Parse the workflow YAML, run `git diff --check`, and inspect GitHub Actions for the latest PR commit.
+  - Output: Static validation and PR CI are pending.
+
 ### [2026-12-30 17:04:24 UTC] fix(ci): include repository root for backend imports
 
 <!-- changelog-entry-json

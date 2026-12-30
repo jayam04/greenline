@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
+from app.services import cache_service
 from app.api.routers.snapshots import list_snapshots
 from app.schemas.schemas import NetworthSnapshotResponse, TriggerRecalculateRequest
 from ..worker import history_worker
@@ -55,6 +56,7 @@ async def trigger_recalculation(
         start_date=payload.start_date,
         reason=payload.reason or "manual_trigger",
     )
+    await cache_service.invalidate_user_snapshot_cache(user_id)
     return {
         "status": "queued",
         "user_id": user_id,

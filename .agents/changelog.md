@@ -5873,3 +5873,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Make batch snapshot asset currency explicit.
 - **Rationale**: Align the test fixture’s asset with its EUR account and preserved expected values.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 21:55:17 UTC] fix(snapshot): invalidate cache when recalculation is queued
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:55:17Z",
+  "type": "fix",
+  "scope": "snapshot",
+  "summary": "clear user snapshot cache on accepted recalculation",
+  "affected_files": [
+    "services/networth_history/app/routes/snapshots.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Manual recalculation returns 202 while work remains queued, so invalidating only after the worker finishes leaves stale user snapshot and summary data visible during the rebuild. Clear the authenticated user’s cache after the request is successfully queued and before returning the accepted response.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(snapshot)`
+- **Summary**: Invalidate user caches when recalculation is accepted.
+- **Rationale**: Clear stale snapshot and summary responses during asynchronous history rebuilds.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

@@ -5899,3 +5899,29 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Invalidate user caches when recalculation is accepted.
 - **Rationale**: Clear stale snapshot and summary responses during asynchronous history rebuilds.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-31 00:20:21 UTC] fix(snapshot): invalidate cache in internal recalculation route
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-31T00:20:21Z",
+  "type": "fix",
+  "scope": "snapshot",
+  "summary": "invalidate user cache in the proxied recalculation endpoint",
+  "affected_files": [
+    "services/networth_history/app/routes/internal.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The networth API proxy sends manual recalculation requests to the history service's /internal/recalculations endpoint. Invalidating in /snapshots/trigger-recalculate did not cover this request path, so summary and snapshot cache entries remained stale after a queued response. Invalidate the requesting user's keys in the actual endpoint after enqueue succeeds and before returning 202.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(snapshot)`
+- **Summary**: Invalidate user caches in the proxied recalculation endpoint.
+- **Rationale**: Clear stale summary and snapshot entries after the actual internal route accepts queued recalculation.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

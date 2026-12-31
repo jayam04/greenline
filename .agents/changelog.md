@@ -5847,3 +5847,81 @@ External scripts, cron jobs, time-triggered workflows, and crawlers can extract 
 - **Summary**: Make tampered JWT signature bytes deterministic.
 - **Rationale**: Alter a decoded RSA signature byte so a tampered token cannot remain cryptographically identical after Base64URL decoding.
 - **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 21:54:29 UTC] test(snapshot): declare the batch asset currency
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:54:29Z",
+  "type": "test",
+  "scope": "snapshot",
+  "summary": "make the batch snapshot asset currency explicit",
+  "affected_files": [
+    "services/networth/tests/test_performance_batch_engines.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The batch test expects EUR snapshot values but left the asset at the model default USD, so the existing currency conversion correctly produced 920 from 1000. Set the fixture asset to EUR and preserve the original numeric expectations.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `test(snapshot)`
+- **Summary**: Make batch snapshot asset currency explicit.
+- **Rationale**: Align the test fixture’s asset with its EUR account and preserved expected values.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-30 21:55:17 UTC] fix(snapshot): invalidate cache when recalculation is queued
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-30T21:55:17Z",
+  "type": "fix",
+  "scope": "snapshot",
+  "summary": "clear user snapshot cache on accepted recalculation",
+  "affected_files": [
+    "services/networth_history/app/routes/snapshots.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "Manual recalculation returns 202 while work remains queued, so invalidating only after the worker finishes leaves stale user snapshot and summary data visible during the rebuild. Clear the authenticated user’s cache after the request is successfully queued and before returning the accepted response.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(snapshot)`
+- **Summary**: Invalidate user caches when recalculation is accepted.
+- **Rationale**: Clear stale snapshot and summary responses during asynchronous history rebuilds.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.
+
+### [2026-12-31 00:20:21 UTC] fix(snapshot): invalidate cache in internal recalculation route
+
+<!-- changelog-entry-json
+{
+  "timestamp": "2026-12-31T00:20:21Z",
+  "type": "fix",
+  "scope": "snapshot",
+  "summary": "invalidate user cache in the proxied recalculation endpoint",
+  "affected_files": [
+    "services/networth_history/app/routes/internal.py",
+    ".agents/changelog.md"
+  ],
+  "rationale": "The networth API proxy sends manual recalculation requests to the history service's /internal/recalculations endpoint. Invalidating in /snapshots/trigger-recalculate did not cover this request path, so summary and snapshot cache entries remained stale after a queued response. Invalidate the requesting user's keys in the actual endpoint after enqueue succeeds and before returning 202.",
+  "breaking_changes": false,
+  "verification": {
+    "command": "GitHub Actions PR CI after push; local automated tests not run",
+    "result": "Pending CI verification"
+  }
+}
+-->
+
+- **Type / Scope**: `fix(snapshot)`
+- **Summary**: Invalidate user caches in the proxied recalculation endpoint.
+- **Rationale**: Clear stale summary and snapshot entries after the actual internal route accepts queued recalculation.
+- **Verification**: GitHub Actions verification pending; no automated tests were run locally.

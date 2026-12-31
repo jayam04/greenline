@@ -6,6 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
+from app.services import cache_service
 from ..worker import history_worker
 
 router = APIRouter(prefix="/internal", tags=["internal"])
@@ -33,6 +34,7 @@ async def enqueue_recalculation(
         start_date=payload.start_date,
         reason=payload.reason,
     )
+    await cache_service.invalidate_user_snapshot_cache(payload.user_id)
     return {
         "status": "queued",
         "user_id": payload.user_id,
